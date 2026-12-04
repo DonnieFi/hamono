@@ -1,0 +1,47 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*secret*
+*credentials*
+*token*
+secrets/
+
+# Raw or private logs and traces (only sanitized, reviewed data goes in the repo)
+logs/
+raw/
+private/
+traces/raw/
+*.log
+
+# Datasets (published separately, after sanitization and license review)
+data/
+datasets/
+*.jsonl
+*.parquet
+*.arrow
+
+# Model weights and adapters
+models/
+checkpoints/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+adapter_model.*
+
+# Eval run output
+runs/
+results/raw/
+
+# Tooling
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+.DS_Store
