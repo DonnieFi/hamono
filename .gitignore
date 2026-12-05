@@ -5,10 +5,34 @@
 *.pem
 *.key
 *.p12
+*.pfx
+*.kdbx
+id_rsa*
+id_ed25519*
 *secret*
 *credentials*
 *token*
 secrets/
+.aws/
+.ssh/
+.netrc
+.npmrc
+.pypirc
+
+# Local configuration and lab state
+.envrc
+config.local
+config.local.*
+*.local.toml
+*.local.yaml
+*.local.yml
+*.local.json
+compose.override.yaml
+compose.override.yml
+docker-compose.override.yaml
+docker-compose.override.yml
+.openclaw/
+.vagrant/
 
 # Raw or private logs and traces (only sanitized, reviewed data goes in the repo)
 logs/
@@ -34,11 +58,18 @@ checkpoints/
 *.pth
 *.ckpt
 *.onnx
+*.tflite
+*.h5
+*.keras
 adapter_model.*
 
 # Eval run output
 runs/
 results/raw/
+outputs/
+artifacts/
+wandb/
+lightning_logs/
 
 # Tooling
 __pycache__/
