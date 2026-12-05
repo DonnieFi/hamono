@@ -1,17 +1,17 @@
 # Hamono roadmap
 
-Every phase has an exit criterion. Don't spend training credits before Phase 3.
+Every phase has an exit criterion. Run the baselines before spending any training credits. Training in Phase 4 needs an explicit go-ahead.
 
 ## Phase 0: Scaffold (current)
 - [x] Repo, README, and planning docs
 - [x] `.gitignore` covering secrets, raw logs, datasets, and weights
 - [x] Initial GitHub issues
 
-**Exit:** the plans are reviewed and the open questions in `docs/decisions.md` have owners.
+**Exit:** the plans are reviewed and the open questions in the [decision log](docs/decisions.md) have owners.
 
 ## Phase 1: Disposable lab and tools
 - Build a disposable lab (VMs or containers that can be reset to a known state).
-- Define about 10 initial tools with JSON schemas (see `docs/evaluation-plan.md`).
+- Define about 10 initial tools with JSON schemas (see the [evaluation plan](docs/evaluation-plan.md)).
 - Run a harness that can replay scenarios against OpenClaw.
 
 **Exit:** a scenario can be reset, run, and scored automatically.
