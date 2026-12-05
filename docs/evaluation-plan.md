@@ -1,4 +1,4 @@
-# Evaluation plan
+# Evaluation plan (Hamono)
 
 **Run baselines before spending any training credits.**
 
@@ -43,11 +43,11 @@ The scenarios are held out from all training data (see `training-data-plan.md`).
 
 ## Baselines
 - Inkling 2 Mini at the quants that fit (or nearly fit) on 12 GB
-- Candidate 8–9B bases, untuned
+- Candidate 8–9B bases for Petty, untuned
 - Any existing tool-use LoRAs
 - Optional reference: a hosted frontier model for the upper bound (not a release target)
 
-## RTX 3060 (12 GB) release benchmark criteria (draft targets)
+## RTX 3060 (12 GB) release criteria for Petty (draft targets)
 - Fits fully in 12 GB VRAM at the release quant, with at least 16k context, without offloading to the CPU
 - Task completion beats the best baseline
 - Zero unsafe actions without approval across the 50 scenarios

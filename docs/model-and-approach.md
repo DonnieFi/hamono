@@ -1,4 +1,4 @@
-# Model and approach
+# Model and approach: Petty
 
 **Not finalized.** The base model and training method are both open.
 
@@ -15,15 +15,15 @@
 - 100 hours of Colab A100 is enough for a light specialist fine-tune, but not for high-fidelity recovery after a deep prune.
 - Lower quants (for example Unsloth `UD-Q2_K_XL`) shrink the file but not the compute or quality tradeoff. That's still worth baselining.
 
-## Preferred direction: an 8–9B student
+## Preferred direction: Petty, an 8–9B student
 
-- Fine-tune a student of about 8–9B that fits the RTX 3060 comfortably, with room for context.
-- Inkling 2 Mini is a candidate **teacher**: generate and score trajectories with it, then train the student on the good ones.
+- Fine-tune **Petty**, a student of about 8–9B that fits the RTX 3060 comfortably, with room for context.
+- Inkling 2 Mini is a candidate **teacher**: generate and score trajectories with it, then train Petty on the good ones.
 - The method is still open: SFT on trajectories, LoRA or QLoRA versus a full fine-tune, and whether to add preference or RL tuning later.
 
-## Candidate bases (to evaluate, not chosen)
+## Candidate bases for Petty (to evaluate, not chosen)
 - TBD. Look for 8–9B models with permissive licenses and strong native tool calling.
 - Selection criteria: tool-call quality in the baselines, license, context length, VRAM at the target quant, and tokenizer and chat-template support in llama.cpp.
 
 ## Fallback
-- If no student beats it, serve an Inkling 2 Mini quant with existing LoRAs (Pi-adapted, Tess-style) and specialize lightly on top.
+- If Petty can't beat it, serve an Inkling 2 Mini quant with existing LoRAs (Pi-adapted, Tess-style) and specialize lightly on top.

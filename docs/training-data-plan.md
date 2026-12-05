@@ -1,4 +1,4 @@
-# Training and data plan
+# Training and data plan (Petty)
 
 **Nothing collected or trained yet.**
 

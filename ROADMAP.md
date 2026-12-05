@@ -1,4 +1,4 @@
-# Roadmap
+# Hamono roadmap
 
 Every phase has an exit criterion. Don't spend training credits before Phase 3.
 
@@ -18,7 +18,7 @@ Every phase has an exit criterion. Don't spend training credits before Phase 3.
 
 ## Phase 2: Evaluation suite and baselines
 - Write 50 realistic evaluation scenarios, held out from all training data.
-- Baseline the candidate models on the RTX 3060: Inkling 2 Mini quants, candidate 8–9B bases, and any existing LoRAs.
+- Baseline the candidate models on the RTX 3060: Inkling 2 Mini quants, candidate 8–9B bases for Petty, and any existing LoRAs.
 - Record task completion, argument validity, unsafe actions, latency, and VRAM.
 
 **Exit:** a baseline table that shows where the gap is and whether training is worth it.
@@ -31,10 +31,10 @@ Every phase has an exit criterion. Don't spend training credits before Phase 3.
 **Exit:** a sanitized, license-reviewed dataset with zero overlap with the eval set.
 
 ## Phase 4: Train (spends Colab credits; needs explicit go)
-- Fine-tune the chosen 8–9B student on Colab A100.
+- Fine-tune Petty (the chosen 8–9B student) on Colab A100.
 - Re-run the full eval and benchmark on the RTX 3060.
 
-**Exit:** it beats the best baseline on task completion with no increase in unsafe actions.
+**Exit:** Petty beats the best baseline on task completion with no increase in unsafe actions.
 
 ## Phase 5: Release (needs explicit go)
-- Weights and GGUF, the recipe, suitable datasets, evals, and setup docs.
+- Petty weights and GGUF, the recipe, suitable datasets, evals, and setup docs.

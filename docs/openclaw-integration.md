@@ -6,7 +6,7 @@
 OpenClaw is the first harness. Others, such as Hermes, come later behind the same serving layer.
 
 ## Serving (proposed)
-- Use llama.cpp `llama-server` with the GGUF on the RTX 3060, behind an OpenAI-compatible endpoint.
+- Use llama.cpp `llama-server` with the Petty GGUF on the RTX 3060, behind an OpenAI-compatible endpoint.
 - Turn on native tool or function calling through the model's chat template (needs verification with the chosen base).
 
 ## Wiring (to verify)
@@ -17,4 +17,4 @@ OpenClaw is the first harness. Others, such as Hermes, come later behind the sam
 - [ ] Measure the overhead from context length and system prompt size.
 
 ## Later harnesses
-- Hermes and others. The plan is to keep the model schema-agnostic (see the generalization notes in the training plan) so it doesn't need a new model per harness.
+- Hermes and others. The plan is to keep the model schema-agnostic (see the generalization notes in the training plan) so Petty doesn't need a new model per harness.
