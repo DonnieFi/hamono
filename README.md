@@ -48,6 +48,7 @@ Build a model that does homelab ops work end to end through tool calls. It shoul
 - **Hamono** is the project and this repo.
 - **Petty** is the ~8–9B student model being trained.
 - **Inkling** (SquidInk Inkling 2 Mini) is the candidate teacher and baseline, not the product.
+- The machine named `petty` is windevbox, Donnie's Windows development box. It is not the model. In docs, "Petty" always means the model, and the machine is called windevbox.
 
 ## Eventual release (not yet)
 
