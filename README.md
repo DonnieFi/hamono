@@ -58,7 +58,7 @@ cd hamono
 
 - Start with the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [roadmap](ROADMAP.md), and [decisions](docs/decisions.md).
 - Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), and [OpenClaw & Hermes integration plan](docs/openclaw-integration.md).
-- Check active tasks with `bd ready` / `bd list` (tracked in `.beads/`).
+- Check active tasks with `bd ready` / `bd list` (tracked in `.beads/`) or open the interactive visual board at [docs/overview.html](docs/overview.html) (regenerated via `python3 scripts/build-overview.py`).
 
 If you edit docs, run `python3 scripts/check-doc-links.py` and `git diff --check main` from the repository root.
 
