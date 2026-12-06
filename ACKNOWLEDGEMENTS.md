@@ -35,6 +35,17 @@ Hamono is a community-open project. It stands on a lot of public work, generous 
 - **Javier ([@javierbits](https://javierbits.com))** — [`Javi0.4-4B`](https://huggingface.co/javierbits/Javi0.4-4B), the 90/10 context-distillation split, completion-only loss, BF16 merge discipline, and the surgical token-scaling caution.
 - **Ash Hart** — local sparse-MoE runtime and memory benchmarking notes at [ashhart.com](https://ashhart.com).
 
+## Public harness datasets
+
+These permissively licensed datasets make a Petty-class tool-use corpus possible without scraping private sessions. See the [dataset recipe](recipes/dataset.md) for the exact role and filters for each.
+
+- **DJLougen** — [`hermes-agent-traces-filtered`](https://huggingface.co/datasets/DJLougen/hermes-agent-traces-filtered), a quality-filtered Hermes reasoning/tool-use set. Apache-2.0.
+- **Valen Team** — [`Roller-WildClawBench-Trajectories`](https://huggingface.co/datasets/Valen-Team/Roller-WildClawBench-Trajectories), graded OpenClaw/OpenCode/Codex/Claude Code/DeepSeek runs collected with [Roller](https://github.com/Valen-Team/Roller). MIT.
+- **InternLM** — [`WildClawBench-Trajectories`](https://huggingface.co/datasets/internlm/WildClawBench-Trajectories), 720 OpenClaw runs from 12 frontier models. MIT.
+- **AI45Research** — [`ATBench-Claw`](https://huggingface.co/datasets/AI45Research/ATBench-Claw), an OpenClaw-oriented trajectory safety benchmark. Apache-2.0; eval-only per its card.
+- **NVIDIA** — [`Nemotron-SFT-OpenCode-v1`](https://huggingface.co/datasets/nvidia/Nemotron-SFT-OpenCode-v1), synthetic OpenCode agentic SFT data. CC-BY-4.0.
+- **DrVon** — [`hermes-tool-selector`](https://huggingface.co/datasets/DrVon/hermes-tool-selector), real Hermes sessions for first-turn tool routing. Apache-2.0.
+
 ## Data sources
 
 - **[Cohere Aya](https://huggingface.co/datasets/Cohere/aya_dataset)** and **[OpenAssistant OASST2](https://huggingface.co/datasets/OpenAssistant/oasst2)** — permissively licensed general-chat slices used only to keep plain conversation natural.
