@@ -9,9 +9,11 @@
 [![OS: Linux, macOS, Windows](https://img.shields.io/badge/OS-Linux%20%7C%20macOS%20%7C%20Windows-informational)](docs/v1-evaluation-and-harness-codesign.md)
 [![VRAM: <=8GB | 12GB | 16-24GB](https://img.shields.io/badge/VRAM-%E2%89%A48GB%20%7C%2012GB%20%7C%2016--24GB-success)](docs/model-and-approach.md)
 
-Hamono is a community-open post-training project to build a family of **low-VRAM, OS-agnostic offline tool-calling assistants** optimized for [OpenClaw](https://github.com/openclaw/openclaw),and usable in any open harness like Hermes, Opencode or just directly on your gpus.
+Hamono is a community-open post-training project to build a family of **low-VRAM, OS-agnostic offline tool-calling assistants** optimized for [OpenClaw](https://github.com/openclaw/openclaw), and usable in any open harness like Hermes, Opencode or just directly on your GPUs.
 
 Built by Clawtributors for real low-memory setups across **Linux, macOS, and Windows**, Hamono focuses on crisp tool restraint, API & MCP execution, cross-OS shell/file/network workflows (including **Tailscale and WireGuard**), proactive `SKILL.md` and memory lookup, and a grounded craftsperson voice that yields cleanly to each user's `SOUL.md`.
+
+Hamono follows a trail blazed by **Alfonso Fortunato**, creator of [Fonzie0.2-4B](https://huggingface.co/devopsfortunato/Fonzie0.2-4B). His [write-up on teaching a 4B model when to look things up](https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up) is the direct model for our dataset recipe, deterministic filters, license hygiene, and paired-confidence-interval evals. Thank you, Alfonso — this project would be guessing in the dark without that work.
 
 ## Core vs. Skills boundary
 
@@ -42,11 +44,12 @@ Organized like a standard post-training ML repository:
 
 - [`configs/`](configs/README.md) — REAP MoE pruning, SFT (`petty-9b`, `ko-bocho-3b`, `gyuto-12b`), preference, and RTX 3060 `llama-server` templates
 - [`data/`](data/README.md) — Trajectory/manifest JSON schemas and optional HF card draft (all raw/scrubbed logs and datasets remain gitignored)
-- [`docs/`](docs/decisions.md) — Decisions, v1 evaluation & harness co-design, model approach, eval, data, and integration plans
+- [`docs/`](docs/decisions.md) — Decisions, v1 evaluation & harness co-design, model approach, eval, data, and integration plans, plus the [curated dataset manifest](docs/dataset-manifest.md) and the [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md)
 - [`evals/`](evals/README.md) — Held-out cross-OS evaluation scenarios, initial tool JSON schemas, and baseline tables
 - [`lab/`](lab/README.md) — Resettable sandbox/testbed design for verifiable tool trajectories
 - [`pipelines/`](pipelines/README.md) — Opt-in local collaborator log scrubber, dual-teacher generation, deterministic Python filters, and quantization prep
-- [`recipes/`](recipes/README.md) — Reproducible Colab L4/A100 pruning, QLoRA, BF16 merge, and `imatrix` GGUF workflows
+- [`recipes/`](recipes/README.md) — Reproducible Colab L4/A100 pruning, QLoRA, BF16 merge, and `imatrix` GGUF workflows, plus the [v1 dataset recipe](recipes/dataset.md)
+- [`vendor/`](vendor/README.md) — Gitignored local tool checkouts (pinned `llama.cpp`) referenced by recipes, lab runs, and benchmarks
 - [`scripts/`](scripts/check-doc-links.py) — Repo checks (`python3 scripts/check-doc-links.py`)
 
 ## Get started
@@ -56,8 +59,8 @@ git clone https://github.com/DonnieFi/hamono.git
 cd hamono
 ```
 
-- Start with the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [roadmap](ROADMAP.md), and [decisions](docs/decisions.md).
-- Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), and [OpenClaw & Hermes integration plan](docs/openclaw-integration.md).
+- Start with the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), the [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md), [roadmap](ROADMAP.md), and [decisions](docs/decisions.md).
+- Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), [dataset recipe](recipes/dataset.md), and [OpenClaw & Hermes integration plan](docs/openclaw-integration.md).
 - Check active tasks on the interactive visual board at [docs/overview.html](docs/overview.html) or in [`.beads/issues.jsonl`](.beads/issues.jsonl) (`bd` is optional for reading).
 
 ### Task tracking (Beads)
@@ -74,6 +77,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the claim, close, export, and board-r
 
 If you edit docs, run `python3 scripts/check-doc-links.py` and `git diff --check main` from the repository root.
 
+## Acknowledgements
+
+**Alfonso Fortunato** ([Fonzie0.2-4B](https://huggingface.co/devopsfortunato/Fonzie0.2-4B)) showed that a small model, trained inside real harnesses and checked with code rather than vibes, can learn when to look things up instead of guessing. Hamono's decision mix, data hygiene, and evaluation discipline are built on that lesson. Thank you.
+
+Thanks also to the Clawtributors, the OpenClaw and Hermes communities, OpenBMB and Thinking Machines Lab for open teacher weights, and the Unsloth, REAP, and llama.cpp maintainers. The full list is in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
+
 ## License
 
-Original project code and documentation are under the [MIT License](LICENSE). Third-party notices and terms still apply. Model weights and any future public datasets retain their respective licenses.
+Original project code and documentation are under the [MIT License](LICENSE). Third-party notices and terms still apply. Model weights and any future public datasets retain their respective licenses. See [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md) for the people, models, and projects this work builds on.

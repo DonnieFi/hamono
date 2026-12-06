@@ -24,7 +24,9 @@
         "sft_train": { "type": "integer", "minimum": 0 },
         "sft_validation": { "type": "integer", "minimum": 0 },
         "preferences_train": { "type": "integer", "minimum": 0 },
-        "preferences_validation": { "type": "integer", "minimum": 0 }
+        "preferences_validation": { "type": "integer", "minimum": 0 },
+        "imatrix_calibration": { "type": "integer", "minimum": 0 },
+        "reap_calibration": { "type": "integer", "minimum": 0 }
       }
     },
     "sources": {
@@ -37,7 +39,14 @@
           "kind": { "type": "string" },
           "model_revision": { "type": ["string", "null"] },
           "count": { "type": "integer", "minimum": 0 },
-          "license": { "type": "string" }
+          "license": { "type": "string" },
+          "url": { "type": "string" },
+          "repo_revision": { "type": "string" },
+          "harness": { "type": "string" },
+          "role": { "type": "string", "enum": ["sft", "dpo", "eval", "guard_eval", "calibration", "local"] },
+          "eval_only": { "type": "boolean" },
+          "source_models": { "type": "array", "items": { "type": "string" } },
+          "filter_command": { "type": "string" }
         }
       }
     },

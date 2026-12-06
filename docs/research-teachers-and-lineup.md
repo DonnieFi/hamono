@@ -89,4 +89,6 @@ Sources: <https://huggingface.co/javierbits/Javi0.4-4B>, <https://javierbits.com
 - **Colab post-training & quantization workflows:** [`mlabonne/llm-course`](https://github.com/mlabonne/llm-course)
 - **Structured dense pruning:** [`peremartra/Large-Language-Model-Notebooks-Course`](https://github.com/peremartra/Large-Language-Model-Notebooks-Course) & [`qualcomm-ai-research/llm-surgeon`](https://github.com/qualcomm-ai-research/llm-surgeon)
 - **Small-model agent harnesses & surgical edits:** Alfonso Fortunato (`Fonzie0.2-4B`) & Javier (`@javierbits` / `Javi0.4`)
+- **Curated public harness data:** [dataset manifest](dataset-manifest.md) and [dataset recipe](../recipes/dataset.md)
+- **Training trigger & 12 GB budgets:** [Petty Go/No-Go brief](petty-go-no-go-brief.md)
 - **Local sparse-MoE runtime & memory benchmarking:** Ash Hart (`ashhart.com` / TensorFold)

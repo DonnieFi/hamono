@@ -87,13 +87,18 @@ LANDED = [
     },
     {
         "name": "Base & runtime",
-        "line": "Selected MiniCPM5-15B-A2.5B-SFT (2 KV heads, tie_word_embeddings=false); verified local llama.cpp-b12991 minicpm5_moe.",
+        "line": "Selected MiniCPM5-15B-A2.5B-SFT (2 KV heads, tie_word_embeddings=false); verified vendor/llama.cpp (b12991) minicpm5_moe support.",
         "ids": ["944"],
     },
     {
         "name": "Harness co-design",
         "line": "Mapped OpenClaw full/minimal prompts, approval-pending gating, SOUL.md/SKILL.md boundaries, and Hermes 3-tier layout.",
         "ids": ["g4c"],
+    },
+    {
+        "name": "Dataset audit & gate",
+        "line": "Verified public harness dataset manifest with licenses/filters, plus the Petty Go/No-Go brief: serving first, then SFT/ORPO only for behavioral failures.",
+        "ids": [],
     },
     {
         "name": "Scope & lineup",
@@ -110,7 +115,7 @@ FEATURES = [
     },
     {
         "name": "Smoke & dataset",
-        "line": "Open-in-Colab launcher + PR preflight CI, 500-row smoke test, and ~1.5k-1.8k curated cross-OS rows.",
+        "line": "Open-in-Colab launcher + PR preflight CI, 500-row smoke test, curated public-source manifest, and ~1.5k-1.8k curated cross-OS rows.",
         "ids": ["g2a.3", "g2a.1", "3ym"],
     },
     {

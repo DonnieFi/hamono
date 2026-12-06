@@ -16,6 +16,7 @@ Open the rendered Markdown and verify any external links or commands you changed
 - Start with the [roadmap](ROADMAP.md), the visual board ([docs/overview.html](docs/overview.html)), and [open issues](https://github.com/DonnieFi/hamono/issues). Comment on an existing issue or claim a ready bead before starting.
 - State what you plan to cover and wait for scope feedback before starting a large experiment or a change to the project direction. If you're stepping away, leave a short handoff on the issue or bead.
 - Record agreed changes to the approach in the [decision log](docs/decisions.md).
+- For data work, register public sources and licenses in the [dataset manifest](docs/dataset-manifest.md), follow the [dataset recipe](recipes/dataset.md), and do not start training until the [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md) records a GO.
 - Get a go-ahead from the maintainer before spending shared credits, running training, or publishing artifacts.
 
 ### Updating Beads in a PR
@@ -30,6 +31,10 @@ python3 scripts/build-overview.py
 ```
 
 Commit `.beads/issues.jsonl` and `docs/overview.html` alongside your changes. Keep local Dolt runtime files (`.beads/embeddeddolt/`, `.beads/redirect`, `*.lock`) untracked.
+
+## Path conventions
+
+Use repo-relative paths in docs, configs, and recipes: `vendor/llama.cpp/`, `lab/`, `data/`, `recipes/`, and `evals/`. Do not commit maintainer-specific absolute paths (`/home/...`, `/mnt/...`, `/Users/...`). If a local root is unavoidable, use `HAMONO_ROOT` or `$HOME` placeholders and document the expected layout. The local `llama.cpp` checkout convention is in [`vendor/README.md`](vendor/README.md).
 
 ## Branches and PRs
 
