@@ -51,6 +51,7 @@ COLUMNS = [
 COLUMN_OF = {
     "g2a.2": "evidence",
     "q7j": "evidence",
+    "g2a.3": "data",
     "g2a.1": "data",
     "3ym": "data",
     "cmr": "petty",
@@ -63,9 +64,10 @@ COLUMN_OF = {
 }
 
 FOOT_OF = {
-    "g2a": "9B -> 3B -> 12B+ · 6 v1 tasks · starts with g2a.2",
+    "g2a": "9B -> 3B -> 12B+ · 7 v1 tasks · starts with g2a.2",
     "g2a.2": "Ready · opt-in local scrubber · 3 Clawtributors",
     "q7j": "50 cross-OS prompts · MiniCPM5 vs Qwen3.5-9B",
+    "g2a.3": "Open-in-Colab notebook · runtime.unassign() · PR CI",
     "g2a.1": "~500 rows · compat_model_code · --no-load-in-4bit",
     "3ym": "38/52/10 split · 40/30/30 OpenClaw/Hermes · private",
     "cmr": "REAP 160->96 experts (if Gate 1) · QLoRA r=16 · imatrix",
@@ -108,8 +110,8 @@ FEATURES = [
     },
     {
         "name": "Smoke & dataset",
-        "line": "500-row Colab Unsloth smoke test, then ~1.5k-1.8k curated cross-OS rows with Python filters.",
-        "ids": ["g2a.1", "3ym"],
+        "line": "Open-in-Colab launcher + PR preflight CI, 500-row smoke test, and ~1.5k-1.8k curated cross-OS rows.",
+        "ids": ["g2a.3", "g2a.1", "3ym"],
     },
     {
         "name": "#1 Petty (9B, 3060)",
