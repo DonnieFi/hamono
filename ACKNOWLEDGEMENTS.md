@@ -31,7 +31,7 @@ Hamono is a community-open project. It stands on a lot of public work, generous 
 
 ## Field notes and prior art
 
-- **Alfonso Fortunato** — [`Fonzie0.2-4B`](https://huggingface.co/devopsfortunato/Fonzie0.2-4B) and its [write-up](https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up), which supplied the decision mix, deterministic-filter discipline, license hygiene, and paired-confidence-interval evaluation pattern.
+- **Alfonso Fortunato** — creator of [`Fonzie0.2-4B`](https://huggingface.co/devopsfortunato/Fonzie0.2-4B). His [write-up](https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up) supplied the decision mix, deterministic-filter discipline, license hygiene, and paired-confidence-interval evaluation pattern. Thank you, Alfonso.
 - **Javier ([@javierbits](https://javierbits.com))** — [`Javi0.4-4B`](https://huggingface.co/javierbits/Javi0.4-4B), the 90/10 context-distillation split, completion-only loss, BF16 merge discipline, and the surgical token-scaling caution.
 - **Ash Hart** — local sparse-MoE runtime and memory benchmarking notes at [ashhart.com](https://ashhart.com).
 
