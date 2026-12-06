@@ -4,7 +4,7 @@
 
 ## Scope: OS-agnostic core + runtime Skills
 
-Evaluations test low-VRAM offline tool calling across **Linux, macOS, and Windows** inside **OpenClaw (`full` & `minimal`)** and **Hermes Agent** prompt surfaces:
+Evaluations test low-VRAM offline tool calling across **Linux, macOS, and Windows** inside **OpenClaw (`full` & `minimal`)** and **Hermes Agent** prompt surfaces, with a secondary **OpenCode** transfer check. The 40/30/30 training mix remains OpenClaw full / OpenClaw minimal / Hermes; OpenCode rows are capped as a transfer supplement.
 - **Core tools & tasks:** Cross-OS shell/file/process inspection (`bash`/`zsh`/`PowerShell`), API & MCP tool calls, Docker/Compose, networking + **Tailscale / WireGuard**, `skills_read`/`skills_search` & `memory_search` triggers, and `approval-pending` / real error recovery.
 - **Skill handoff checks:** Prompts touching specialized gear (e.g., 3D printing, UniFi, Home Assistant) test whether the model **loads the right `SKILL.md` / MCP schema first** rather than guessing unverified commands.
 - **Tier-calibrated autonomy checks:** Complex multi-step mutations verify that **#1 Petty (~9B)** executes guarded inspect → act → verify loops, while **#2 Ko-bocho (~3B)** stops early with evidence and a clean handoff rather than improvising past its depth.
@@ -40,5 +40,5 @@ Following `Fonzie0.2-4B` and `Javi0.4-4B`, run **3 seeded passes** over pinned/r
 ## Baselines & Collaborator Field Trial (Phase 1)
 
 1. **~3 Clawtributor Collaborators:** Test `MiniCPM5` (`15B-A2.5B` & `2B`) and `Inkling 2 Mini` across Linux, macOS, and Windows setups, exporting opted-in scrubbed failure traces via the local scrub-and-tag CLI.
-2. **RTX 3060 12 GB #1 Petty baseline:** Unpruned `MiniCPM5-15B-A2.5B` (`Q4_K_M`, `-ctk q8_0 -ctv q8_0`) vs. `Qwen3.5-9B` (`Q4_K_M`).
+2. **RTX 3060 12 GB #1 Petty baseline:** Unpruned `MiniCPM5-15B-A2.5B` (`Q4_K_M`, `-ctk q8_0 -ctv q8_0`) vs. `Qwen3.5-9B` (`Q4_K_M`). Record the per-scenario failure taxonomy in the [Petty Go/No-Go brief](petty-go-no-go-brief.md); no SFT starts without a GO.
 3. **≤8 GB #2 Ko-bocho & 16–24 GB #3 Gyuto baselines:** Run as each tier enters its build phase (`9B → 3B → 12B+`).

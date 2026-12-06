@@ -57,7 +57,7 @@ These permissively licensed datasets make a Petty-class tool-use corpus possible
 - **[OpenEnv](https://github.com/huggingface/openenv)** and **Harbor** — sandboxed rollout collection and verifier format behind the SmolDataEnvs and WildClawBench traces.
 - **[Axolotl](https://github.com/axolotl-ai-cloud/axolotl)** — alternative QLoRA/DPO/ORPO recipe surface for contributors who prefer YAML-first training.
 - **[Liger Kernel](https://github.com/linkedin/Liger-Kernel)**, **[bitsandbytes](https://github.com/bitsandbytes-foundation/bitsandbytes)**, and **[PEFT](https://github.com/huggingface/peft)** — memory savers, 4-bit loading, and adapter tooling used in the 12 GB recipe.
-- **Mia's AI Lab** — the lean single-GPU serving-recipe format referenced in the [evaluation brief](docs/petty-go-no-go-brief.md): exact quant, KV quant, context, and decoding flags in one place.
+- **[Mia's AI Lab](https://mia-ai.net/)** — lean single-GPU serving notes and the contributor-attribution playbook that informed the [evaluation brief](docs/petty-go-no-go-brief.md)'s one-page recipe format.
 - **[Roller](https://github.com/Valen-Team/Roller)** — the harness/benchmark runner that collected the Valen WildClawBench trajectories.
 - **[AgentDoG / ATBench](https://github.com/AI45Lab/AgentDoG)** — the safety taxonomy and guardrail framing behind ATBench-Claw.
 

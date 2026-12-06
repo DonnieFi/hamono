@@ -18,7 +18,7 @@ data/
 
 ## Rules
 - Every episode entering `data/processed/` must validate against [`trajectory.schema.json`](schemas/trajectory.schema.json).
-- Every build must emit a manifest validating against [`manifest.schema.json`](schemas/manifest.schema.json).
+- Every build must emit a manifest validating against [`manifest.schema.json`](schemas/manifest.schema.json). Source entries record the repo revision, harness, role, license, source models, and an `eval_only` flag; calibration splits are recorded separately from SFT.
 - Every public row must carry a pinned source revision, license, and source-model provenance; see the [dataset manifest](../docs/dataset-manifest.md).
 - Benchmark-only sources (`internlm/WildClawBench-Trajectories`, `AI45Research/ATBench-Claw`, `YangzeLiu/OpenClawBench`) never enter `data/processed/` for SFT; if a family is trained on, retire it from the held-out suite.
 - Never mix held-out evaluation scenarios from [`evals/scenarios/`](../evals/scenarios/README.md) into `data/`.

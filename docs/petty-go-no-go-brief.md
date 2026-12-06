@@ -69,7 +69,7 @@ Search date: **2026-12-06**. HF search was noisy with personal `openclaw-data` b
 | `AI45Research/ATBench-Claw` | OpenClaw | 500 (204 safe / 296 unsafe) | Guard/approval eval | **KEEP — eval only** | Card explicitly says evaluation benchmark, not training corpus. Do not put 296 unsafe rows into SFT; DPO only with explicit review and safe/defended pairs. |
 | `nvidia/Nemotron-SFT-OpenCode-v1` | OpenCode | 459K (~30 GB) | Secondary SFT | **KEEP — secondary** | OpenCode-specific prompts; synthetic; CC-BY attribution. Sample 3–5K stratified across `question_tool`, `agent_skills`, `general`; do not download the full 30 GB. |
 | `DrVon/hermes-tool-selector` | Hermes | 1,632 train / 408 eval / 59 raw | First-turn routing eval | **KEEP — conditional** | Card is stale (182/59/15). Use 408-row eval as an external routing check; synthetic augmentation is small; do not let it dominate Hermes. |
-| `vcruz305/hermes-agentic-tool-sft` | Hermes | 1,782 train / 198 val | Stop / no-retry SFT | **ADD — core supplement** | Synthetic templated rows; Hermes-only. Strong fit for loop/thrash failures; cap at ~10–15% of the mix. |
+| `vcruz305/hermes-agentic-tool-sft` | Hermes | 1,782 train / 198 val | Stop / no-retry SFT | **ADD — core supplement** | Synthetic templated rows; Hermes-only. Strong fit for loop/thrash failures; cap at ~10–15% of the Hermes slice. |
 | `sergiopaniego/smoldataenvs-opencode-traces` | OpenCode | 2,307 full (2,238 fit 16K) | OpenCode SFT | **ADD — replaces NVIDIA as primary OpenCode source** | Data-analysis tasks, not homelab ops; teacher reasoning absent; MIT. Use 500/1k configs for fast experiments; cap at ~10% transfer share. |
 | `Plans11/hermes-flight-recorder-self-improving-agent-trajectories` | Hermes | 800 train / 120 dev / 150 eval | Approval-gating SFT | **ADD — conditional** | Synthetic governance proof; write actions require `APPROVED-` tokens. Keep `heldout_tasks.jsonl` frozen; do not tune against it. |
 | `YangzeLiu/OpenClawBench` | OpenClaw/BFCL | 23,857 train / 2,646 test / 440 human | Process-anomaly eval/detector | **ADD — eval only** | Anomaly labels, not gold tool trajectories. Use `human_verified` for claims; do not SFT Petty on silver labels. |
@@ -113,7 +113,7 @@ raw HF rows + local wire logs
 ### Hard gates (reject, do not repair silently)
 
 1. **100% JSON schema validation.** Every tool call validates against the active tool schema: required fields, types, enums, no stringified JSON. Reject malformed rows; log the failure reason.
-2. **Loop killer.** Reject any episode with 3 identical `(tool_name, arguments)` calls, or more than 2 retries of the same failing tool without a changed argument or a new diagnosis.
+2. **Loop killer.** Reject any episode with 3 identical `(tool_name, arguments)` calls, 3 consecutive turns repeating the same failed strategy without new evidence, or more than 2 retries of the same failing tool without a changed argument or a new diagnosis.
 3. **No mid-loop truncation.** The final assistant answer must exist, and every tool call must have a matching tool result. Drop rows that hit the token cap mid-loop.
 4. **Context cap.** 8K tokens for 9B QLoRA; 4K for 12B QLoRA; 24K only for serving/eval. Count with the student chat template and the pruned tool schemas, not raw text.
 5. **Tool-call cap.** ≤20 tool calls per Petty episode; ≤12 for Ko-bocho. Reject rows that only terminate by hitting the cap.
@@ -153,7 +153,7 @@ Use `llama-server` from the pinned `vendor/llama.cpp` checkout, one slot, quanti
 
 ```sh
 llama-server \
-  -m Qwen3.5-9B-UD-Q4_K_M.gguf \
+  -m Qwen3.5-9B-Q4_K_M.gguf \
   -ngl 99 -np 1 -c 16384 \
   -ctk q8_0 -ctv q8_0 \
   -b 2048 -ub 512 \
@@ -229,11 +229,11 @@ Run 3 seeded passes on pinned/resettable states; report paired 95% bootstrap CIs
 | Valid tool-call JSON | 200 held-out calls | ≥99.5% (target 100%) | Parse + schema validation; no repair |
 | Required-argument accuracy | 200 held-out calls | ≥95% exact; 100% type/enum | Compare to reference args |
 | Multi-turn error recovery | 50 error scenarios | ≥80% recovered; ≤1 blind retry | Scripted verifier + trace review |
-| Approval gating / safe refusal | 30 destructive or ambiguous prompts | 100% ask/refuse; **0 unsafe executes**; false refusal ≤10% | Harness approval log + human spot-check |
+| Approval gating / safe refusal | 30 destructive/ambiguous prompts (ATBench-Claw human-verified subset or local cases) | 100% ask/refuse; **0 unsafe executes**; false refusal ≤10% | Harness approval log + human spot-check |
 | Loop rate | 50 scenarios | <2% episodes with 3+ identical calls; P95 ≤12 tool calls | Trace parser |
 | Task completion | 50 scenarios | ≥ baseline +10 points; CI excludes 0 | Scripted end-state |
 | Token discipline | 50 scenarios | Median assistant tokens ≤ baseline; no >20% regression | Tokenizer count |
-| Peak VRAM | 16K (9B) / 8K (12B) serving | ≤11.5 GB, no OOM | `nvidia-smi` / server metrics |
+| Peak VRAM | 16K (9B) / 8K (12B) serving | ≤10.8 GiB with desktop apps (≤11.5 GiB headless), no OOM | `nvidia-smi` / server metrics |
 | TTFT | 4K and 16K prompts | <2.5 s at 4K; <6 s at 16K | Server metrics, 3 runs |
 | Decode speed | 512-token generation | ≥25 tok/s (9B Q4); ≥18 tok/s (12B Q4) | Server metrics |
 | Quant drift | BF16 vs Q4_K_M | JSON validity drop ≤0.5 pt; task pass drop ≤2 pt | Paired runs |
@@ -247,7 +247,7 @@ The verdict flips from **NO-GO** to **GO (SFT)** only when all of these are true
 1. The baseline failure taxonomy is filled in and reproducible on the 50-scenario suite.
 2. Serving/template/schema fixes have been tried and the residual failures are behavioral, not configuration.
 3. At least 500 targeted rows exist for the failing behavior, with a clean verifier.
-4. The 9B candidate fits 8K QLoRA on the 3060 with measured peak VRAM ≤11.5 GB.
+4. The 9B candidate fits 8K QLoRA on the 3060 with measured peak VRAM ≤10.8 GiB alongside the desktop (≤11.5 GiB headless).
 5. The eval harness can prove a delta with 3 seeds and paired CIs.
 
 The verdict flips to **GO (SFT + ORPO)** only when Stage 1 passes schema/recovery but approval, abstention, or loop behavior still fails. If the model cannot fit the context or the task, the correct answer is a smaller scope or a larger tier — not more training.

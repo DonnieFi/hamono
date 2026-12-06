@@ -1,6 +1,6 @@
 # Hamono dataset manifest (Petty-class tool calling)
 
-> **Status: Phase 2 candidate manifest. Checked 2026-12-06.** No public dataset has been downloaded into a build yet. The build procedure lives in [`recipes/dataset.md`](../recipes/dataset.md).
+> **Status: Phase 2 candidate manifest. Checked 2026-12-06.** No public dataset has been downloaded into a build yet. The build procedure lives in [`recipes/dataset.md`](../recipes/dataset.md); the training trigger is the [Petty Go/No-Go brief](petty-go-no-go-brief.md).
 
 Curated, permissively licensed Hugging Face datasets for post-training and evaluating 9B–12B Petty-class models on real harness execution (**OpenClaw**, **OpenCode**, **Hermes Agent**). Chat and encyclopedia Q&A datasets are excluded from this manifest; the separate small plain-chat slice in the recipe is not part of the tool-use counts.
 
@@ -15,7 +15,7 @@ Curated, permissively licensed Hugging Face datasets for post-training and evalu
 | [`nvidia/Nemotron-SFT-OpenCode-v1`](https://huggingface.co/datasets/nvidia/Nemotron-SFT-OpenCode-v1) | OpenCode | SFT (sampled) + clarification gating | 459K rows total (~30 GB); sample 3–5K | CC-BY-4.0 | **Secondary** |
 | [`DrVon/hermes-tool-selector`](https://huggingface.co/datasets/DrVon/hermes-tool-selector) | Hermes | First-turn tool routing (eval-first) | 1,632 train / 408 eval / 59 raw | Apache-2.0 | **Conditional** |
 | [`vcruz305/hermes-agentic-tool-sft`](https://huggingface.co/datasets/vcruz305/hermes-agentic-tool-sft) | Hermes | Stop / no-retry / recovery SFT | 1,782 train / 198 val | Apache-2.0 | **Core supplement** |
-| [`sergiopaniego/smoldataenvs-opencode-traces`](https://huggingface.co/datasets/sergiopaniego/smoldataenvs-opencode-traces) | OpenCode | OpenCode SFT (primary OpenCode source) | 2,307 full (2,238 fit 16K) | MIT | **Secondary** |
+| [`sergiopaniego/smoldataenvs-opencode-traces`](https://huggingface.co/datasets/sergiopaniego/smoldataenvs-opencode-traces) | OpenCode | OpenCode SFT (primary OpenCode source) | 2,307 full (2,238 fit 16K) | MIT | **Secondary (primary OpenCode)** |
 | [`Plans11/hermes-flight-recorder-self-improving-agent-trajectories`](https://huggingface.co/datasets/Plans11/hermes-flight-recorder-self-improving-agent-trajectories) | Hermes | Approval-gating SFT + frozen eval | 800 train / 120 dev / 150 eval | Apache-2.0 | **Conditional** |
 | [`YangzeLiu/OpenClawBench`](https://huggingface.co/datasets/YangzeLiu/OpenClawBench) | OpenClaw/BFCL | Process-anomaly eval / detector | 23,857 train / 2,646 test / 440 human | CC-BY-4.0 | **Eval only** |
 

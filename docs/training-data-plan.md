@@ -13,7 +13,7 @@ Following field-proven small-agent builds (`Fonzie0.2-4B`, `Javi0.3/0.4`), Hamon
 
 ### 2. OS & Harness distribution
 - **OS mix:** Balanced across **Linux** (`bash`/systemd/Docker), **macOS** (`zsh`/`launchd`/`brew`/paths), and **Windows** (`PowerShell`/WSL/services/paths) based on runtime OS facts injected in the system prompt.
-- **40 / 30 / 30 harness prompt split:** **40% OpenClaw `full`**, **30% OpenClaw `minimal`** (sub-agent surface), and **30% Hermes Agent** (`Stable → Context → Volatile`), with **90/10 context distillation** on behavioral coaching lines.
+- **40 / 30 / 30 harness prompt split:** **40% OpenClaw `full`**, **30% OpenClaw `minimal`** (sub-agent surface), and **30% Hermes Agent** (`Stable → Context → Volatile`), with **90/10 context distillation** on behavioral coaching lines. OpenCode rows are a **transfer supplement**, capped at ~10% extra and not counted toward the 40/30/30 mix.
 
 ### 3. Tier-scaled dataset adaptation (`9B → 3B → 12B+`)
 - **#1 Petty (~9B, text-only):** Trains on the full core guarded multi-step dataset (`<think>` off by default; ~15% rows include ultra-short `≤50`-token `<think>` for complex multi-step diagnosis).

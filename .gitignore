@@ -33,6 +33,7 @@ docker-compose.override.yaml
 docker-compose.override.yml
 .openclaw/
 .vagrant/
+lab/state/
 
 # Raw or private logs and traces (only sanitized, reviewed data goes in the repo)
 logs/

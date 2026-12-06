@@ -86,7 +86,7 @@ Do not ask a teacher to narrate a task it did not execute. A rollout without a v
 
 ### Step 2b — Ingest curated public trajectories
 
-For every repo in the [dataset manifest](../docs/dataset-manifest.md):
+For every **KEEP/ADD** repo in the [dataset manifest](../docs/dataset-manifest.md):
 
 1. Pin the dataset revision and download only the required config/split; stream where possible.
 2. Run the same schema validation, scrub, and deterministic filters as Hamono-authored rows. A public row does not inherit trust from its source.
