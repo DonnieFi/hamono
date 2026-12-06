@@ -1,5 +1,14 @@
 # Hamono
 
+![Hamono — Small models for homelab ops: Ko-bocho, Petty, and Gyuto](assets/hamono-banner.jpg)
+
+[![Docs](https://github.com/DonnieFi/hamono/actions/workflows/docs.yml/badge.svg)](https://github.com/DonnieFi/hamono/actions/workflows/docs.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Status: Phase 0/1](https://img.shields.io/badge/status-Phase%200%2F1%20Scaffold-blue)](ROADMAP.md)
+[![Harnesses: OpenClaw & Hermes](https://img.shields.io/badge/harnesses-OpenClaw%20%7C%20Hermes-orange)](docs/openclaw-integration.md)
+[![OS: Linux, macOS, Windows](https://img.shields.io/badge/OS-Linux%20%7C%20macOS%20%7C%20Windows-informational)](docs/v1-evaluation-and-harness-codesign.md)
+[![VRAM: <=8GB | 12GB | 16-24GB](https://img.shields.io/badge/VRAM-%E2%89%A48GB%20%7C%2012GB%20%7C%2016--24GB-success)](docs/model-and-approach.md)
+
 Hamono is a community-open post-training project to build a family of **low-VRAM, OS-agnostic offline tool-calling assistants** optimized for [OpenClaw](https://github.com/openclaw/openclaw), [Hermes Agent](https://github.com/NousResearch/hermes-agent), and open agent harnesses.
 
 Built by Clawtributors for real low-memory setups across **Linux, macOS, and Windows**, Hamono focuses on crisp tool restraint, API & MCP execution, cross-OS shell/file/network workflows (including **Tailscale and WireGuard**), proactive `SKILL.md` and memory lookup, and a grounded craftsperson voice that yields cleanly to each user's `SOUL.md`.
