@@ -13,10 +13,23 @@ Open the rendered Markdown and verify any external links or commands you changed
 
 ## Coordinate the work
 
-- Start with the [roadmap](ROADMAP.md) and [open issues](https://github.com/DonnieFi/hamono/issues). Comment on an existing issue before taking it on, or open one if the work has no issue yet.
-- State what you plan to cover and wait for scope feedback before starting a large experiment or a change to the project direction. If you're stepping away, leave a short handoff on the issue.
-- Use issues for proposals and progress. Record agreed changes to the approach in the [decision log](docs/decisions.md).
+- Start with the [roadmap](ROADMAP.md), the visual board ([docs/overview.html](docs/overview.html)), and [open issues](https://github.com/DonnieFi/hamono/issues). Comment on an existing issue or claim a ready bead before starting.
+- State what you plan to cover and wait for scope feedback before starting a large experiment or a change to the project direction. If you're stepping away, leave a short handoff on the issue or bead.
+- Record agreed changes to the approach in the [decision log](docs/decisions.md).
 - Get a go-ahead from the maintainer before spending shared credits, running training, or publishing artifacts.
+
+### Updating Beads in a PR
+
+If your PR claims, updates, or closes a bead:
+
+```sh
+bd update <id> --claim
+bd close <id> --reason "Short summary of what landed and how it was verified"
+bd export -o .beads/issues.jsonl
+python3 scripts/build-overview.py
+```
+
+Commit `.beads/issues.jsonl` and `docs/overview.html` alongside your changes. Keep local Dolt runtime files (`.beads/embeddeddolt/`, `.beads/redirect`, `*.lock`) untracked.
 
 ## Branches and PRs
 

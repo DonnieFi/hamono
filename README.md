@@ -58,7 +58,19 @@ cd hamono
 
 - Start with the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [roadmap](ROADMAP.md), and [decisions](docs/decisions.md).
 - Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), and [OpenClaw & Hermes integration plan](docs/openclaw-integration.md).
-- Check active tasks with `bd ready` / `bd list` (tracked in `.beads/`) or open the interactive visual board at [docs/overview.html](docs/overview.html) (regenerated via `python3 scripts/build-overview.py`).
+- Check active tasks on the interactive visual board at [docs/overview.html](docs/overview.html) or in [`.beads/issues.jsonl`](.beads/issues.jsonl) (`bd` is optional for reading).
+
+### Task tracking (Beads)
+
+If you use [Beads](https://github.com/steveyegge/beads) (`bd`), bootstrap from the tracked JSONL on a fresh clone:
+
+```sh
+bd init --from-jsonl   # first time on a fresh clone
+bd ready               # list unblocked tasks
+bd show hamono-g2a.2   # inspect a task and its dependencies
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the claim, close, export, and board-rebuild commands before opening a PR.
 
 If you edit docs, run `python3 scripts/check-doc-links.py` and `git diff --check main` from the repository root.
 
