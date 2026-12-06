@@ -12,8 +12,8 @@ To prevent over-eager tool calling and teach real failure recovery, every build 
 - **~10–15% Real error & failure recovery:** Episodes containing authentic Linux/Docker/OpenClaw errors (container missing, permission denied, port in use, timeout, non-zero exit) where the model reads the error, updates its hypothesis, and recovers cleanly.
 
 ## Context distillation & multi-harness generalization
-- **90/10 context distillation:** Teachers generate trajectories under rich homelab safety and diagnostic instructions; ~90% of student training rows strip heavy behavioral boilerplate while ~10%+ retain standard OpenClaw/generic system prompts so habits bake into the weights without breaking when OpenClaw injects its runtime prompt.
-- **Format & schema diversity:** Mix 2–3 agent prompt styles (OpenClaw, OpenCode/plain OpenAI tool format, plus a small plain-chat slice so non-agent chat stays concise) and perturb tool names/optional arguments so models read JSON schemas instead of memorizing fixed strings.
+- **90/10 context distillation:** Teachers generate trajectories under rich homelab diagnostic/restraint coaching; ~90% of student training rows strip extra coaching prose while keeping authentic harness system prompts (`10%` retain explicit extra coaching overrides).
+- **40 / 30 / 30 harness prompt split:** Format training episodes as **40% OpenClaw `full`**, **30% OpenClaw `minimal`** (sub-agent surface without `Execution Bias` / `Memory` boilerplate), and **30% Hermes Agent** (`Stable → Context → Volatile`), plus schema perturbations so models read active schemas rather than memorizing fixed tool names. See [v1 Evaluation & Harness Co-Design](v1-evaluation-and-harness-codesign.md).
 
 ## Data sources
 

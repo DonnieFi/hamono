@@ -1,25 +1,24 @@
-# OpenClaw integration plan
+# OpenClaw & Hermes integration plan
 
-> **Compatibility: UNVERIFIED.** Nothing here has been tested end-to-end against OpenClaw yet.
+> **Status: Prompt surfaces verified against local OpenClaw source; live `MiniCPM5` tool round-trip pending Task 1 baseline.**
+> See the full [v1 Evaluation & Harness Co-Design Report](v1-evaluation-and-harness-codesign.md).
 
-## Target
-OpenClaw is the first harness. Other harnesses (such as Hermes) come later behind the same OpenAI-compatible serving layer.
+## Target harnesses (40 / 30 / 30 co-design)
+Hamono trains across three real harness prompt surfaces so a single model works as a main agent, a scoped sub-agent, and across external harnesses:
+- **40% OpenClaw `full` mode** (`promptMode: "full"` in `src/agents/system-prompt.ts`)
+- **30% OpenClaw `minimal` mode** (`promptMode: "minimal"` used by sub-agents/workers where `Execution Bias`, `Memory`, `Docs`, `Owner`, and `Model Aliases` sections are omitted)
+- **30% Hermes Agent** (`NousResearch/hermes-agent` `Stable → Context → Volatile` prompt layout + `SKILL.md` + `§`-delimited `MEMORY.md`)
 
-## Serving (proposed)
-- Serve **Ko-bocho**, **Petty**, or **Gyuto** GGUFs via `llama.cpp` `llama-server` on the RTX 3060 behind an OpenAI-compatible `/v1/chat/completions` endpoint (see [`configs/serving/llama-server-3060.example.yaml`](../configs/serving/llama-server-3060.example.yaml)).
-- Enable native tool/function calling (`--jinja`) through the student base's chat template, verified per base family in Phase 2.
-- Optional future optimization: tiered routing (Ko-bocho for fast read-only triage, Petty/Gyuto for multi-step repair) or same-family speculative decoding.
+## Serving on RTX 3060 12 GB
+- Local `/mnt/adata/opt/llama.cpp-b12991` (CUDA 12.8) already includes compiled `llama_model_minicpm5_moe` support.
+- Serve with matching KV cache quantization (`-ctk q8_0 -ctv q8_0` — required because `minicpm5_moe` enforces equal K and V head byte sizes), `--jinja`, `flash_attn`, and `enable_thinking: false` by default (`temp: 0.2`, `top_p: 0.8`, `top_k: 20`).
+- Local OpenClaw already defines `llamacpp` / `llama-cpp` provider slots in `openclaw.json`.
 
-## Wiring checklist (Phase 0/1 verification)
-- [ ] Measure real OpenClaw prompt overhead (system prompt + active skills + tool JSON schemas) in tokens so we set realistic context budgets for Ko-bocho (3B) and Petty (9B).
-- [ ] Confirm how OpenClaw configures a custom/local OpenAI-compatible provider (base URL, API key placeholder, context window, tool-choice flags).
-- [ ] Confirm the exact tool-call payload OpenClaw sends and parses (OpenAI `tools` / `tool_calls` vs. XML/custom tags) and verify round-trip parsing with `llama-server`.
-- [ ] Map the ~10 eval tools in [`evals/schemas/tools-v0.json`](../evals/schemas/tools-v0.json) onto OpenClaw tools/skills.
-- [ ] Verify the destructive-action approval flow works end to end without breaking multi-turn tool state.
+## Harness responsibilities (skip in weights) vs. model habits (train into weights)
+- **Skip in weights (enforced by harness code):** Permission/sandbox enforcement (`tools.profile`, `fsWorkspaceOnly`), pre-emptive approval prompts (OpenClaw expects direct tool submission for task-authorized work and gates risk via `approval-pending` responses), static `AGENTS.md`/`SOUL.md`/`USER.md`/`MEMORY.md` contents, `Runtime Context` injection, compaction/truncation, and sub-agent lifecycle events.
+- **Train into weights:** Tool restraint (~38% no-tool), inspect-before-mutate config edits, real error & `approval-pending` recovery (never inventing `/approve` IDs), proactive `skills_read` / `skills_search` / `memory_search` before guessing unfamiliar workflows, silent low-risk tool calls, zero filler, and never busy-polling `subagents list` / `sessions_list`.
 
-## Sourcing real OpenClaw tool calls and logs (Phase 3)
-To keep post-training grounded in real OpenClaw behavior rather than purely synthetic prompts:
-- [ ] Locate OpenClaw's session transcript / tool-call log format and write an offline extractor into gitignored `data/raw/openclaw/`.
-- [ ] Filter for homelab ops sessions (Linux, Docker/Compose, networking, storage, services) and discard unrelated personal/chat sessions.
-- [ ] Pass every extracted session through the sanitization pipeline ([`pipelines/README.md`](../pipelines/README.md)) to strip secrets, hostnames, IPs, domains, usernames, and private payloads before normalization to [`data/schemas/trajectory.schema.json`](../data/schemas/trajectory.schema.json).
-- [ ] Record contributor consent and provenance in the dataset manifest before including sanitized logs in any HF dataset release.
+## Phase 1 verification checklist
+- [ ] Run unpruned `MiniCPM5-15B-A2.5B` (`Q4_K_M`) through `llama-server` (`b12991 --jinja`) against OpenClaw's `llamacpp` provider and verify XML-to-OpenAI `tool_calls` round-trip parsing.
+- [ ] Measure exact token counts of OpenClaw `full` vs. `minimal` prompts on real homelab turns.
+- [ ] Verify `approval-pending` round-trip behavior on a mutating command inside the disposable lab.

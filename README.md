@@ -38,7 +38,7 @@ git clone https://github.com/DonnieFi/hamono.git
 cd hamono
 ```
 
-- Start with the [roadmap](ROADMAP.md), [open decisions](docs/decisions.md), and [teachers & lineup research](docs/research-teachers-and-lineup.md).
+- Start with the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [roadmap](ROADMAP.md), [open decisions](docs/decisions.md), and [teachers & lineup research](docs/research-teachers-and-lineup.md).
 - Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), and [Hugging Face dataset plan](docs/hf-dataset-plan.md).
 - Read the [OpenClaw integration plan](docs/openclaw-integration.md) for serving, tool-call format, and real-log capture.
 
