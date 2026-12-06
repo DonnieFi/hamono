@@ -10,7 +10,7 @@ Hamono trains across three real harness prompt surfaces so a single model works 
 - **30% Hermes Agent** (`NousResearch/hermes-agent` `Stable → Context → Volatile` prompt layout + `SKILL.md` + `§`-delimited `MEMORY.md`)
 
 ## Serving on RTX 3060 12 GB
-- Local `/mnt/adata/opt/llama.cpp-b12991` (CUDA 12.8) already includes compiled `llama_model_minicpm5_moe` support.
+- A local `vendor/llama.cpp` checkout (CUDA 12.8, pinned `b12991`) already includes compiled `llama_model_minicpm5_moe` support.
 - Serve with matching KV cache quantization (`-ctk q8_0 -ctv q8_0` — required because `minicpm5_moe` enforces equal K and V head byte sizes), `--jinja`, `flash_attn`, and `enable_thinking: false` by default (`temp: 0.2`, `top_p: 0.8`, `top_k: 20`).
 - Local OpenClaw already defines `llamacpp` / `llama-cpp` provider slots in `openclaw.json`.
 

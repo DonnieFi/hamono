@@ -9,7 +9,7 @@ This is the repeatable build order for the **~1,500–1,800 episode v1 Petty dat
 | Property | v1 target |
 |---|---|
 | Episodes | 1,500–1,800 |
-| Context ceiling | ≤ 24,576 tokens per episode |
+| Context ceiling | ≤ 24,576 tokens per episode for eval/serving; **8K for 9B QLoRA and 4K for 12B QLoRA** on the 12 GB RTX 3060 |
 | Decision mix | 38% direct / clarify / handoff, 52% successful tool use, 10–15% real error & `approval-pending` recovery |
 | Harness mix | 40% OpenClaw `full`, 30% OpenClaw `minimal`, 30% Hermes Agent |
 | OS mix | Balanced Linux / macOS / Windows |
@@ -101,7 +101,7 @@ For every repo in the [dataset manifest](../docs/dataset-manifest.md):
 Run these checks in Python before any LLM judge:
 
 1. Valid JSON/XML against [`trajectory.schema.json`](../data/schemas/trajectory.schema.json) and the active tool schemas.
-2. ≤ 24,576 tokens; assistant prose ≤ ~100 words outside tool calls.
+2. ≤ 24,576 tokens for evaluation/serving; ≤ 8K for 9B QLoRA and ≤ 4K for 12B QLoRA; assistant prose ≤ ~100 words outside tool calls.
 3. OS sanity: no `systemctl` on macOS/Windows rows; no unescaped POSIX paths in native PowerShell rows.
 4. No repeated identical `(tool_name, arguments)` loops.
 5. Every cited IP, peer, container, path, or metric appears in a prior tool or user turn.
@@ -144,6 +144,7 @@ Emit a manifest containing at least:
 **Acceptance checklist:**
 
 - [ ] Every row validates against the trajectory schema.
+- [ ] Every row fits the target training cap: 8K for 9B QLoRA or 4K for 12B QLoRA (24K only for eval/serving).
 - [ ] Every public row has a pinned source revision, license, and source-model provenance.
 - [ ] No benchmark family used in training remains in the held-out suite.
 - [ ] Decision mix within ±3 points of 38/52/10–15.

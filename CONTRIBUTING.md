@@ -32,6 +32,10 @@ python3 scripts/build-overview.py
 
 Commit `.beads/issues.jsonl` and `docs/overview.html` alongside your changes. Keep local Dolt runtime files (`.beads/embeddeddolt/`, `.beads/redirect`, `*.lock`) untracked.
 
+## Path conventions
+
+Use repo-relative paths in docs, configs, and recipes: `vendor/llama.cpp/`, `lab/`, `data/`, `recipes/`, and `evals/`. Do not commit maintainer-specific absolute paths (`/home/...`, `/mnt/...`, `/Users/...`). If a local root is unavoidable, use `HAMONO_ROOT` or `$HOME` placeholders and document the expected layout. The local `llama.cpp` checkout convention is in [`vendor/README.md`](vendor/README.md).
+
 ## Branches and PRs
 
 Create a focused branch from current `main`. Use a fork if you don't have branch push access and GitHub allows it. Open the PR against `main`, link the issue, and include the checks you ran and any follow-up work. Ask @DonnieFi for review and resolve review conversations before merging.

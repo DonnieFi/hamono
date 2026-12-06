@@ -28,7 +28,7 @@ Hamono is an **OS-agnostic (Linux, macOS, Windows), low-VRAM offline tool-callin
 ### Why `MiniCPM5-15B-A2.5B-SFT` Leads for #1 Petty (12 GB RTX 3060)
 - **2.5B active compute + 2 KV heads + text-only:** Fits `Q4_K_M` (~9–10.5 GB) inside 12 GB *before* pruning, saves ~0.7–1.5 GB by omitting a vision projector, and uses tiny KV cache memory.
 - **Inkling 2 Mini role:** At 26.4B (already pruned 384→128 experts with 3× looped middle layers and NVFP4 weights unsupported natively on Ampere), `Q4_K_M` (~15–16 GB) overflows 12 GB. Inkling 2 Mini serves as **collaborator trial comparison, offline teacher, and #3 Gyuto candidate**.
-- **Verified locally:** `/mnt/adata/opt/llama.cpp-b12991` compiles `llama_model_minicpm5_moe` natively (note: requires matching K/V cache types, `-ctk q8_0 -ctv q8_0`). On Colab, use OpenBMB's `train_unsloth.py` + `compat_model_code` (`~20 GiB` 4-bit QLoRA on L4; `~40 GiB` BF16 on A100).
+- **Verified locally:** `vendor/llama.cpp` (pinned `b12991`) compiles `llama_model_minicpm5_moe` natively (note: requires matching K/V cache types, `-ctk q8_0 -ctv q8_0`). On Colab, use OpenBMB's `train_unsloth.py` + `compat_model_code` (`~20 GiB` 4-bit QLoRA on L4; `~40 GiB` BF16 on A100).
 - **Pruning vs. QLoRA-only gate:** If unpruned `MiniCPM5-15B-A2.5B` `Q4_K_M` holds ≥24k–32k real OpenClaw context inside ~10.8 GiB (leaving X11/desktop headroom), ship Petty v1.0 via QLoRA-only; otherwise run **REAP (`CerebrasResearch/reap`)** on BF16 `-SFT` dropping 40% cold experts (`160 → 96` = **~9.5B/A2.5B**, ~6 GB `Q4_K_M`) → Unsloth QLoRA (`r=16`, 1–2 epochs, `train_on_responses_only`) → BF16 merge (`--no-load-in-4bit`) → `imatrix` GGUF.
 
 ---

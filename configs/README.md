@@ -12,6 +12,6 @@ Declarative YAML configuration templates for pruning, post-training, and local s
 - `serving/` — Target `llama-server` deployment profiles ([`llama-server-3060.example.yaml`](serving/llama-server-3060.example.yaml))
 
 ## Conventions
-- Never put API keys, Hugging Face tokens, or local host paths in tracked configs (use environment variables or `*.local.yaml`, which is gitignored).
+- Never put API keys, Hugging Face tokens, or local host paths in tracked configs (use environment variables or `*.local.yaml`, which is gitignored). Reference the local inference checkout as `vendor/llama.cpp/...`, not a maintainer-specific absolute path; see [`vendor/README.md`](../vendor/README.md).
 - Train on assistant completions/tool calls only (`train_on_responses_only: true`) and merge QLoRA adapters onto **full-precision BF16** weights (`--no-load-in-4bit`) before `imatrix` GGUF quantization.
 - Stream intermediate Colab checkpoints to a **Private HF Model repo** (`push_to_hub: true`, `save_steps: 50`) so session disconnects never lose runs.

@@ -49,6 +49,7 @@ Organized like a standard post-training ML repository:
 - [`lab/`](lab/README.md) — Resettable sandbox/testbed design for verifiable tool trajectories
 - [`pipelines/`](pipelines/README.md) — Opt-in local collaborator log scrubber, dual-teacher generation, deterministic Python filters, and quantization prep
 - [`recipes/`](recipes/README.md) — Reproducible Colab L4/A100 pruning, QLoRA, BF16 merge, and `imatrix` GGUF workflows, plus the [v1 dataset recipe](recipes/dataset.md)
+- [`vendor/`](vendor/README.md) — Gitignored local tool checkouts (pinned `llama.cpp`) referenced by recipes, lab runs, and benchmarks
 - [`scripts/`](scripts/check-doc-links.py) — Repo checks (`python3 scripts/check-doc-links.py`)
 
 ## Get started

@@ -36,7 +36,7 @@ Following field-proven small-agent builds (`Fonzie0.2-4B`, `Javi0.3/0.4`), Hamon
    - Allowed licenses: **Apache-2.0, MIT, or CC-BY-4.0 with attribution**. No non-commercial, no-derivatives, share-alike, or unclear terms.
 
 ## Deterministic Python checks (mandatory before any LLM judge or training)
-1. Valid JSON/XML against `trajectory.schema.json` and active tool schemas; 100% tool-call schema validation. Context cap: `≤24,576` for evaluation/serving, `≤16K` for 9B QLoRA, `≤8K` for 12B QLoRA.
+1. Valid JSON/XML against `trajectory.schema.json` and active tool schemas; 100% tool-call schema validation. Context cap: `≤24,576` for evaluation/serving, `≤8K` for 9B QLoRA, `≤4K` for 12B QLoRA.
 2. OS-command sanity check (no `systemctl` on macOS/Windows rows; no unescaped POSIX paths in native PowerShell rows).
 3. Loop killer: zero episodes with 3 identical `(tool_name, arguments)` calls; no more than 2 retries of the same failing tool without a changed argument or a new diagnosis. Non-log prose answers capped at ~100 words; zero sycophantic filler phrases (`"Certainly!"`, `"I'd be happy to..."`).
 4. No mid-loop truncation: final assistant answer present, every tool call has a matching tool result, and tool calls stay within the tier cap (≤20 Petty, ≤12 Ko-bocho).

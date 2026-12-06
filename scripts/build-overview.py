@@ -87,7 +87,7 @@ LANDED = [
     },
     {
         "name": "Base & runtime",
-        "line": "Selected MiniCPM5-15B-A2.5B-SFT (2 KV heads, tie_word_embeddings=false); verified local llama.cpp-b12991 minicpm5_moe.",
+        "line": "Selected MiniCPM5-15B-A2.5B-SFT (2 KV heads, tie_word_embeddings=false); verified vendor/llama.cpp (b12991) minicpm5_moe support.",
         "ids": ["944"],
     },
     {

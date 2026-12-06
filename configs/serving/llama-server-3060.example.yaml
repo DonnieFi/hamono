@@ -1,7 +1,7 @@
 # Target llama.cpp llama-server profile for RTX 3060 12 GB — TEMPLATE ONLY
-# Incorporates verified flags from Fonzie0.2-4B-GGUF, Javi0.4-4B, and local llama.cpp-b12991.
+# Incorporates verified flags from Fonzie0.2-4B-GGUF, Javi0.4-4B, and vendor/llama.cpp (pinned b12991).
 
-runtime: llama-server # /mnt/adata/opt/llama.cpp-b12991/llama-b12991/llama-server
+runtime: llama-server # vendor/llama.cpp/build/bin/llama-server (pin b12991)
 hardware:
   gpu: "RTX 3060 12 GB"
   n_gpu_layers: 99 # -ngl 99: full GPU offload required for Ko-bocho and Petty

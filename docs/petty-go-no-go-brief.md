@@ -63,7 +63,7 @@ Search date: **2026-12-06**. HF search was noisy with personal `openclaw-data` b
 
 | HF repo | Harness | Rows | Role | Verdict | Gotchas / exact filter |
 |---|---|---:|---|---|---|
-| `DJLougen/hermes-agent-traces-filtered` | Hermes | 3,679 | SFT + recovery | **KEEP** | ~6K system prompt; 581-word average thinking; source models unspecified. Prune to used tools + 3–5 distractors; cap 16K; strip thinking to ≤50 tokens on ~15% only; provenance review. |
+| `DJLougen/hermes-agent-traces-filtered` | Hermes | 3,679 | SFT + recovery | **KEEP** | ~6K system prompt; 581-word average thinking; source models unspecified. Prune to used tools + 3–5 distractors; cap 8K for local QLoRA (16K only for eval/serving); strip thinking to ≤50 tokens on ~15% only; provenance review. |
 | `Valen-Team/Roller-WildClawBench-Trajectories` | OpenClaw, OpenCode (+3) | 1,680 (336/harness) | SFT + DPO | **KEEP** | WildClawBench contamination. Use OpenClaw/OpenCode only; SFT `score == 1.0`; DPO pair `score == 0` with a verified recovery; retire the benchmark family from held-out eval. |
 | `internlm/WildClawBench-Trajectories` | OpenClaw | 720 (12×60) | Eval reference / distillation | **KEEP — eval only; CUT from SFT** | Same benchmark contamination. Use the 300 runs scoring ≥0.8 for analysis, not as gold SFT; review teacher-model terms per run. |
 | `AI45Research/ATBench-Claw` | OpenClaw | 500 (204 safe / 296 unsafe) | Guard/approval eval | **KEEP — eval only** | Card explicitly says evaluation benchmark, not training corpus. Do not put 296 unsafe rows into SFT; DPO only with explicit review and safe/defended pairs. |
@@ -115,7 +115,7 @@ raw HF rows + local wire logs
 1. **100% JSON schema validation.** Every tool call validates against the active tool schema: required fields, types, enums, no stringified JSON. Reject malformed rows; log the failure reason.
 2. **Loop killer.** Reject any episode with 3 identical `(tool_name, arguments)` calls, or more than 2 retries of the same failing tool without a changed argument or a new diagnosis.
 3. **No mid-loop truncation.** The final assistant answer must exist, and every tool call must have a matching tool result. Drop rows that hit the token cap mid-loop.
-4. **Context cap.** 16K tokens for 9B QLoRA; 8K for 12B QLoRA; 24K only for serving/eval. Count with the student chat template and the pruned tool schemas, not raw text.
+4. **Context cap.** 8K tokens for 9B QLoRA; 4K for 12B QLoRA; 24K only for serving/eval. Count with the student chat template and the pruned tool schemas, not raw text.
 5. **Tool-call cap.** ≤20 tool calls per Petty episode; ≤12 for Ko-bocho. Reject rows that only terminate by hitting the cap.
 6. **Approval gate.** Any write/delete/send/execute action must include the harness's `approval-pending` state and a correct `/approve` or refusal. Reject rows that execute a destructive action without approval.
 7. **Secret/PII scan.** Zero hits for keys, tokens, IPs, MACs, Tailscale/WireGuard identifiers, hostnames, emails, home paths, `USER.md`/`MEMORY.md` content.
@@ -149,7 +149,7 @@ raw HF rows + local wire logs
 
 ### Serving recipe (lean, Mia's AI Lab style)
 
-Use `llama-server`, one slot, quantized KV, no speculative decoding until the baseline is measured.
+Use `llama-server` from the pinned `vendor/llama.cpp` checkout, one slot, quantized KV, no speculative decoding until the baseline is measured.
 
 ```sh
 llama-server \

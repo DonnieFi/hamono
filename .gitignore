@@ -79,6 +79,10 @@ artifacts/
 wandb/
 lightning_logs/
 
+# Local third-party checkouts (tracked README only)
+vendor/*
+!vendor/README.md
+
 # Tooling
 __pycache__/
 .venv/

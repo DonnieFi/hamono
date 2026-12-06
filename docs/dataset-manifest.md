@@ -27,7 +27,7 @@ Sizes, licenses, and row counts were checked against the Hugging Face cards and 
 
 - A quality-filtered subset of `lambda/hermes-agent-reasoning-traces` (7,646 → 3,679 rows). The card reports 100% valid tool-call JSON, 99.4% error-recovery patterns, and 95.9% post-tool verification.
 - Prune unused tool schemas from the ~6K-token Hermes system prompt: keep used tools plus 3–5 distractor tools. Do not keep the full catalogue.
-- Drop trajectories that exceed the target `max_seq_len` (8K–16K for Petty). Never truncate mid-loop.
+- Drop trajectories that exceed the target `max_seq_len` (8K for local 9B QLoRA; 16K only for eval/serving). Never truncate mid-loop.
 - The source models are described only as "multiple frontier models." Record the upstream provenance and review model terms before training; the dataset card's Apache-2.0 declaration is not a substitute for upstream AUP review.
 - These traces are reasoning-heavy (581 words of thinking per row on average). Convert them to Hamono's thinking policy: strip `<think>` on most rows, keep ≤ 50 tokens only on the ~15% complex Petty slice.
 
@@ -71,7 +71,7 @@ Sizes, licenses, and row counts were checked against the Hugging Face cards and 
 
 ### `sergiopaniego/smoldataenvs-opencode-traces`
 
-- 2,307 full solved-task rows (2,238 fit in 16K); 500 and 1k configs are available for fast experiments. MIT.
+- 2,307 full solved-task rows (2,238 fit in 16K; expect fewer after the 8K local-QoLRA cap); 500 and 1k configs are available for fast experiments. MIT.
 - OpenCode agent through SmolDataEnvs data-analysis tasks, teacher Qwen3.5-397B-A17B. The teacher's reasoning is not included.
 - Use as the primary OpenCode source; cap at ~10% of the total mix and rewrite tool schemas/harness framing before mixing with OpenClaw or Hermes rows.
 - Task domain is data analysis, not homelab operations; do not let it dominate the tool-use distribution.
