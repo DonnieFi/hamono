@@ -1,46 +1,41 @@
 # Hamono roadmap
 
-Every phase has an exit criterion. Run baselines before spending any training credits. Training (Phase 4) and publishing (Phase 5) require an explicit go-ahead.
+Every phase has an exit criterion. Gather real collaborator evidence and run unpruned baselines before spending any training credits. Training and any public release require explicit maintainer go-ahead.
 
-## Phase 0: Scaffold and architecture (current)
-- [x] Repo, README, planning docs, and `.gitignore` covering secrets, raw logs, datasets, and weights
-- [x] Standard post-training folder scaffold (`configs/`, `data/`, `evals/`, `lab/`, `pipelines/`, `recipes/`)
-- [x] Dual-teacher distillation research (**Inkling 2 Mini** + **MiniCPM5-15B-A2.5B**) and 3-tier knife lineup (**Ko-bocho 3B**, **Petty 9B**, **Gyuto 12B**)
-- [x] Issue backlog initialized in `beads`
-- [ ] Measure real OpenClaw system prompt + tool-schema token footprint
-- [ ] Assign owners and close open questions in the [decision log](docs/decisions.md)
+**Build order across student tiers:** **1st Petty (~9B, 12 GB)** → **2nd Ko-bocho (~3B, ≤8 GB)** → **3rd Gyuto (~12B+, 16–24 GB, optional Vision)**.
 
-**Exit:** plans are reviewed, OpenClaw context overhead is measured, and Phase 1 stack choices are locked.
+## Phase 0: Architecture & post-training scaffold (complete)
+- [x] Repo, `.gitignore` (blocking secrets, raw logs, datasets, and weights), and standard post-training layout (`configs/`, `data/`, `evals/`, `lab/`, `pipelines/`, `recipes/`)
+- [x] Primary-source evaluation of **MiniCPM5-15B-A2.5B-SFT** vs. **Inkling 2 Mini** and OpenClaw (`full`/`minimal`) + Hermes co-design ([report](docs/v1-evaluation-and-harness-codesign.md))
+- [x] Lock mission, Core-vs-Skills boundary, OS-agnostic scope (Linux/macOS/Windows + Tailscale/WireGuard + API/MCP), voice, and scaled autonomy in [decisions.md](docs/decisions.md)
+- [x] Issue backlog & persistent decisions initialized in `beads`
 
-## Phase 1: Disposable lab, tool schemas, and replay harness
-- Build a disposable lab (containers or VMs that reset cleanly between episodes).
-- Finalize the ~10 initial tool JSON schemas in [`evals/schemas/tools-v0.json`](evals/schemas/tools-v0.json) aligned with OpenClaw.
-- Build a replay harness that runs a scenario through OpenClaw (or an OpenAI-compatible `llama-server` proxy) and executes the scripted verifier.
+## Phase 1: Collaborator evidence gathering & local baselines (next)
+- Build an **opt-in local scrub-and-tag CLI** so ~3 Clawtributor collaborators (spanning Linux, macOS, and Windows low-VRAM setups) can test **MiniCPM5** and **Inkling 2 Mini** in real OpenClaw/Hermes usage and strip secrets/IPs/hostnames/`USER.md` *on their own machine* before sharing selected traces.
+- Build the **50-prompt held-out cross-OS harness eval suite** ([`evals/`](evals/README.md)) covering Linux/macOS/Windows, API/MCP, Docker, Tailscale/WireGuard, `skills_read`/`memory_search`, error/`approval-pending` recovery, and false premises.
+- Benchmark unpruned `MiniCPM5-15B-A2.5B` (`Q4_K_M`, `-ctk q8_0 -ctv q8_0`) vs. `Qwen3.5-9B` on the RTX 3060 12 GB to decide QLoRA-only vs. REAP 40% expert pruning.
 
-**Exit:** one scenario can be reset, executed end-to-end, and scored automatically.
+**Exit:** collaborator failure taxonomy + baseline score table showing exact local-model gaps inside real harnesses.
 
-## Phase 2: Held-out evaluation suite and baselines
-- Author 50 realistic, held-out evaluation scenarios under [`evals/scenarios/`](evals/scenarios/README.md).
-- Baseline candidate teachers (**Inkling 2 Mini** quants, **MiniCPM5-15B-A2.5B**) and untuned student bases (**Ko-bocho ~3B**, **Petty ~8–9B**, **Gyuto ~12–15B**) on the RTX 3060 12 GB.
-- Record task completion, argument validity, unsafe actions, latency (TTFT, tok/s, wall time), and peak VRAM.
+## Phase 2: Pipeline smoke test & curated v1 Petty dataset
+- Run a fast **~500-row Colab Unsloth smoke test** (`MiniCPM5-15B-A2.5B-SFT` + `compat_model_code` → BF16 merge `--no-load-in-4bit` → GGUF → RTX 3060 `llama-server`) to validate tooling before full data generation.
+- Build the **~1,500–1,800-episode v1 Petty dataset** (38% direct/clarify, 52% tool success, 10%+ real error/`approval-pending`/false-premise recovery; 40% OpenClaw `full` / 30% OpenClaw `minimal` / 30% Hermes; Hamono voice + `SOUL.md` yield) enforced by deterministic Python filters and zero-leak checks.
+- Keep collaborator logs strictly private (two-tier model); stage training JSONL in private storage.
 
-**Exit:** a baseline table showing the capability gap and confirming whether post-training is justified.
+**Exit:** sanitized, code-verified v1 Petty training & `imatrix`/REAP calibration splits with zero eval overlap.
 
-## Phase 3: Verified trajectories, real OpenClaw logs, and HF dataset
-- Run dual-teacher trajectory generation (**Inkling 2 Mini** + **MiniCPM5-15B-A2.5B**) in the disposable lab, keeping only verifier-passing episodes.
-- Build the real OpenClaw tool-call & session log ingestion and sanitization pipeline (secret scanning, PII/hostname/IP scrubbing, schema normalization).
-- Generate preference pairs (valid vs. invalid tool calls, safe approval requests vs. unauthorized destructive actions).
-- Run overlap/contamination checks against `evals/scenarios/` and prepare the [Hugging Face dataset](docs/hf-dataset-plan.md) build + provenance manifest.
+## Phase 3: Train & benchmark #1 — Petty (~9B, 12 GB RTX 3060) *(needs explicit go)*
+- Run REAP MoE expert pruning (`15B → ~9.5B/A2.5B` on Colab A100 BF16 `-SFT`, if Gate 1 requires VRAM headroom) + Unsloth QLoRA healing (`r=16`, 1–2 epochs, `train_on_responses_only`).
+- Merge into BF16 (`--no-load-in-4bit`), quantize to `Q4_K_M` with a sanitized homelab/cross-OS `imatrix`, and evaluate across 3 seeded runs (paired 95% bootstrap CIs) + `--top-k 1` greedy checks on the RTX 3060 and across the ~3 collaborators.
 
-**Exit:** a sanitized, license-audited, overlap-verified dataset ready for training (and staged for HF publication after Phase 5 sign-off).
+**Exit:** Petty beats untuned baselines on task completion and token discipline with zero unauthorized unsafe actions.
 
-## Phase 4: Train (spends Colab credits; needs explicit go)
-- Prove the full recipe on one vertical-slice student first (e.g., **Ko-bocho 3B** for fast iteration or **Petty 9B** as the 3060 target) using SFT + optional preference/verifier RL (DPO/GRPO).
-- Scale the same dataset and recipe across **Ko-bocho**, **Petty**, and **Gyuto**.
-- Re-run the full 50-scenario eval suite and RTX 3060 benchmarks on quantized GGUFs.
+## Phase 4: Train #2 Ko-bocho (~3B, ≤8 GB) & #3 Gyuto (~12B+, 16–24 GB) *(needs explicit go)*
+- **Ko-bocho (~3B, text-only, `<think>` off):** Filter/adapt ~15% of multi-step mutation episodes into clean early-stop / evidence-handoff episodes appropriate for ≤8 GB low-autonomy operation, train, and benchmark.
+- **Gyuto (~12B+, optional Vision):** Train the deeper multi-step + optional vision tier (`Inkling 2 Mini` / `Gemma 4 12B` / unpruned `MiniCPM5`).
 
-**Exit:** each target student beats its untuned base (and Petty beats the best 12 GB baseline) on task completion with zero unauthorized unsafe actions.
+**Exit:** Ko-bocho and Gyuto pass their respective tier release criteria.
 
-## Phase 5: Release (needs explicit go)
-- Publish eligible [Hugging Face dataset](docs/hf-dataset-plan.md) splits with full dataset card and provenance manifest.
-- Publish Ko-bocho, Petty, and Gyuto weights/GGUFs, reproducible [`recipes/`](recipes/README.md), [`configs/`](configs/README.md), eval tables, and OpenClaw setup docs.
+## Phase 5: Community release & optional HF dataset *(needs explicit go)*
+- Publish open weights, GGUFs, reproducible [`recipes/`](recipes/README.md), [`configs/`](configs/README.md), and paired-CI eval tables.
+- If sanitization and contributor opt-in gates are met (no prior commitment), optionally publish the clean synthetic [Hugging Face dataset](docs/hf-dataset-plan.md).

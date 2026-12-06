@@ -1,28 +1,24 @@
 # Model and approach: Hamono knife lineup
 
-**Base models and final training hyperparameters are not finalized.** Baselines in Phase 2 will decide which base families and compression paths advance to training. See [Teachers, lineup, and pruning research](research-teachers-and-lineup.md) for full specifications and primary sources.
+Hamono builds an **OS-agnostic (Linux, macOS, Windows), low-VRAM offline tool-calling assistant** family for OpenClaw, Hermes, and open agent harnesses. Base choices and pruning gates are validated empirically in Phase 1 before spending Colab credits. See the [v1 Evaluation & Harness Co-Design Report](v1-evaluation-and-harness-codesign.md) and [Research notes](research-teachers-and-lineup.md).
 
-## Dual-teacher strategy + MoE surgery option
+## Execution order, modalities, and autonomy ladder (`9B → 3B → 12B+`)
 
-Hamono combines larger teachers at the **verified trajectory layer** and evaluates two concrete routes to the 12 GB RTX 3060 target (**Petty**):
+Rather than treating 3B, 9B, and 12B+ as identical models at different sizes, Hamono scales **modality, thinking, and autonomy** to match each VRAM budget:
 
-1. **Teachers:**
-   - **Inkling 2 Mini** (`thinkingmachines/Inkling-2-Mini`, 26.4B total / 3.4B active Looped MoE, Apache 2.0 + Model AUP) — strong deep reasoning, DeepSWE, and MCP Atlas performance.
-   - **MiniCPM5-15B-A2.5B** (`openbmb/MiniCPM5-15B-A2.5B`, 15B total / 2.5B active Sparse MoE, 160 experts, **2 KV heads**, Apache 2.0) — built for local coding/tool agents, with pre-RL **`-SFT`** and **`-Midtrain`** BF16 checkpoints plus **DSpark** draft heads.
-2. **Two candidate routes to Petty (12 GB RTX 3060):**
-   - **Route A (Distill into dense ~8–9B base):** Fine-tune `Qwen3.5-9B`, `Qwen3-8B`, or `Ministral-3-8B-Instruct-2512` on verified trajectories.
-   - **Route B (REAP MoE Expert Pruning on `MiniCPM5-15B-A2.5B-SFT`):** Use [`CerebrasResearch/reap`](https://github.com/CerebrasResearch/reap) on homelab calibration data on Colab A100 to prune ~35–40% of cold experts (160 → ~96 experts), shrinking **15B → ~9.5B total / 2.5B active** (~5.5–6.5 GB at `Q4_K_M`, leaving 5+ GB VRAM for 64K–128K `q8_0` KV cache + DSpark drafter), followed by QLoRA healing (`configs/pruning/reap-minicpm5-petty.example.yaml`).
+| Build order | Blade | VRAM tier | Modality & `<think>` | Autonomy contract | Primary candidates |
+|---:|---|---|---|---|---|
+| **1st** | **Petty** (ペティ) | **12 GB (RTX 3060)** | **Text-only**; `<think>` off by default (switchable `≤50` tok) | **Guarded multi-step:** inspect → act (via harness `/approve` gates) → verify; escalate after 2 failed attempts | `openbmb/MiniCPM5-15B-A2.5B-SFT` (unpruned `Q4_K_M` or REAP-pruned `~9.5B/A2.5B`), vs. `Qwen3.5-9B` dense baseline |
+| **2nd** | **Ko-bocho** (小包丁) | **≤ 8 GB** | **Text-only**; `<think>` strictly **off** | **Low autonomy:** read-only checks, `skills_read`, API/MCP calls, safe 1-step commands; ~15% complex/risky multi-step repairs replaced with crisp evidence + early handoff/clarification | `openbmb/MiniCPM5-2B`, `Qwen/Qwen3.5-4B`, `google/gemma-4-e4b-it`, `mistralai/Ministral-3-3B-Instruct-2512` |
+| **3rd** | **Gyuto** (牛刀) | **16–24 GB** | **Text + optional Vision**; switchable `<think>` | **Higher autonomy:** deeper cross-OS/multi-service root-cause chains, config synthesis, and screenshot/photo diagnostics | `thinkingmachines/Inkling-2-Mini`, `google/gemma-4-12b-it`, unpruned `MiniCPM5-15B-A2.5B` (`Q6_K`/`Q8_0`) |
 
-## Student lineup (mapped to VRAM tiers)
+## Core weights vs. runtime Skills
 
-| Student | VRAM tier | Target size | Candidate paths (to baseline in Phase 2) |
-|---|---|---|---|
-| **Ko-bocho** (小包丁) | **≤ 8 GB** | ~2–4B | `MiniCPM5-2B` (~1.56 GB Q4), `Qwen3.5-4B` / `Qwen3-4B`, `Ministral-3-3B-Instruct-2512`, `Gemma 4 E4B` |
-| **Petty** (ペティ) | **12 GB (RTX 3060 main)** | ~8–9.5B | REAP-pruned `MiniCPM5-15B-A2.5B-SFT` (~9.5B/A2.5B), `Qwen3.5-9B`, `Qwen3-8B`, `Ministral-3-8B-Instruct-2512` |
-| **Gyuto** (牛刀) | **16–24 GB** (tight Q4 on 12 GB) | ~12–15B+ | Unpruned `MiniCPM5-15B-A2.5B` (Q6/Q8), `Gemma 4 12B`, `Ministral-3-14B-Instruct-2512`, `Qwen3-14B`, or expert-pruned `Inkling 2 Mini` |
+- **Trained into core weights:** Cross-OS commands and file conventions (`bash`/`zsh` on Linux/macOS, `PowerShell`/WSL on Windows), REST API & MCP tool invocations, Docker/Compose, networking + **Tailscale / WireGuard**, proactive `skills_read` / `skills_search` / `memory_search` usage, `approval-pending` & real error recovery, and the default **Hamono craftsperson voice** (yielding cleanly to `SOUL.md`).
+- **Left to Skills / MCP at runtime:** Personal or specialized stacks (3D printing, UniFi, Home Assistant, custom apps). Models receive only light exposure so they reliably load the matching `SKILL.md` rather than hallucinating flags.
 
-## Post-training recipe principles
-- **Order of operations:** `Prune (BF16 -SFT, if MoE) → QLoRA Heal/SFT (r=16, 1–2 epochs, train_on_responses_only) → Optional Preference/GRPO → Merge into BF16 (--no-load-in-4bit) → Homelab imatrix GGUF → Greedy (--top-k 1) & 50-scenario BF16-vs-GGUF eval`.
-- **Optional post-QLoRA surgical fix:** Single-row tied embedding scaling (`Javi0.4` method, e.g. `embed_tokens[id] *= 0.84`) if a trained model exhibits one stubborn tool-overreach reflex, validated against loop canaries.
+## Evidence-first teacher & pruning pipeline
 
-See [`configs/`](../configs/README.md) and [`recipes/`](../recipes/README.md).
+1. **Collaborator field evidence (~3 Clawtributors):** Run `MiniCPM5` and `Inkling 2 Mini` across real Linux, macOS, and Windows OpenClaw/Hermes setups using an opt-in local scrub-and-tag tool before generating training data.
+2. **Dual-teacher verified distillation:** Combine **Inkling 2 Mini** and **MiniCPM5-15B-A2.5B** rollouts filtered by deterministic Python checks (`Fonzie0.2` 38/52/10 tool-decision balance, 40/30/30 OpenClaw `full` / `minimal` / Hermes prompt split, 90/10 context distillation).
+3. **Pruning + healing order (Petty v1):** `REAP 40% cold-expert prune on BF16 -SFT (if Gate 1 requires VRAM headroom) → Unsloth QLoRA (r=16, 1–2 epochs, train_on_responses_only) → Full-precision BF16 merge (--no-load-in-4bit) → Sanitized imatrix GGUF → Optional lm_head.weight[id] surgical polish → 3-run paired-CI + --top-k 1 eval`.

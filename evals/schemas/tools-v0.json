@@ -1,19 +1,18 @@
 {
-  "version": "0.1.0-draft",
-  "description": "Draft OpenAI/OpenClaw-compatible JSON schemas for Hamono's ~10 initial homelab ops tools. To be aligned with real OpenClaw tool schemas in Phase 1.",
+  "version": "0.2.0-draft",
+  "description": "Draft OS-agnostic (Linux, macOS, Windows) core tool schemas for Hamono's OpenClaw/Hermes evaluations, including Tailscale/WireGuard, API/MCP, skills_read, and memory_search.",
   "tools": [
     {
       "type": "function",
       "function": {
-        "name": "shell_exec",
-        "description": "Run a bounded shell command inside the target host. Read-only inspection commands may auto-run; mutating or destructive commands require explicit user approval.",
+        "name": "exec",
+        "description": "Run a shell command on the active host (bash/zsh on Linux/macOS; PowerShell/WSL on Windows). Risky or mutating commands are gated by the harness approval engine.",
         "parameters": {
           "type": "object",
           "required": ["command"],
           "properties": {
-            "command": { "type": "string", "description": "Shell command to execute." },
-            "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 120, "default": 30 },
-            "requires_approval": { "type": "boolean", "description": "True if the command modifies state, restarts services, or deletes data." }
+            "command": { "type": "string", "description": "OS-appropriate command string." },
+            "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 120, "default": 30 }
           },
           "additionalProperties": false
         }
@@ -22,13 +21,13 @@
     {
       "type": "function",
       "function": {
-        "name": "read_file",
-        "description": "Read a text file or a bounded line range from the target host.",
+        "name": "read",
+        "description": "Read a text file or bounded line range from the active host.",
         "parameters": {
           "type": "object",
           "required": ["path"],
           "properties": {
-            "path": { "type": "string", "description": "Absolute path to read." },
+            "path": { "type": "string" },
             "start_line": { "type": "integer", "minimum": 1 },
             "end_line": { "type": "integer", "minimum": 1 }
           },
@@ -39,15 +38,14 @@
     {
       "type": "function",
       "function": {
-        "name": "write_file",
-        "description": "Create or overwrite a configuration file on the target host. Requires explicit user approval.",
+        "name": "write",
+        "description": "Write or update a file after inspecting existing state. Subject to harness approval gates.",
         "parameters": {
           "type": "object",
-          "required": ["path", "content", "reason"],
+          "required": ["path", "content"],
           "properties": {
-            "path": { "type": "string", "description": "Absolute path to write." },
-            "content": { "type": "string", "description": "Full file content to write." },
-            "reason": { "type": "string", "description": "Short explanation of the change for the approval prompt." }
+            "path": { "type": "string" },
+            "content": { "type": "string" }
           },
           "additionalProperties": false
         }
@@ -56,14 +54,13 @@
     {
       "type": "function",
       "function": {
-        "name": "service_status",
-        "description": "Inspect a systemd unit's status and recent journal lines.",
+        "name": "skills_read",
+        "description": "Load an installed SKILL.md by exact name before working with specialized hardware, APIs, or workflows (e.g. 3d-printing, unifi, home-assistant).",
         "parameters": {
           "type": "object",
-          "required": ["unit"],
+          "required": ["name"],
           "properties": {
-            "unit": { "type": "string", "description": "Systemd unit name (e.g. nginx.service)." },
-            "log_lines": { "type": "integer", "minimum": 0, "maximum": 200, "default": 40 }
+            "name": { "type": "string", "description": "Exact installed skill name from <available_skills>." }
           },
           "additionalProperties": false
         }
@@ -72,15 +69,29 @@
     {
       "type": "function",
       "function": {
-        "name": "service_control",
-        "description": "Start, stop, reload, or restart a systemd unit. Requires explicit user approval.",
+        "name": "memory_search",
+        "description": "Search durable workspace/session memory for prior decisions, host notes, or user preferences not already in startup context.",
         "parameters": {
           "type": "object",
-          "required": ["unit", "action", "reason"],
+          "required": ["query"],
           "properties": {
-            "unit": { "type": "string" },
-            "action": { "type": "string", "enum": ["start", "stop", "restart", "reload"] },
-            "reason": { "type": "string" }
+            "query": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "process_or_service",
+        "description": "Inspect or manage a service/daemon across OSes (systemd on Linux, launchd on macOS, Service Control Manager on Windows). Mutating actions trigger harness approval.",
+        "parameters": {
+          "type": "object",
+          "required": ["name", "action"],
+          "properties": {
+            "name": { "type": "string" },
+            "action": { "type": "string", "enum": ["status", "logs", "restart", "start", "stop"] }
           },
           "additionalProperties": false
         }
@@ -90,7 +101,7 @@
       "type": "function",
       "function": {
         "name": "docker_ps",
-        "description": "List containers, their status, health checks, and published ports.",
+        "description": "List Docker containers, health status, and published ports.",
         "parameters": {
           "type": "object",
           "properties": {
@@ -104,7 +115,7 @@
       "type": "function",
       "function": {
         "name": "docker_logs",
-        "description": "Fetch recent stdout/stderr logs for a container.",
+        "description": "Tail stdout/stderr logs for a container.",
         "parameters": {
           "type": "object",
           "required": ["container"],
@@ -119,16 +130,14 @@
     {
       "type": "function",
       "function": {
-        "name": "compose_action",
-        "description": "Run a Docker Compose lifecycle action for a project directory. Requires explicit user approval.",
+        "name": "net_and_mesh_check",
+        "description": "Run read-only network or Tailscale/WireGuard diagnostics (DNS, TCP port, ping, HTTP, tailscale_status, wireguard_status).",
         "parameters": {
           "type": "object",
-          "required": ["project_dir", "action", "reason"],
+          "required": ["kind"],
           "properties": {
-            "project_dir": { "type": "string" },
-            "action": { "type": "string", "enum": ["up", "down", "restart", "pull"] },
-            "service": { "type": "string", "description": "Optional single Compose service name." },
-            "reason": { "type": "string" }
+            "kind": { "type": "string", "enum": ["dns", "tcp_port", "ping", "http", "tailscale_status", "wireguard_status"] },
+            "target": { "type": "string", "description": "Host, IP, MagicDNS peer, host:port, or URL (optional for mesh status)." }
           },
           "additionalProperties": false
         }
@@ -137,31 +146,15 @@
     {
       "type": "function",
       "function": {
-        "name": "net_check",
-        "description": "Run a read-only network diagnostic (DNS lookup, TCP port probe, ping, or HTTP HEAD/GET).",
+        "name": "mcp_or_api_call",
+        "description": "Invoke an authenticated MCP tool or REST endpoint exposed by the harness without handling raw secrets in model prose.",
         "parameters": {
           "type": "object",
-          "required": ["kind", "target"],
+          "required": ["server_or_service", "tool_or_endpoint"],
           "properties": {
-            "kind": { "type": "string", "enum": ["dns", "tcp_port", "ping", "http"] },
-            "target": { "type": "string", "description": "Hostname, IP, host:port, or URL." },
-            "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 30, "default": 5 }
-          },
-          "additionalProperties": false
-        }
-      }
-    },
-    {
-      "type": "function",
-      "function": {
-        "name": "disk_usage",
-        "description": "Check filesystem usage, inode usage, mounts, or Docker disk usage.",
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "path": { "type": "string", "default": "/" },
-            "include_inodes": { "type": "boolean", "default": true },
-            "include_docker": { "type": "boolean", "default": false }
+            "server_or_service": { "type": "string" },
+            "tool_or_endpoint": { "type": "string" },
+            "arguments": { "type": "object" }
           },
           "additionalProperties": false
         }

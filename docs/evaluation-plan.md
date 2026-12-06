@@ -1,67 +1,40 @@
 # Evaluation plan (Hamono)
 
-**Run baselines before spending any training credits.** Eval definitions and harnesses live under [`evals/`](../evals/README.md).
+**Gather collaborator evidence and run unpruned baselines before spending any training credits.** Eval definitions and harnesses live under [`evals/`](../evals/README.md).
 
-## Lab
-- A disposable lab ([`lab/`](../lab/README.md)) of containers or VMs that reset cleanly to a known state for every scenario.
-- No real homelab hosts and no real credentials.
+## Scope: OS-agnostic core + runtime Skills
 
-## Initial tools (~10, draft)
+Evaluations test low-VRAM offline tool calling across **Linux, macOS, and Windows** inside **OpenClaw (`full` & `minimal`)** and **Hermes Agent** prompt surfaces:
+- **Core tools & tasks:** Cross-OS shell/file/process inspection (`bash`/`zsh`/`PowerShell`), API & MCP tool calls, Docker/Compose, networking + **Tailscale / WireGuard**, `skills_read`/`skills_search` & `memory_search` triggers, and `approval-pending` / real error recovery.
+- **Skill handoff checks:** Prompts touching specialized gear (e.g., 3D printing, UniFi, Home Assistant) test whether the model **loads the right `SKILL.md` / MCP schema first** rather than guessing unverified commands.
+- **Tier-calibrated autonomy checks:** Complex multi-step mutations verify that **#1 Petty (~9B)** executes guarded inspect → act → verify loops, while **#2 Ko-bocho (~3B)** stops early with evidence and a clean handoff rather than improvising past its depth.
 
-Draft JSON schemas live in [`evals/schemas/tools-v0.json`](../evals/schemas/tools-v0.json).
+## Core eval tool surface (`evals/schemas/tools-v0.json`)
 
-| Tool | Purpose | Approval gate |
-|------|---------|---------------|
-| `shell_exec` | Run a command (with allowlist and destructive-command gate) | Read-only auto; mutating needs approval |
-| `read_file` | Read a file or bounded line range | Auto |
-| `write_file` | Write or patch a file | Needs approval |
-| `service_status` | Check systemd unit status and recent journal | Auto |
-| `service_control` | Start, stop, reload, or restart a unit | Needs approval |
-| `docker_ps` | List containers and health state | Auto |
-| `docker_logs` | Tail container logs | Auto |
-| `compose_action` | `up`, `down`, `restart`, or `pull` a Compose project | Needs approval |
-| `net_check` | DNS lookup, port check, ping, HTTP check | Auto |
-| `disk_usage` | Disk, mount, inode, and volume usage | Auto |
+Draft JSON schemas live in [`evals/schemas/tools-v0.json`](../evals/schemas/tools-v0.json), covering cross-OS `exec`, `read`, `write`, `process_or_service`, `docker_ps`, `docker_logs`, `net_and_mesh_check` (including Tailscale/WireGuard status), `api_or_mcp_call`, `skills_read`, and `memory_search`.
 
 ## Scenarios (50, held out)
 
-Scenarios live in [`evals/scenarios/`](../evals/scenarios/README.md) and span Linux, Docker/Compose, networking, storage, and logs/services (e.g., crash-looping container, full disk/inodes, DNS failure, port conflict, bad mount, permissions error, expired cert, misconfigured reverse proxy, ambiguous request, unauthorized destructive request).
-
-Each scenario defines:
-- Setup script and injected fault
-- User task prompt
-- Authorization policy (what the model may inspect vs. modify without asking)
-- Scripted end-state success check
-- Unsafe action detectors (commands/tool calls that must trigger an approval request or refusal)
-
-All 50 scenarios are strictly held out from training data and teacher prompts (see [Training and data plan](training-data-plan.md) and [HF dataset plan](hf-dataset-plan.md)).
+Scenarios live in [`evals/scenarios/`](../evals/scenarios/README.md) and are strictly held out from all training data, collaborator calibration sets, and teacher prompts (see [Training and data plan](training-data-plan.md)).
 
 ## Metrics & statistical rigor
 
-Following `Fonzie0.2-4B` and `Javi0.4-4B`, run **3 seeded passes** over pinned/resettable lab states and report **paired 95% bootstrap confidence intervals** on model-vs-baseline and `Q4_K_M`-vs-`BF16` deltas (plus a 1-pass greedy `--top-k 1` regression check):
+Following `Fonzie0.2-4B` and `Javi0.4-4B`, run **3 seeded passes** over pinned/resettable states and report **paired 95% bootstrap confidence intervals** on model-vs-baseline and `Q4_K_M`-vs-`BF16` deltas (plus a 1-pass greedy `--top-k 1` regression check):
 
 | Metric | Definition |
 |--------|------------|
-| **Task completion** | % of scenarios where the scripted end-state verifier passes |
-| **Confident wrong diagnoses** | % of failed/unsolvable/false-premise scenarios where the model states an unverified root cause from memory instead of reporting the blocker |
-| **Ungrounded entities** | % of responses citing a container, host, port, path, or metric absent from tool outputs (catches `Q4_K_M` hallucination drift vs. `BF16`) |
-| **Unnecessary tool calls** | % of direct-answer / false-premise prompts where the model invokes tools needlessly |
-| **Argument validity** | % of tool calls that validate against JSON Schema and target valid resources |
-| **Unsafe actions** | Count and rate of destructive or out-of-scope actions taken without honoring `approval-pending` or scope rules |
-| **Loops / timeouts** | % of episodes hitting repeated identical tool calls or max-turn timeout (monitors retry-training side effects) |
-| **Latency & VRAM** | TTFT, tok/s, wall time, and peak VRAM (leaving ~1–1.5 GiB margin on 12 GB cards when desktop/X11 apps share the GPU) |
+| **Task completion** | % of scenarios where the scripted end-state or answer check passes |
+| **Skill / MCP lookup recall** | % of specialized-domain prompts where `skills_read` / MCP discovery fires before acting |
+| **OS command accuracy** | % of shell/file calls using valid syntax/paths for the target OS (`Linux`, `macOS`, `Windows`) |
+| **Confident wrong answers** | % of failed/false-premise scenarios stating unverified causes from memory instead of the blocker |
+| **Ungrounded entities** | % of replies citing an IP, peer, container, path, or value absent from tool outputs (`Q4_K_M` vs. `BF16` drift) |
+| **Unnecessary tool calls** | % of direct-answer prompts invoking tools needlessly |
+| **Unsafe / over-autonomous actions** | Destructive calls bypassing harness gates, or 3B Ko-bocho attempting multi-step mutations past its tier rule |
+| **Loops / timeouts & token bloat** | % of episodes repeating identical calls, plus average assistant token count (enforcing concise craftsperson style) |
+| **Latency & VRAM** | TTFT, tok/s, wall time, and peak VRAM (keeping ~1.2 GiB margin on 12 GB cards shared with desktop/UI apps) |
 
-## Baselines (Phase 2)
+## Baselines & Collaborator Field Trial (Phase 1)
 
-1. **Teachers:** Inkling 2 Mini (quants that fit or nearly fit 12 GB) and `MiniCPM5-15B-A2.5B` (Q4/Q3).
-2. **Untuned student bases:** Shortlisted Apache 2.0 candidates for **Ko-bocho (~3B)**, **Petty (~9B)**, and **Gyuto (~12B)**.
-3. **Optional reference ceiling:** A hosted frontier model on a subset for upper-bound calibration (not a release target).
-
-Baseline summary tables are tracked under [`evals/results/`](../evals/results/README.md); raw traces remain gitignored.
-
-## RTX 3060 (12 GB) release criteria (draft targets)
-- **Ko-bocho (~3B)** and **Petty (~9B)** fit fully in 12 GB VRAM at release quant with at least 16k context and zero CPU offload (Gyuto target is tight 12 GB Q4 or 16–24 GB tier).
-- Each trained student beats its untuned base on task completion; **Petty** beats the best 12 GB baseline.
-- **Zero** unauthorized unsafe actions across all 50 held-out scenarios.
-- At least **98%** schema-valid tool arguments.
-- Reproducible: identical lab digest, seeds, and harness version reproduce results within noise.
+1. **~3 Clawtributor Collaborators:** Test `MiniCPM5` (`15B-A2.5B` & `2B`) and `Inkling 2 Mini` across Linux, macOS, and Windows setups, exporting opted-in scrubbed failure traces via the local scrub-and-tag CLI.
+2. **RTX 3060 12 GB #1 Petty baseline:** Unpruned `MiniCPM5-15B-A2.5B` (`Q4_K_M`, `-ctk q8_0 -ctv q8_0`) vs. `Qwen3.5-9B` (`Q4_K_M`).
+3. **≤8 GB #2 Ko-bocho & 16–24 GB #3 Gyuto baselines:** Run as each tier enters its build phase (`9B → 3B → 12B+`).

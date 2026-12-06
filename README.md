@@ -1,35 +1,44 @@
 # Hamono
 
-Hamono is a post-training project to build a family of small, local models for homelab operations through [OpenClaw](https://github.com/openclaw/openclaw). The goal is for each model to use tools to inspect a system, diagnose a problem, act within the user's authorization, recover from failures, and verify the result. Scope: Linux, Docker and Compose, networking, storage, and service troubleshooting.
+Hamono is a community-open post-training project to build a family of **low-VRAM, OS-agnostic offline tool-calling assistants** optimized for [OpenClaw](https://github.com/openclaw/openclaw), [Hermes Agent](https://github.com/NousResearch/hermes-agent), and open agent harnesses.
 
-## The knife lineup (planned students)
+Built by Clawtributors for real low-memory setups across **Linux, macOS, and Windows**, Hamono focuses on crisp tool restraint, API & MCP execution, cross-OS shell/file/network workflows (including **Tailscale and WireGuard**), proactive `SKILL.md` and memory lookup, and a grounded craftsperson voice that yields cleanly to each user's `SOUL.md`.
 
-Hamono uses **dual-teacher verified distillation** — running larger teachers (**Inkling 2 Mini** and **MiniCPM5-15B-A2.5B**) inside a disposable lab and combining them with sanitized real OpenClaw tool-call logs — to train three student sizes from one verified dataset:
+## Core vs. Skills boundary
 
-| Model | Target size | Role |
-|---|---|---|
-| **Ko-bocho** (小包丁) | ~2–4B | Fast triage, low-VRAM edge model, and fast-iteration vertical slice |
-| **Petty** (ペティ) | ~8–9B | Primary RTX 3060 12 GB daily driver with ample context headroom |
-| **Gyuto** (牛刀) | ~12–15B | Heavier workhorse (tight Q4 on 12 GB, or 16–24 GB / unified memory) |
+- **Core (in model weights):** Everything a low-VRAM open-harness setup needs offline — cross-OS shell/files/processes (`bash`/`zsh`/`PowerShell`), API & MCP tool calls, Docker/containers, networking + **Tailscale/WireGuard**, proactive `skills_read`/`skills_search` & `memory_search`, real error/`approval-pending` recovery, and tight token discipline.
+- **Skills & MCP (loaded at runtime, not memorized):** Personal or specialized gear (3D printing, UniFi, Home Assistant, custom services). Instead of wasting parameter capacity memorizing niche APIs, Hamono learns *when to load the matching `SKILL.md` or MCP schema* before acting.
 
-See [Model and approach](docs/model-and-approach.md) and [Teachers and lineup research](docs/research-teachers-and-lineup.md).
+## The knife lineup (build order: `9B → 3B → 12B+`)
+
+| Order | Model | Target VRAM | Target size & modality | Autonomy & role |
+|---:|---|---|---|---|
+| **1st** | **Petty** (ペティ) | **12 GB (RTX 3060 main)** | ~8–9.5B **text-only** (`MiniCPM5-15B-A2.5B-SFT`, unpruned `Q4_K_M` vs. REAP ~9.5B prune) | **Guarded multi-step:** inspect → act (via harness approvals) → verify; `<think>` off by default, switchable ultra-short (`≤50` tok) |
+| **2nd** | **Ko-bocho** (小包丁) | **≤ 8 GB** | ~2–4B **text-only** (`MiniCPM5-2B` / `Qwen3.5-4B`) | **Low autonomy:** inspect, `skills_read`, API/MCP calls, safe 1-step checks; complex/risky multi-step repairs stripped — stops & hands off early with evidence; `<think>` off |
+| **3rd** | **Gyuto** (牛刀) | **16–24 GB** | ~12–15B+ (**optional Vision**) (`Inkling 2 Mini` / `Gemma 4 12B` / unpruned `MiniCPM5`) | **Higher autonomy:** deeper multi-service/cross-OS root-cause chains, config synthesis, and optional screenshot/vision support |
+
+See the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [Model and approach](docs/model-and-approach.md), and [Teachers & lineup research](docs/research-teachers-and-lineup.md).
+
+## Voice ("Hamono" default + `SOUL.md` yield)
+
+When no custom `SOUL.md` overrides it, Hamono defaults to a **calm, plainspoken, slightly dry-witted craftsperson** in conversation, shifting to near-telegraphic `symptom → check → result / next step` once tools start firing — zero sycophantic AI clichés. When a user provides `SOUL.md`, Hamono adopts that persona faithfully without filler.
 
 ## Status
 
-Hamono is in **Phase 0 (planning & post-training scaffold)**. This repo holds the architecture plans, folder structure, tool schemas, config stubs, and issue backlog (`beads`). There is no runnable lab or eval harness, no collected dataset, no trained weights, and no verified OpenClaw benchmark results yet.
+Hamono is in **Phase 0/1 (architecture locked, entering collaborator evidence & baseline phase)**. There are no trained weights, collected datasets, or published benchmarks yet.
 
 ## Repository layout
 
 Organized like a standard post-training ML repository:
 
-- [`configs/`](configs/README.md) — SFT, preference (DPO/GRPO), and `llama-server` YAML config templates
-- [`data/`](data/README.md) — Trajectory/manifest JSON schemas and Hugging Face dataset card template (all raw/processed datasets remain gitignored)
-- [`docs/`](docs/decisions.md) — Decisions, research notes, model approach, eval, data, HF dataset, and OpenClaw integration plans
-- [`evals/`](evals/README.md) — Held-out evaluation scenarios, initial tool JSON schemas, and baseline result tables
-- [`lab/`](lab/README.md) — Disposable resettable homelab environment design
-- [`pipelines/`](pipelines/README.md) — Dual-teacher rollout, real OpenClaw log ingestion/sanitization, overlap checks, and HF export
-- [`recipes/`](recipes/README.md) — Reproducible Colab A100 / local training and GGUF export workflows
-- [`scripts/`](scripts/check-doc-links.py) — Repo hygiene checks (`python3 scripts/check-doc-links.py`)
+- [`configs/`](configs/README.md) — REAP MoE pruning, SFT (`petty-9b`, `ko-bocho-3b`, `gyuto-12b`), preference, and RTX 3060 `llama-server` templates
+- [`data/`](data/README.md) — Trajectory/manifest JSON schemas and optional HF card draft (all raw/scrubbed logs and datasets remain gitignored)
+- [`docs/`](docs/decisions.md) — Decisions, v1 evaluation & harness co-design, model approach, eval, data, and integration plans
+- [`evals/`](evals/README.md) — Held-out cross-OS evaluation scenarios, initial tool JSON schemas, and baseline tables
+- [`lab/`](lab/README.md) — Resettable sandbox/testbed design for verifiable tool trajectories
+- [`pipelines/`](pipelines/README.md) — Opt-in local collaborator log scrubber, dual-teacher generation, deterministic Python filters, and quantization prep
+- [`recipes/`](recipes/README.md) — Reproducible Colab L4/A100 pruning, QLoRA, BF16 merge, and `imatrix` GGUF workflows
+- [`scripts/`](scripts/check-doc-links.py) — Repo checks (`python3 scripts/check-doc-links.py`)
 
 ## Get started
 
@@ -38,25 +47,12 @@ git clone https://github.com/DonnieFi/hamono.git
 cd hamono
 ```
 
-- Start with the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [roadmap](ROADMAP.md), [open decisions](docs/decisions.md), and [teachers & lineup research](docs/research-teachers-and-lineup.md).
-- Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), and [Hugging Face dataset plan](docs/hf-dataset-plan.md).
-- Read the [OpenClaw integration plan](docs/openclaw-integration.md) for serving, tool-call format, and real-log capture.
+- Start with the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [roadmap](ROADMAP.md), and [decisions](docs/decisions.md).
+- Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), and [OpenClaw & Hermes integration plan](docs/openclaw-integration.md).
+- Check active tasks with `bd ready` / `bd list` (tracked in `.beads/`).
 
-If you edit docs, run `python3 scripts/check-doc-links.py` and `git diff --check main` from the repository root (Python 3.9+ only; no ML runtime needed yet).
-
-## Roadmap summary
-
-1. Close Phase 0 decisions (lab stack, OpenClaw prompt footprint, shortlisted bases).
-2. Build a resettable disposable lab, tool schemas, and eval replay harness (Phase 1).
-3. Author 50 held-out eval scenarios and baseline teachers + candidate student bases on the RTX 3060 (Phase 2).
-4. Generate dual-teacher verified trajectories, ingest and sanitize real OpenClaw logs, and build a reviewed Hugging Face dataset (Phase 3).
-5. Train one vertical-slice student first, then scale across Ko-bocho, Petty, and Gyuto and re-evaluate (Phase 4; needs explicit go-ahead).
-6. Release weights, GGUFs, recipes, eval results, and eligible HF dataset splits (Phase 5; needs explicit go-ahead).
-
-## How to help
-
-Check open issues (or `.beads/` if using `bd`) and read [CONTRIBUTING.md](CONTRIBUTING.md). Never commit credentials, personal infrastructure details, raw OpenClaw logs, datasets, or weights.
+If you edit docs, run `python3 scripts/check-doc-links.py` and `git diff --check main` from the repository root.
 
 ## License
 
-Original project code and documentation are under the [MIT License](LICENSE). Third-party notices and terms still apply. Model weights and datasets retain their respective licenses.
+Original project code and documentation are under the [MIT License](LICENSE). Third-party notices and terms still apply. Model weights and any future public datasets retain their respective licenses.
