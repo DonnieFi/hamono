@@ -1,42 +1,67 @@
 # Hamono
 
-Hamono is a project to build **Petty**, a local model for homelab operations through [OpenClaw](https://github.com/openclaw/openclaw). The goal is for Petty to use tools to inspect a system, diagnose a problem, act within the user's authorization, recover from failures, and verify the result. The scope is Linux, Docker and Compose, networking, storage, and service troubleshooting.
+![Hamono — Small models for homelab ops: Ko-bocho, Petty, and Gyuto](assets/hamono-banner.jpg)
+
+[![Docs](https://github.com/DonnieFi/hamono/actions/workflows/docs.yml/badge.svg)](https://github.com/DonnieFi/hamono/actions/workflows/docs.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Status: Phase 0/1](https://img.shields.io/badge/status-Phase%200%2F1%20Scaffold-blue)](ROADMAP.md)
+[![Harnesses: OpenClaw & Hermes](https://img.shields.io/badge/harnesses-OpenClaw%20%7C%20Hermes-orange)](docs/openclaw-integration.md)
+[![OS: Linux, macOS, Windows](https://img.shields.io/badge/OS-Linux%20%7C%20macOS%20%7C%20Windows-informational)](docs/v1-evaluation-and-harness-codesign.md)
+[![VRAM: <=8GB | 12GB | 16-24GB](https://img.shields.io/badge/VRAM-%E2%89%A48GB%20%7C%2012GB%20%7C%2016--24GB-success)](docs/model-and-approach.md)
+
+Hamono is a community-open post-training project to build a family of **low-VRAM, OS-agnostic offline tool-calling assistants** optimized for [OpenClaw](https://github.com/openclaw/openclaw), [Hermes Agent](https://github.com/NousResearch/hermes-agent), and open agent harnesses.
+
+Built by Clawtributors for real low-memory setups across **Linux, macOS, and Windows**, Hamono focuses on crisp tool restraint, API & MCP execution, cross-OS shell/file/network workflows (including **Tailscale and WireGuard**), proactive `SKILL.md` and memory lookup, and a grounded craftsperson voice that yields cleanly to each user's `SOUL.md`.
+
+## Core vs. Skills boundary
+
+- **Core (in model weights):** Everything a low-VRAM open-harness setup needs offline — cross-OS shell/files/processes (`bash`/`zsh`/`PowerShell`), API & MCP tool calls, Docker/containers, networking + **Tailscale/WireGuard**, proactive `skills_read`/`skills_search` & `memory_search`, real error/`approval-pending` recovery, and tight token discipline.
+- **Skills & MCP (loaded at runtime, not memorized):** Personal or specialized gear (3D printing, UniFi, Home Assistant, custom services). Instead of wasting parameter capacity memorizing niche APIs, Hamono learns *when to load the matching `SKILL.md` or MCP schema* before acting.
+
+## The knife lineup (build order: `9B → 3B → 12B+`)
+
+| Order | Model | Target VRAM | Target size & modality | Autonomy & role |
+|---:|---|---|---|---|
+| **1st** | **Petty** (ペティ) | **12 GB (RTX 3060 main)** | ~8–9.5B **text-only** (`MiniCPM5-15B-A2.5B-SFT`, unpruned `Q4_K_M` vs. REAP ~9.5B prune) | **Guarded multi-step:** inspect → act (via harness approvals) → verify; `<think>` off by default, switchable ultra-short (`≤50` tok) |
+| **2nd** | **Ko-bocho** (小包丁) | **≤ 8 GB** | ~2–4B **text-only** (`MiniCPM5-2B` / `Qwen3.5-4B`) | **Low autonomy:** inspect, `skills_read`, API/MCP calls, safe 1-step checks; complex/risky multi-step repairs stripped — stops & hands off early with evidence; `<think>` off |
+| **3rd** | **Gyuto** (牛刀) | **16–24 GB** | ~12–15B+ (**optional Vision**) (`Inkling 2 Mini` / `Gemma 4 12B` / unpruned `MiniCPM5`) | **Higher autonomy:** deeper multi-service/cross-OS root-cause chains, config synthesis, and optional screenshot/vision support |
+
+See the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [Model and approach](docs/model-and-approach.md), and [Teachers & lineup research](docs/research-teachers-and-lineup.md).
+
+## Voice ("Hamono" default + `SOUL.md` yield)
+
+When no custom `SOUL.md` overrides it, Hamono defaults to a **calm, plainspoken, slightly dry-witted craftsperson** in conversation, shifting to near-telegraphic `symptom → check → result / next step` once tools start firing — zero sycophantic AI clichés. When a user provides `SOUL.md`, Hamono adopts that persona faithfully without filler.
 
 ## Status
 
-Hamono is in Phase 0. This repo contains plans for the lab, evaluations, training data, and OpenClaw integration. There is no runnable lab or eval harness, no trained Petty model or published weights, and no verified OpenClaw integration or benchmark results.
+Hamono is in **Phase 0/1 (architecture locked, entering collaborator evidence & baseline phase)**. There are no trained weights, collected datasets, or published benchmarks yet.
 
-The current plan is to evaluate an 8–9B student model for inference on a 12 GB RTX 3060. The base model and training method are open. Inkling 2 Mini is a candidate baseline and teacher. [Model and approach](docs/model-and-approach.md)
+## Repository layout
+
+Organized like a standard post-training ML repository:
+
+- [`configs/`](configs/README.md) — REAP MoE pruning, SFT (`petty-9b`, `ko-bocho-3b`, `gyuto-12b`), preference, and RTX 3060 `llama-server` templates
+- [`data/`](data/README.md) — Trajectory/manifest JSON schemas and optional HF card draft (all raw/scrubbed logs and datasets remain gitignored)
+- [`docs/`](docs/decisions.md) — Decisions, v1 evaluation & harness co-design, model approach, eval, data, and integration plans
+- [`evals/`](evals/README.md) — Held-out cross-OS evaluation scenarios, initial tool JSON schemas, and baseline tables
+- [`lab/`](lab/README.md) — Resettable sandbox/testbed design for verifiable tool trajectories
+- [`pipelines/`](pipelines/README.md) — Opt-in local collaborator log scrubber, dual-teacher generation, deterministic Python filters, and quantization prep
+- [`recipes/`](recipes/README.md) — Reproducible Colab L4/A100 pruning, QLoRA, BF16 merge, and `imatrix` GGUF workflows
+- [`scripts/`](scripts/check-doc-links.py) — Repo checks (`python3 scripts/check-doc-links.py`)
 
 ## Get started
-
-You need Git and access to the repository. Clone it and open the roadmap in your editor. You can review the same files on GitHub.
 
 ```sh
 git clone https://github.com/DonnieFi/hamono.git
 cd hamono
 ```
 
-- Start with the [roadmap](ROADMAP.md) and [open decisions](docs/decisions.md).
-- Read the [evaluation plan](docs/evaluation-plan.md) for disposable lab design, scenario format, and proposed metrics.
-- Read the [OpenClaw integration plan](docs/openclaw-integration.md) or [training data plan](docs/training-data-plan.md) for those areas.
+- Start with the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [roadmap](ROADMAP.md), and [decisions](docs/decisions.md).
+- Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), and [OpenClaw & Hermes integration plan](docs/openclaw-integration.md).
+- Check active tasks with `bd ready` / `bd list` (tracked in `.beads/`).
 
-If you edit the docs, run `python3 scripts/check-doc-links.py` from the repository root. Python 3.9 or newer is only needed for this check. There is no runtime to install yet.
-
-## Roadmap
-
-1. Review the plans and assign owners to open decisions.
-2. Build a resettable lab and run one scenario end to end.
-3. Build held-out evaluations and run baselines on the target GPU before spending training credits.
-4. If the baselines justify training, prepare reviewed data, fine-tune Petty, and rerun the evaluations.
-5. If the release criteria are met, publish weights, a reproducible recipe, eligible datasets, and the eval results.
-
-## How to help
-
-Clawtributors are OpenClaw contributors. If you're a Clawtributor or a homelabber, help us pin down the provider and tool-call formats, sketch a disposable lab, or propose a realistic evaluation with a scripted success check.
-
-Check the [open issues](https://github.com/DonnieFi/hamono/issues) before starting, then follow the [contributing guide](CONTRIBUTING.md).
+If you edit docs, run `python3 scripts/check-doc-links.py` and `git diff --check main` from the repository root.
 
 ## License
 
-Original project code and associated documentation are under the [MIT License](LICENSE). Third-party notices and terms still apply. Model weights and datasets retain their respective licenses.
+Original project code and documentation are under the [MIT License](LICENSE). Third-party notices and terms still apply. Model weights and any future public datasets retain their respective licenses.

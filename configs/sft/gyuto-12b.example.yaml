@@ -1,0 +1,44 @@
+# Example SFT config for #3 Gyuto (~12-15B+ student, 16-24 GB VRAM tier) — TEMPLATE ONLY
+# Build order: #3 (after #1 Petty 9B and #2 Ko-bocho 3B).
+# Modality: text + optional Vision (keep vision tower frozen during LoRA, Fonzie0.2 pattern).
+
+run_name: hamono-gyuto-sft-v0
+student_tier: gyuto
+base_model: TBD # Candidates: thinkingmachines/Inkling-2-Mini, google/gemma-4-12b-it, openbmb/MiniCPM5-15B-A2.5B (unpruned)
+license_check: apache-2.0
+modality: text-plus-optional-vision
+freeze_vision_tower: true
+
+method: qlora
+load_in_4bit: true
+bf16: true
+
+lora:
+  r: 16
+  alpha: 16
+  dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+dataset:
+  path: data/processed/gyuto_sft_train.jsonl # Full core + deep multi-service + optional screenshot verify-then-act slice
+  eval_path: data/processed/gyuto_sft_val.jsonl
+  schema: data/schemas/trajectory.schema.json
+  train_on_responses_only: true
+  max_seq_length: 24576
+
+training:
+  hardware_target: colab-a100-80gb
+  num_train_epochs: 1
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  learning_rate: 8.0e-5
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  gradient_checkpointing: true
+  save_steps: 50
+  seed: 42
+
+export:
+  merge_into_bf16_base: true # --no-load-in-4bit
+  imatrix_calibration: data/processed/imatrix_calibration.txt
+  gguf_quants: [Q4_K_M, Q6_K, Q8_0]

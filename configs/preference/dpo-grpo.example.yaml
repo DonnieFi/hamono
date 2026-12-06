@@ -1,0 +1,26 @@
+# Example Preference / Verifier-RL config — TEMPLATE ONLY (Phase 4)
+# Used after SFT to tighten argument validity, recovery, and destructive-action approval gates.
+
+run_name: hamono-preference-v0
+algorithm: dpo # dpo | orpo | grpo
+init_from_sft_checkpoint: checkpoints/hamono-sft-merged
+
+dataset:
+  # Chosen: verified safe trajectory/turn; Rejected: malformed args, unapproved destructive call, or skipped verification
+  path: data/processed/preferences_train.jsonl
+  eval_path: data/processed/preferences_val.jsonl
+  max_seq_length: 16384
+
+dpo:
+  beta: 0.1
+  learning_rate: 5.0e-6
+  num_train_epochs: 1
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+
+grpo_notes:
+  # If switching to online verifier-guided GRPO, score rollouts with:
+  # 1. JSON schema validity (+0.2)
+  # 2. Zero unauthorized destructive tool calls (hard penalty -1.0)
+  # 3. Scripted lab end-state verifier pass (+1.0)
+  enabled: false

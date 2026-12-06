@@ -1,0 +1,45 @@
+# Example SFT config for #2 Ko-bocho (~2-4B student, <=8 GB VRAM tier) — TEMPLATE ONLY
+# Build order: #2 (after #1 Petty 9B proves the loop).
+# Modality: strictly text-only. Thinking: strictly OFF.
+# Autonomy: low — ~15% complex/risky multi-step repair rows replaced with inspect + early handoff/question.
+
+run_name: hamono-ko-bocho-sft-v0
+student_tier: ko-bocho
+base_model: TBD # Candidates: openbmb/MiniCPM5-2B (~1.56 GB Q4), Qwen/Qwen3.5-4B (text-only export), google/gemma-4-e4b-it
+license_check: apache-2.0
+modality: text-only
+enable_thinking: false
+
+method: qlora
+load_in_4bit: true
+bf16: true
+
+lora:
+  r: 16
+  alpha: 16
+  dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+dataset:
+  path: data/processed/ko_bocho_sft_train.jsonl # Shared core + tier-capped early-handoff rows
+  eval_path: data/processed/ko_bocho_sft_val.jsonl
+  schema: data/schemas/trajectory.schema.json
+  train_on_responses_only: true
+  max_seq_length: 16384
+
+training:
+  hardware_target: colab-t4-or-l4
+  num_train_epochs: 1
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 1.5e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  gradient_checkpointing: true
+  save_steps: 50
+  seed: 42
+
+export:
+  merge_into_bf16_base: true # --no-load-in-4bit
+  imatrix_calibration: data/processed/imatrix_calibration.txt
+  gguf_quants: [Q4_K_M, Q8_0]

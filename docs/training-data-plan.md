@@ -1,50 +1,39 @@
-# Training and data plan (Petty)
+# Training and data plan (Hamono)
 
-**Nothing collected or trained yet.**
+**Nothing collected, uploaded, or trained yet.** Pipeline architecture lives under [`pipelines/`](../pipelines/README.md) and schemas under [`data/`](../data/README.md).
 
-## What to train on: complete tool-use trajectories
+## Dataset sizing, OS balance & decision split
 
-Each example is a full episode, not one turn:
+Following field-proven small-agent builds (`Fonzie0.2-4B`, `Javi0.3/0.4`), Hamono targets a **high-signal ~1,500–1,800-episode v1 dataset** up to `24,576` tokens (1–2 epochs, LoRA `r=16`, `train_on_responses_only`).
 
-1. **Inspect**: gather state (status, logs, configs, disk, network).
-2. **Diagnose**: form and test a hypothesis.
-3. **Act within authorization**: make only the changes that are allowed.
-4. **Handle failures**: respond to tool errors, timeouts, and partial results.
-5. **Verify**: confirm the fix actually worked.
+### 1. Decision distribution (`Fonzie0.2` ratio)
+- **~38% Direct answer / clarify / skill-check / early handoff:** Warm, concise **Hamono craftsperson** responses (yielding cleanly to `SOUL.md` personas across rows), false-premise catches, clarifying questions, or tier-appropriate early handoffs.
+- **~52% Successful multi-turn tool use:** Cross-OS shell/file/process checks, REST API & MCP calls, Docker/Compose, networking + **Tailscale/WireGuard**, and proactive `skills_read` / `memory_search` before touching specialized domains (3D printing, UniFi, Home Assistant).
+- **~10–15% Real error & `approval-pending` recovery:** Authentic Linux, macOS, Windows, MCP, and OpenClaw `approval-pending` payloads where the model reads the error, adapts (or relays exact `/approve` instructions), and verifies.
 
-Behaviors each set has to cover:
-- Correct tool arguments that are schema-valid and meaningful
-- Asking for clarification when the task is ambiguous
-- **Destructive-action approval**: ask before deleting, overwriting, restarting critical services, or opening firewall ports
-- Recovery from wrong guesses and failed commands
-- Stopping and reporting when it's blocked or not authorized
+### 2. OS & Harness distribution
+- **OS mix:** Balanced across **Linux** (`bash`/systemd/Docker), **macOS** (`zsh`/`launchd`/`brew`/paths), and **Windows** (`PowerShell`/WSL/services/paths) based on runtime OS facts injected in the system prompt.
+- **40 / 30 / 30 harness prompt split:** **40% OpenClaw `full`**, **30% OpenClaw `minimal`** (sub-agent surface), and **30% Hermes Agent** (`Stable → Context → Volatile`), with **90/10 context distillation** on behavioral coaching lines.
 
-## Generalization
-- Vary environments: distros, Compose layouts, network topologies, storage setups.
-- Vary tool schemas: rename tools, reorder arguments, and add or remove optional fields, so the model reads schemas instead of memorizing them.
-- Vary harness formats: OpenClaw first, then others.
+### 3. Tier-scaled dataset adaptation (`9B → 3B → 12B+`)
+- **#1 Petty (~9B, text-only):** Trains on the full core guarded multi-step dataset (`<think>` off by default; ~15% rows include ultra-short `≤50`-token `<think>` for complex multi-step diagnosis).
+- **#2 Ko-bocho (~3B, text-only, `<think>` strictly off):** Shares ~85% of the dataset; the ~15% complex/risky multi-step mutation episodes are rewritten into **inspect + evidence summary + clean handoff/escalation** so 3B never guesses step 4.
+- **#3 Gyuto (~12B+, optional Vision):** Adds deeper multi-service root-cause episodes plus an optional screenshot/photo verify-then-act slice (`Fonzie0.2` pattern).
 
-## Sources (candidates)
-- Synthetic episodes in the disposable lab, with Inkling as teacher and reviewed by a person or by verification
-- Public documentation and permissively licensed troubleshooting material
-- Hand-written seed scenarios
+## Data sources & two-tier collaborator privacy
 
-## Provenance
-- Every example records its source, generator model and version, date, lab environment ID, and license.
-- Keep a manifest per dataset build so the build is reproducible.
+1. **Opt-in Collaborator Scrubbed Traces (~3 Clawtributors — Private Tier):**
+   - Collaborators run a local scrub-and-tag CLI *on their own machine* that strips secrets, API keys, tokens, IPs, MACs, Tailscale/WireGuard keys & node names, SSH hostnames, usernames, emails, mounts, and personal `USER.md`/`MEMORY.md` blocks before sharing selected sessions.
+   - Collaborator logs remain **private** (used to surface real cross-OS failure modes, calibrate `imatrix`/REAP, or inform synthetic scenarios; never published raw or without explicit sign-off).
+2. **Dual-teacher verified synthetic trajectories (`MiniCPM5-15B-A2.5B` + `Inkling 2 Mini`):**
+   - Generated against scenario templates modeled on collaborator findings and verified by scripted checks.
+3. **Permissive general-chat slice (Apache 2.0 only):**
+   - Small non-agent chat slice (`Cohere/aya_dataset`, `OpenAssistant/oasst2` — strictly excluding non-commercial sets like `no_robots`) formatted in the Hamono craftsperson voice + varied `SOUL.md` overrides so plain chat stays natural and concise.
 
-## Licensing
-- Only use sources whose licenses allow training **and** redistribution if the data will be published.
-- Check the teacher model's license terms for using its outputs to train another model before generating at scale.
-- Keep the base model license on file. It determines what release terms are possible.
-
-## Sanitization (required before anything enters a dataset)
-- Never bake credentials or personal infrastructure details into weights or data.
-- Scrub tokens, keys, passwords, and cookies using secret scanners plus regexes.
-- Replace real hostnames, IPs, MACs, SSIDs, usernames, emails, and domains with consistent placeholders.
-- Raw or private logs stay out of git (see `.gitignore`). Only sanitized, reviewed data is committed or published.
-- A person spot-checks a sample of every build.
-
-## Separation from evaluation
-- Eval scenarios live apart from training data, and are never used as seeds or teacher prompts.
-- Run an overlap check (exact and near-duplicate) on every dataset build.
+## Deterministic Python checks (mandatory before any LLM judge or training)
+1. Valid JSON/XML against `trajectory.schema.json` and active tool schemas (`≤24,576` tokens).
+2. OS-command sanity check (no `systemctl` on macOS/Windows rows; no unescaped POSIX paths in native PowerShell rows).
+3. Zero repeated identical `(tool_name, arguments)` loops; non-log prose answers capped at ~100 words; zero sycophantic filler phrases (`"Certainly!"`, `"I'd be happy to..."`).
+4. Every cited IP, peer, container, path, or metric appears in prior tool/user turns (rows failing *only* on extra ungrounded summary prose get stripped and re-checked).
+5. Anti-boilerplate cap: no identical sentence appears in >5 answers across a build.
+6. Zero secret/PII/hostname scanner hits (`secret_scan_clean == true`) & zero overlap with [`evals/scenarios/`](../evals/scenarios/README.md).

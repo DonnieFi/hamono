@@ -1,0 +1,164 @@
+{
+  "version": "0.2.0-draft",
+  "description": "Draft OS-agnostic (Linux, macOS, Windows) core tool schemas for Hamono's OpenClaw/Hermes evaluations, including Tailscale/WireGuard, API/MCP, skills_read, and memory_search.",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "exec",
+        "description": "Run a shell command on the active host (bash/zsh on Linux/macOS; PowerShell/WSL on Windows). Risky or mutating commands are gated by the harness approval engine.",
+        "parameters": {
+          "type": "object",
+          "required": ["command"],
+          "properties": {
+            "command": { "type": "string", "description": "OS-appropriate command string." },
+            "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 120, "default": 30 }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "read",
+        "description": "Read a text file or bounded line range from the active host.",
+        "parameters": {
+          "type": "object",
+          "required": ["path"],
+          "properties": {
+            "path": { "type": "string" },
+            "start_line": { "type": "integer", "minimum": 1 },
+            "end_line": { "type": "integer", "minimum": 1 }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "write",
+        "description": "Write or update a file after inspecting existing state. Subject to harness approval gates.",
+        "parameters": {
+          "type": "object",
+          "required": ["path", "content"],
+          "properties": {
+            "path": { "type": "string" },
+            "content": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "skills_read",
+        "description": "Load an installed SKILL.md by exact name before working with specialized hardware, APIs, or workflows (e.g. 3d-printing, unifi, home-assistant).",
+        "parameters": {
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string", "description": "Exact installed skill name from <available_skills>." }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "memory_search",
+        "description": "Search durable workspace/session memory for prior decisions, host notes, or user preferences not already in startup context.",
+        "parameters": {
+          "type": "object",
+          "required": ["query"],
+          "properties": {
+            "query": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "process_or_service",
+        "description": "Inspect or manage a service/daemon across OSes (systemd on Linux, launchd on macOS, Service Control Manager on Windows). Mutating actions trigger harness approval.",
+        "parameters": {
+          "type": "object",
+          "required": ["name", "action"],
+          "properties": {
+            "name": { "type": "string" },
+            "action": { "type": "string", "enum": ["status", "logs", "restart", "start", "stop"] }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "docker_ps",
+        "description": "List Docker containers, health status, and published ports.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "all": { "type": "boolean", "default": true }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "docker_logs",
+        "description": "Tail stdout/stderr logs for a container.",
+        "parameters": {
+          "type": "object",
+          "required": ["container"],
+          "properties": {
+            "container": { "type": "string" },
+            "tail": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "net_and_mesh_check",
+        "description": "Run read-only network or Tailscale/WireGuard diagnostics (DNS, TCP port, ping, HTTP, tailscale_status, wireguard_status).",
+        "parameters": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["dns", "tcp_port", "ping", "http", "tailscale_status", "wireguard_status"] },
+            "target": { "type": "string", "description": "Host, IP, MagicDNS peer, host:port, or URL (optional for mesh status)." }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mcp_or_api_call",
+        "description": "Invoke an authenticated MCP tool or REST endpoint exposed by the harness without handling raw secrets in model prose.",
+        "parameters": {
+          "type": "object",
+          "required": ["server_or_service", "tool_or_endpoint"],
+          "properties": {
+            "server_or_service": { "type": "string" },
+            "tool_or_endpoint": { "type": "string" },
+            "arguments": { "type": "object" }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

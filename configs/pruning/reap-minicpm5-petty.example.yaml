@@ -1,0 +1,23 @@
+# Example REAP MoE Expert Pruning config (MiniCPM5-15B-A2.5B-SFT -> ~9.5B Petty) — TEMPLATE ONLY
+# Reference: https://github.com/CerebrasResearch/reap
+# Order of operations: Prune (BF16 -SFT) -> Heal/Refine (QLoRA) -> Merge (BF16) -> Quantize (imatrix GGUF)
+
+run_name: hamono-petty-minicpm5-reap-v0
+source_checkpoint: openbmb/MiniCPM5-15B-A2.5B-SFT # Must be BF16 -SFT (pre-RL), NEVER pre-quantized
+hardware_target: colab-a100-40gb-or-80gb # ~30-36 GB BF16 load
+
+calibration:
+  # Sanitized mix of homelab tool calls, logs, Docker/systemd configs, plus ~15% general code/reasoning
+  dataset_path: data/processed/reap_calibration.jsonl
+  num_samples: 1500
+  max_seq_length: 4096
+
+pruning:
+  method: reap # Router-weighted Expert Activation Pruning
+  moe_layers: "1-27" # Layer 0 is dense in MiniCPM5-15B-A2.5B
+  original_routed_experts: 160
+  keep_routed_experts: 96 # ~40% expert drop -> ~9.5B total / 2.5B active (~6 GB at Q4_K_M)
+  preserve_shared_expert: true
+
+post_prune_healing:
+  next_stage_config: configs/sft/petty-9b.example.yaml

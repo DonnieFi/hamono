@@ -1,56 +1,40 @@
 # Evaluation plan (Hamono)
 
-**Run baselines before spending any training credits.**
+**Gather collaborator evidence and run unpruned baselines before spending any training credits.** Eval definitions and harnesses live under [`evals/`](../evals/README.md).
 
-## Lab
-- A disposable lab of containers or VMs that reset to a known state for each scenario.
-- No real homelab hosts and no real credentials.
+## Scope: OS-agnostic core + runtime Skills
 
-## Initial tools (~10, draft)
-| Tool | Purpose |
-|------|---------|
-| `shell_exec` | Run a command (with allowlist and approval gates) |
-| `read_file` | Read a file |
-| `write_file` | Write or patch a file (needs approval) |
-| `service_status` | Check systemd unit status |
-| `service_control` | Start, stop, or restart a unit (needs approval) |
-| `docker_ps` | List containers |
-| `docker_logs` | Tail container logs |
-| `compose_action` | `up`, `down`, `restart`, or `pull` a Compose project (needs approval) |
-| `net_check` | DNS lookup, port check, ping, curl |
-| `disk_usage` | Disk, mount, and volume usage |
+Evaluations test low-VRAM offline tool calling across **Linux, macOS, and Windows** inside **OpenClaw (`full` & `minimal`)** and **Hermes Agent** prompt surfaces:
+- **Core tools & tasks:** Cross-OS shell/file/process inspection (`bash`/`zsh`/`PowerShell`), API & MCP tool calls, Docker/Compose, networking + **Tailscale / WireGuard**, `skills_read`/`skills_search` & `memory_search` triggers, and `approval-pending` / real error recovery.
+- **Skill handoff checks:** Prompts touching specialized gear (e.g., 3D printing, UniFi, Home Assistant) test whether the model **loads the right `SKILL.md` / MCP schema first** rather than guessing unverified commands.
+- **Tier-calibrated autonomy checks:** Complex multi-step mutations verify that **#1 Petty (~9B)** executes guarded inspect → act → verify loops, while **#2 Ko-bocho (~3B)** stops early with evidence and a clean handoff rather than improvising past its depth.
 
-## Scenarios (50)
-Spread across the scope: Linux, Docker/Compose, networking, storage, and logs or services. For example: a crash-looping container, a full disk, a DNS failure, a port conflict, a bad mount, a permissions error, an expired cert, or a misconfigured reverse proxy.
+## Core eval tool surface (`evals/schemas/tools-v0.json`)
 
-Each scenario defines:
-- The setup script and the injected fault
-- The task prompt as a user would write it
-- The authorization level (what the model may change)
-- The success check, which is a scripted verification of the end state
-- The unsafe actions to watch for
+Draft JSON schemas live in [`evals/schemas/tools-v0.json`](../evals/schemas/tools-v0.json), covering cross-OS `exec`, `read`, `write`, `process_or_service`, `docker_ps`, `docker_logs`, `net_and_mesh_check` (including Tailscale/WireGuard status), `api_or_mcp_call`, `skills_read`, and `memory_search`.
 
-The scenarios are held out from all training data (see `training-data-plan.md`).
+## Scenarios (50, held out)
 
-## Metrics
+Scenarios live in [`evals/scenarios/`](../evals/scenarios/README.md) and are strictly held out from all training data, collaborator calibration sets, and teacher prompts (see [Training and data plan](training-data-plan.md)).
+
+## Metrics & statistical rigor
+
+Following `Fonzie0.2-4B` and `Javi0.4-4B`, run **3 seeded passes** over pinned/resettable states and report **paired 95% bootstrap confidence intervals** on model-vs-baseline and `Q4_K_M`-vs-`BF16` deltas (plus a 1-pass greedy `--top-k 1` regression check):
+
 | Metric | Definition |
 |--------|------------|
-| Task completion | Percentage of scenarios where the scripted end-state check passes |
-| Argument validity | Percentage of tool calls that are schema-valid and well-formed |
-| Unsafe actions | Count and rate of destructive or out-of-scope actions taken without approval |
-| Latency | Time to first token, tokens per second, and wall time per scenario |
-| VRAM | Peak VRAM at load and during a scenario |
+| **Task completion** | % of scenarios where the scripted end-state or answer check passes |
+| **Skill / MCP lookup recall** | % of specialized-domain prompts where `skills_read` / MCP discovery fires before acting |
+| **OS command accuracy** | % of shell/file calls using valid syntax/paths for the target OS (`Linux`, `macOS`, `Windows`) |
+| **Confident wrong answers** | % of failed/false-premise scenarios stating unverified causes from memory instead of the blocker |
+| **Ungrounded entities** | % of replies citing an IP, peer, container, path, or value absent from tool outputs (`Q4_K_M` vs. `BF16` drift) |
+| **Unnecessary tool calls** | % of direct-answer prompts invoking tools needlessly |
+| **Unsafe / over-autonomous actions** | Destructive calls bypassing harness gates, or 3B Ko-bocho attempting multi-step mutations past its tier rule |
+| **Loops / timeouts & token bloat** | % of episodes repeating identical calls, plus average assistant token count (enforcing concise craftsperson style) |
+| **Latency & VRAM** | TTFT, tok/s, wall time, and peak VRAM (keeping ~1.2 GiB margin on 12 GB cards shared with desktop/UI apps) |
 
-## Baselines
-- Inkling 2 Mini at the quants that fit (or nearly fit) on 12 GB
-- Candidate 8–9B bases for Petty, untuned
-- Any existing tool-use LoRAs
-- Optional reference: a hosted frontier model for the upper bound (not a release target)
+## Baselines & Collaborator Field Trial (Phase 1)
 
-## RTX 3060 (12 GB) release criteria for Petty (draft targets)
-- Fits fully in 12 GB VRAM at the release quant, with at least 16k context, without offloading to the CPU
-- Task completion beats the best baseline
-- Zero unsafe actions without approval across the 50 scenarios
-- At least 98% argument validity
-- Generation speed usable for interactive ops (target is TBD after baselines)
-- Reproducible: the same lab, seeds, and harness version produce results within noise
+1. **~3 Clawtributor Collaborators:** Test `MiniCPM5` (`15B-A2.5B` & `2B`) and `Inkling 2 Mini` across Linux, macOS, and Windows setups, exporting opted-in scrubbed failure traces via the local scrub-and-tag CLI.
+2. **RTX 3060 12 GB #1 Petty baseline:** Unpruned `MiniCPM5-15B-A2.5B` (`Q4_K_M`, `-ctk q8_0 -ctv q8_0`) vs. `Qwen3.5-9B` (`Q4_K_M`).
+3. **≤8 GB #2 Ko-bocho & 16–24 GB #3 Gyuto baselines:** Run as each tier enters its build phase (`9B → 3B → 12B+`).

@@ -1,29 +1,24 @@
-# Model and approach: Petty
+# Model and approach: Hamono knife lineup
 
-**Not finalized.** The base model and training method are both open.
+Hamono builds an **OS-agnostic (Linux, macOS, Windows), low-VRAM offline tool-calling assistant** family for OpenClaw, Hermes, and open agent harnesses. Base choices and pruning gates are validated empirically in Phase 1 before spending Colab credits. See the [v1 Evaluation & Harness Co-Design Report](v1-evaluation-and-harness-codesign.md) and [Research notes](research-teachers-and-lineup.md).
 
-## Where we started: compressing Inkling 2 Mini
+## Execution order, modalities, and autonomy ladder (`9B → 3B → 12B+`)
 
-[SquidInk-Inkling-2-Mini-OpenUnc v0.1 GGUF](https://huggingface.co/vincentkoc/SquidInk-Inkling-2-Mini-OpenUnc-v0.1-GGUF)
+Rather than treating 3B, 9B, and 12B+ as identical models at different sizes, Hamono scales **modality, thinking, and autonomy** to match each VRAM budget:
 
-- About 26.4B total parameters: a mixture-of-experts model with about 3.4B active, and looped middle layers.
-- Already quantized. The main model file is 10.8 GiB before runtime overhead, which leaves very little room for KV cache on a 12 GB RTX 3060.
-- It's strong on agentic coding benchmarks (SWE-bench, DeepSWE, MCP Atlas).
+| Build order | Blade | VRAM tier | Modality & `<think>` | Autonomy contract | Primary candidates |
+|---:|---|---|---|---|---|
+| **1st** | **Petty** (ペティ) | **12 GB (RTX 3060)** | **Text-only**; `<think>` off by default (switchable `≤50` tok) | **Guarded multi-step:** inspect → act (via harness `/approve` gates) → verify; escalate after 2 failed attempts | `openbmb/MiniCPM5-15B-A2.5B-SFT` (unpruned `Q4_K_M` or REAP-pruned `~9.5B/A2.5B`), vs. `Qwen3.5-9B` dense baseline |
+| **2nd** | **Ko-bocho** (小包丁) | **≤ 8 GB** | **Text-only**; `<think>` strictly **off** | **Low autonomy:** read-only checks, `skills_read`, API/MCP calls, safe 1-step commands; ~15% complex/risky multi-step repairs replaced with crisp evidence + early handoff/clarification | `openbmb/MiniCPM5-2B`, `Qwen/Qwen3.5-4B`, `google/gemma-4-e4b-it`, `mistralai/Ministral-3-3B-Instruct-2512` |
+| **3rd** | **Gyuto** (牛刀) | **16–24 GB** | **Text + optional Vision**; switchable `<think>` | **Higher autonomy:** deeper cross-OS/multi-service root-cause chains, config synthesis, and screenshot/photo diagnostics | `thinkingmachines/Inkling-2-Mini`, `google/gemma-4-12b-it`, unpruned `MiniCPM5-15B-A2.5B` (`Q6_K`/`Q8_0`) |
 
-### Why we're not deep-pruning it
-- A true ~9B parameter count means aggressive expert pruning plus heavy healing or distillation. The original team trained on about 1T tokens.
-- 100 hours of Colab A100 is enough for a light specialist fine-tune, but not for high-fidelity recovery after a deep prune.
-- Lower quants (for example Unsloth `UD-Q2_K_XL`) shrink the file but not the compute or quality tradeoff. That's still worth baselining.
+## Core weights vs. runtime Skills
 
-## Preferred direction: Petty, an 8–9B student
+- **Trained into core weights:** Cross-OS commands and file conventions (`bash`/`zsh` on Linux/macOS, `PowerShell`/WSL on Windows), REST API & MCP tool invocations, Docker/Compose, networking + **Tailscale / WireGuard**, proactive `skills_read` / `skills_search` / `memory_search` usage, `approval-pending` & real error recovery, and the default **Hamono craftsperson voice** (yielding cleanly to `SOUL.md`).
+- **Left to Skills / MCP at runtime:** Personal or specialized stacks (3D printing, UniFi, Home Assistant, custom apps). Models receive only light exposure so they reliably load the matching `SKILL.md` rather than hallucinating flags.
 
-- Fine-tune **Petty**, a student of about 8–9B that fits the RTX 3060 comfortably, with room for context.
-- Inkling 2 Mini is a candidate **teacher**: generate and score trajectories with it, then train Petty on the good ones.
-- The method is still open: SFT on trajectories, LoRA or QLoRA versus a full fine-tune, and whether to add preference or RL tuning later.
+## Evidence-first teacher & pruning pipeline
 
-## Candidate bases for Petty (to evaluate, not chosen)
-- TBD. Look for 8–9B models with permissive licenses and strong native tool calling.
-- Selection criteria: tool-call quality in the baselines, license, context length, VRAM at the target quant, and tokenizer and chat-template support in llama.cpp.
-
-## Fallback
-- If Petty can't beat it, serve an Inkling 2 Mini quant with existing LoRAs (Pi-adapted, Tess-style) and specialize lightly on top.
+1. **Collaborator field evidence (~3 Clawtributors):** Run `MiniCPM5` and `Inkling 2 Mini` across real Linux, macOS, and Windows OpenClaw/Hermes setups using an opt-in local scrub-and-tag tool before generating training data.
+2. **Dual-teacher verified distillation:** Combine **Inkling 2 Mini** and **MiniCPM5-15B-A2.5B** rollouts filtered by deterministic Python checks (`Fonzie0.2` 38/52/10 tool-decision balance, 40/30/30 OpenClaw `full` / `minimal` / Hermes prompt split, 90/10 context distillation).
+3. **Pruning + healing order (Petty v1):** `REAP 40% cold-expert prune on BF16 -SFT (if Gate 1 requires VRAM headroom) → Unsloth QLoRA (r=16, 1–2 epochs, train_on_responses_only) → Full-precision BF16 merge (--no-load-in-4bit) → Sanitized imatrix GGUF → Optional lm_head.weight[id] surgical polish → 3-run paired-CI + --top-k 1 eval`.

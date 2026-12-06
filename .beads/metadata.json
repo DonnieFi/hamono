@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "hamono",
+  "project_id": "4836df63-96ec-4931-bf9d-cbf00408e397"
+}

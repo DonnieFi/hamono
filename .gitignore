@@ -42,9 +42,16 @@ traces/raw/
 *.log
 
 # Datasets (published separately, after sanitization and license review)
-data/
+# Track only schemas, docs, and the HF dataset card template under data/.
+data/*
+!data/README.md
+!data/schemas/
+!data/hf/
+data/hf/*
+!data/hf/README.md
 datasets/
 *.jsonl
+!.beads/issues.jsonl
 *.parquet
 *.arrow
 
@@ -66,6 +73,7 @@ adapter_model.*
 # Eval run output
 runs/
 results/raw/
+evals/results/raw/
 outputs/
 artifacts/
 wandb/
