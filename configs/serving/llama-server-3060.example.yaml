@@ -9,14 +9,22 @@ hardware:
 server:
   host: 127.0.0.1
   port: 8080
-  ctx_size: 16384 # Revisit after measuring OpenClaw prompt + tool schema size
-  jinja: true # Required for native tool-calling chat templates in llama.cpp
+  ctx_size: 32768 # 16k minimum; 32k-64k+ reachable with q8_0 KV cache (especially on 2-KV-head MiniCPM5)
+  jinja: true # Preserve exact training chat template for native tool calling
   flash_attn: true
-  cache_type_k: q8_0
+  cache_type_k: q8_0 # Unlocks large context on 12 GB VRAM
   cache_type_v: q8_0
   parallel: 1
 
+chat_template_kwargs:
+  enable_thinking: false # Keep routine tool calls crisp; toggle on only for deep root-cause escalation
+
 sampling_defaults:
-  temperature: 0.2 # Low temperature for deterministic tool arguments
-  top_p: 0.9
+  temperature: 0.2 # Crisp deterministic tool arguments (Javi/Fonzie baseline)
+  top_p: 0.8
+  top_k: 20
   repeat_penalty: 1.05
+
+eval_ab_override:
+  # For deterministic Base vs. Fine-Tune A/B regression checks on held-out prompts
+  top_k: 1

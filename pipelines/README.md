@@ -2,7 +2,7 @@
 
 > **Status: Phase 3 (not implemented yet).**
 
-End-to-end offline data engineering pipeline that produces verified training splits (`data/processed/`) and Hugging Face exports (`data/hf/`) from two teachers and real OpenClaw logs.
+Offline data engineering pipeline producing curated ~1,500–2,000-episode SFT splits, preference pairs, REAP/`imatrix` calibration sets, and Hugging Face Parquet exports.
 
 ## Planned stages
 
@@ -11,26 +11,28 @@ End-to-end offline data engineering pipeline that produces verified training spl
         │
         ├──► Scripted lab verifier + unsafe-action gate
         │       ├─ PASS ──► SFT candidate pool
-        │       └─ FAIL ──► Cross-teacher critique / rejected half for DPO pairs
+        │       └─ FAIL ──► Cross-teacher repair / rejected half for DPO pairs
         ▼
 2. Real OpenClaw Log Ingestion (gitignored data/raw/openclaw/)
         │
-        ├──► Session filter (keep homelab ops; drop unrelated personal chats)
+        ├──► Filter homelab ops sessions + harvest real tool error payloads
         ├──► Multi-stage sanitizer (secret scan + deterministic IP/host/user/domain redaction)
         └──► Normalize to data/schemas/trajectory.schema.json
         ▼
-3. Generalization & Quality Filters
-        ├──► Schema perturbation (tool renaming, param reordering, optional field variation)
-        ├──► Exact + near-duplicate deduplication
-        └──► Eval contamination check against evals/scenarios/ (MUST be 0 leaks)
+3. Deterministic Code Filters & Balancing (before any LLM judge)
+        ├──► Reject repeated identical tool calls & ungrounded citations
+        ├──► Enforce ~38% direct/approval / ~52% tool-success / ~10%+ error-recovery mix
+        ├──► Apply 90/10 context distillation & multi-harness format mix (OpenClaw + OpenCode + plain)
+        ├──► Exact + near-duplicate dedupe & zero-leak check vs. evals/scenarios/
+        └──► Emit sanitized calibration corpora for REAP MoE pruning & llama.cpp imatrix
         ▼
-4. Build & HF Export
-        ├──► Human spot-check sign-off
-        ├──► Emit data/schemas/manifest.schema.json
-        └──► Write Parquet splits (sft + preferences) matching data/hf/README.md
+4. Staging & HF Export
+        ├──► Manual inspection of ≥50 rows + human spot-check sign-off
+        ├──► Push working splits to Private HF Dataset repo for Colab streaming
+        └──► Emit manifest.schema.json + Parquet splits for Phase 5 public HF release
 ```
 
 ## Non-negotiable guardrails
-- Raw OpenClaw logs and raw teacher traces stay in gitignored `data/raw/`.
-- No episode moves to `data/processed/` if `secret_scan_clean` is false or schema validation fails.
-- Eval scenarios in [`evals/scenarios/`](../evals/scenarios/README.md) are read-only inputs to the contamination checker and never enter training prompts.
+- Raw OpenClaw logs and raw teacher traces never leave gitignored `data/raw/`.
+- No episode moves to `data/processed/` unless deterministic Python checks and `secret_scan_clean` pass.
+- Eval scenarios in [`evals/scenarios/`](../evals/scenarios/README.md) are strictly read-only inputs to the overlap checker.
