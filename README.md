@@ -44,7 +44,7 @@ Organized like a standard post-training ML repository:
 
 - [`configs/`](configs/README.md) — REAP MoE pruning, SFT (`petty-9b`, `ko-bocho-3b`, `gyuto-12b`), preference, and RTX 3060 `llama-server` templates
 - [`data/`](data/README.md) — Trajectory/manifest JSON schemas and optional HF card draft (all raw/scrubbed logs and datasets remain gitignored)
-- [`docs/`](docs/decisions.md) — Decisions, v1 evaluation & harness co-design, model approach, eval, data, and integration plans, plus the [curated dataset manifest](docs/dataset-manifest.md)
+- [`docs/`](docs/decisions.md) — Decisions, v1 evaluation & harness co-design, model approach, eval, data, and integration plans, plus the [curated dataset manifest](docs/dataset-manifest.md) and the [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md)
 - [`evals/`](evals/README.md) — Held-out cross-OS evaluation scenarios, initial tool JSON schemas, and baseline tables
 - [`lab/`](lab/README.md) — Resettable sandbox/testbed design for verifiable tool trajectories
 - [`pipelines/`](pipelines/README.md) — Opt-in local collaborator log scrubber, dual-teacher generation, deterministic Python filters, and quantization prep

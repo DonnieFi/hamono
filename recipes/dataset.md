@@ -43,7 +43,7 @@ Before generation, freeze [`evals/scenarios/`](../evals/scenarios/README.md) and
 
 ### 2.1 Curated public harness datasets
 
-The vetted public sources, verified row counts, licenses, and per-source filter rules live in the [dataset manifest](../docs/dataset-manifest.md). Core sources are `DJLougen/hermes-agent-traces-filtered`, `Valen-Team/Roller-WildClawBench-Trajectories`, and `internlm/WildClawBench-Trajectories`; `AI45Research/ATBench-Claw` is guard-eval only, `nvidia/Nemotron-SFT-OpenCode-v1` is a sampled secondary source, and `DrVon/hermes-tool-selector` is conditional/eval-first.
+The vetted public sources, verified row counts, licenses, and per-source filter rules live in the [dataset manifest](../docs/dataset-manifest.md). Core SFT sources are `DJLougen/hermes-agent-traces-filtered`, `Valen-Team/Roller-WildClawBench-Trajectories`, and the stop/recovery supplement `vcruz305/hermes-agentic-tool-sft`; `internlm/WildClawBench-Trajectories` is eval-only, `sergiopaniego/smoldataenvs-opencode-traces` is the primary OpenCode transfer source, `AI45Research/ATBench-Claw` and `YangzeLiu/OpenClawBench` are eval/guard-only, `nvidia/Nemotron-SFT-OpenCode-v1` is a sampled secondary source, `Plans11/hermes-flight-recorder-self-improving-agent-trajectories` is a conditional approval-gating source, and `DrVon/hermes-tool-selector` is conditional/eval-first.
 
 Every public source must pass the same schema, scrub, deterministic-filter, and deduplication gates as Hamono-authored rows. Benchmark families used in training are permanently removed from the held-out suite; see the manifest's contamination rules.
 

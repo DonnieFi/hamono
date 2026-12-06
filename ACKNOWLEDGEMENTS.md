@@ -45,6 +45,21 @@ These permissively licensed datasets make a Petty-class tool-use corpus possible
 - **AI45Research** — [`ATBench-Claw`](https://huggingface.co/datasets/AI45Research/ATBench-Claw), an OpenClaw-oriented trajectory safety benchmark. Apache-2.0; eval-only per its card.
 - **NVIDIA** — [`Nemotron-SFT-OpenCode-v1`](https://huggingface.co/datasets/nvidia/Nemotron-SFT-OpenCode-v1), synthetic OpenCode agentic SFT data. CC-BY-4.0.
 - **DrVon** — [`hermes-tool-selector`](https://huggingface.co/datasets/DrVon/hermes-tool-selector), real Hermes sessions for first-turn tool routing. Apache-2.0.
+- **vcruz305** — [`hermes-agentic-tool-sft`](https://huggingface.co/datasets/vcruz305/hermes-agentic-tool-sft), synthetic Hermes stop/no-retry/recovery rows. Apache-2.0.
+- **Sergio Paniego** — [`smoldataenvs-opencode-traces`](https://huggingface.co/datasets/sergiopaniego/smoldataenvs-opencode-traces), verified OpenCode rollouts built with TRL's SFT agent-traces example. MIT.
+- **Plans11** — [`hermes-flight-recorder-self-improving-agent-trajectories`](https://huggingface.co/datasets/Plans11/hermes-flight-recorder-self-improving-agent-trajectories), governed Hermes tool-use and approval-gating rows. Apache-2.0.
+- **Yangze Liu** — [`OpenClawBench`](https://huggingface.co/datasets/YangzeLiu/OpenClawBench), process-side anomaly labels for agent trajectories. CC-BY-4.0.
+- **OpenClaw** — [`ShellBench`](https://huggingface.co/datasets/OpenClaw/ShellBench) public shell tasks, used as an evaluation reference only; the card assigns no license.
+
+## Recipes and evaluation inputs
+
+- **[TRL](https://github.com/huggingface/trl)** — SFT, DPO, and ORPO trainers, plus the `sft_agent_traces` example that produced the SmolDataEnvs OpenCode rows.
+- **[OpenEnv](https://github.com/huggingface/openenv)** and **Harbor** — sandboxed rollout collection and verifier format behind the SmolDataEnvs and WildClawBench traces.
+- **[Axolotl](https://github.com/axolotl-ai-cloud/axolotl)** — alternative QLoRA/DPO/ORPO recipe surface for contributors who prefer YAML-first training.
+- **[Liger Kernel](https://github.com/linkedin/Liger-Kernel)**, **[bitsandbytes](https://github.com/bitsandbytes-foundation/bitsandbytes)**, and **[PEFT](https://github.com/huggingface/peft)** — memory savers, 4-bit loading, and adapter tooling used in the 12 GB recipe.
+- **Mia's AI Lab** — the lean single-GPU serving-recipe format referenced in the [evaluation brief](docs/petty-go-no-go-brief.md): exact quant, KV quant, context, and decoding flags in one place.
+- **[Roller](https://github.com/Valen-Team/Roller)** — the harness/benchmark runner that collected the Valen WildClawBench trajectories.
+- **[AgentDoG / ATBench](https://github.com/AI45Lab/AgentDoG)** — the safety taxonomy and guardrail framing behind ATBench-Claw.
 
 ## Data sources
 
