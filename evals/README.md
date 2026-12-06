@@ -1,0 +1,13 @@
+# Held-out evaluation suite (`evals/`)
+
+> **Status: Phase 1/2 scaffold.** No benchmark runs have been recorded yet.
+
+Everything under `evals/` is **strictly held out** from training data, teacher generation prompts, and few-shot examples. See the full [evaluation plan](../docs/evaluation-plan.md).
+
+## Layout
+- [`schemas/tools-v0.json`](schemas/tools-v0.json) — Draft OpenAI/OpenClaw-compatible JSON schemas for the ~10 initial homelab ops tools.
+- [`scenarios/`](scenarios/README.md) — Held-out scenario definitions (target: 50 scenarios across Linux, Docker/Compose, networking, storage, services/logs, approval safety, and ambiguity).
+- [`results/`](results/README.md) — Tracked summary tables comparing teachers, untuned bases, and trained Hamono students on the RTX 3060 12 GB (raw per-run traces go in gitignored `evals/results/raw/`).
+
+## Contamination rule
+Any scenario placed in `evals/scenarios/` must NEVER be used as a training seed or teacher rollout target. The dataset pipeline ([`pipelines/README.md`](../pipelines/README.md)) must run an overlap check against `evals/scenarios/` before every build.

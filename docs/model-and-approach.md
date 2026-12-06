@@ -1,29 +1,39 @@
-# Model and approach: Petty
+# Model and approach: Hamono knife lineup
 
-**Not finalized.** The base model and training method are both open.
+**Base models and final training hyperparameters are not finalized.** Baselines in Phase 2 will decide which base families advance to training. See [Teachers and lineup research](research-teachers-and-lineup.md) for primary-source specifications.
 
-## Where we started: compressing Inkling 2 Mini
+## Dual-teacher strategy (why larger models train smaller students)
 
-[SquidInk-Inkling-2-Mini-OpenUnc v0.1 GGUF](https://huggingface.co/vincentkoc/SquidInk-Inkling-2-Mini-OpenUnc-v0.1-GGUF)
+Rather than compressing or weight-merging incompatible architectures, Hamono uses **dual-teacher verified distillation**:
 
-- About 26.4B total parameters: a mixture-of-experts model with about 3.4B active, and looped middle layers.
-- Already quantized. The main model file is 10.8 GiB before runtime overhead, which leaves very little room for KV cache on a 12 GB RTX 3060.
-- It's strong on agentic coding benchmarks (SWE-bench, DeepSWE, MCP Atlas).
+1. **Inkling 2 Mini** (`thinkingmachines/Inkling-2-Mini`)
+   - ~26.4B total parameters (Looped MoE, 24 physical / 48 logical layers, ~3.4B–5.4B active, 8/128 experts, 1M context).
+   - Apache 2.0 + Thinking Machines Model AUP. Strong deep reasoning and coding/tool benchmarks, but tight on 12 GB VRAM (~10.8 GiB+ before KV cache).
+2. **MiniCPM5-15B-A2.5B** (`openbmb/MiniCPM5-15B-A2.5B`)
+   - 15B total parameters (Sparse MoE, 2.5B active, 160 experts, 524K context), Apache 2.0, day-0 GGUFs.
+   - Fast active compute and post-trained for local coding/agent harnesses.
 
-### Why we're not deep-pruning it
-- A true ~9B parameter count means aggressive expert pruning plus heavy healing or distillation. The original team trained on about 1T tokens.
-- 100 hours of Colab A100 is enough for a light specialist fine-tune, but not for high-fidelity recovery after a deep prune.
-- Lower quants (for example Unsloth `UD-Q2_K_XL`) shrink the file but not the compute or quality tradeoff. That's still worth baselining.
+Because these two models have completely different architectures and tokenizers, their weights cannot be merged. Instead, both teachers run against the disposable lab ([`lab/`](../lab/README.md)), and only trajectories that pass **scripted end-state verification** and **authorization checks** enter the training dataset.
 
-## Preferred direction: Petty, an 8–9B student
+## Student lineup (one dataset, three sizes)
 
-- Fine-tune **Petty**, a student of about 8–9B that fits the RTX 3060 comfortably, with room for context.
-- Inkling 2 Mini is a candidate **teacher**: generate and score trajectories with it, then train Petty on the good ones.
-- The method is still open: SFT on trajectories, LoRA or QLoRA versus a full fine-tune, and whether to add preference or RL tuning later.
+All three students train on the same sanitized, verified trajectory dataset (plus preference pairs):
 
-## Candidate bases for Petty (to evaluate, not chosen)
-- TBD. Look for 8–9B models with permissive licenses and strong native tool calling.
-- Selection criteria: tool-call quality in the baselines, license, context length, VRAM at the target quant, and tokenizer and chat-template support in llama.cpp.
+| Student | Target size | Target hardware / role | Shortlisted Apache 2.0 candidates (to baseline) |
+|---|---|---|---|
+| **Ko-bocho** (小包丁) | ~2–4B | Ultra-fast edge/triage, low VRAM, fast vertical-slice iteration | `MiniCPM5-2B`, `Ministral-3-3B-Instruct-2512`, `Qwen3.5-2B` / `Qwen3.5-4B` / `Qwen3-4B`, `Gemma 4 E2B` / `E4B` |
+| **Petty** (ペティ) | ~8–9B | Primary RTX 3060 12 GB daily driver with 16k+ context | `Qwen3.5-9B`, `Qwen3-8B`, `Ministral-3-8B-Instruct-2512` |
+| **Gyuto** (牛刀) | ~12–15B | Heavier workhorse (tight Q4 on 12 GB; 16–24 GB / unified memory) | `Gemma 4 12B`, `Ministral-3-14B-Instruct-2512`, `Qwen3-14B`, `MiniCPM5-15B-A2.5B` (MoE) |
+
+### Execution order
+- Prove the full lab → eval → data → SFT/preference → GGUF loop on **one vertical-slice student** first (Ko-bocho or Petty), then scale the exact same pipeline to all three.
+- Selecting candidates from a **single tokenizer family** across sizes is a bonus because it enables Ko-bocho to act as a speculative drafter for Petty/Gyuto in `llama.cpp`.
+
+## Candidate training methods (to finalize in Phase 3/4)
+- **Stage 1 — SFT (QLoRA / LoRA or full SFT):** Train on complete verified multi-turn episodes (inspect → diagnose → authorize → act → recover → verify) with assistant-only loss masking.
+- **Stage 2 — Preference / Verifier RL (DPO or GRPO):** Use lab pass/fail outcomes, tool-schema validity, and destructive-action approval checks to suppress hallucinated arguments and unauthorized actions.
+
+See [`configs/`](../configs/README.md) and [`recipes/`](../recipes/README.md) for template layouts.
 
 ## Fallback
-- If Petty can't beat it, serve an Inkling 2 Mini quant with existing LoRAs (Pi-adapted, Tess-style) and specialize lightly on top.
+If small dense students cannot match baselines on 12 GB VRAM, serve `MiniCPM5-15B-A2.5B` or quantized Inkling 2 Mini with a light task-specific LoRA on top.

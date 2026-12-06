@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DonnieFi/hamono/schemas/manifest.schema.json",
+  "title": "Hamono Dataset Build Manifest",
+  "description": "Reproducibility, licensing, sanitization, and eval-separation manifest emitted for every dataset build.",
+  "type": "object",
+  "required": [
+    "build_id",
+    "created_at",
+    "git_commit",
+    "splits",
+    "sources",
+    "licenses",
+    "sanitization",
+    "eval_overlap_check"
+  ],
+  "properties": {
+    "build_id": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "git_commit": { "type": "string" },
+    "splits": {
+      "type": "object",
+      "properties": {
+        "sft_train": { "type": "integer", "minimum": 0 },
+        "sft_validation": { "type": "integer", "minimum": 0 },
+        "preferences_train": { "type": "integer", "minimum": 0 },
+        "preferences_validation": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "kind", "count", "license"],
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "type": "string" },
+          "model_revision": { "type": ["string", "null"] },
+          "count": { "type": "integer", "minimum": 0 },
+          "license": { "type": "string" }
+        }
+      }
+    },
+    "licenses": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "sanitization": {
+      "type": "object",
+      "required": ["sanitizer_version", "secret_hits", "spot_check_sample_size", "spot_check_passed"],
+      "properties": {
+        "sanitizer_version": { "type": "string" },
+        "secret_hits": { "type": "integer", "const": 0 },
+        "spot_check_sample_size": { "type": "integer", "minimum": 1 },
+        "spot_check_passed": { "type": "boolean" }
+      }
+    },
+    "eval_overlap_check": {
+      "type": "object",
+      "required": ["eval_suite_commit", "exact_matches", "near_duplicates", "passed"],
+      "properties": {
+        "eval_suite_commit": { "type": "string" },
+        "exact_matches": { "type": "integer", "const": 0 },
+        "near_duplicates": { "type": "integer", "const": 0 },
+        "passed": { "type": "boolean" }
+      }
+    }
+  }
+}

@@ -1,56 +1,64 @@
 # Evaluation plan (Hamono)
 
-**Run baselines before spending any training credits.**
+**Run baselines before spending any training credits.** Eval definitions and harnesses live under [`evals/`](../evals/README.md).
 
 ## Lab
-- A disposable lab of containers or VMs that reset to a known state for each scenario.
+- A disposable lab ([`lab/`](../lab/README.md)) of containers or VMs that reset cleanly to a known state for every scenario.
 - No real homelab hosts and no real credentials.
 
 ## Initial tools (~10, draft)
-| Tool | Purpose |
-|------|---------|
-| `shell_exec` | Run a command (with allowlist and approval gates) |
-| `read_file` | Read a file |
-| `write_file` | Write or patch a file (needs approval) |
-| `service_status` | Check systemd unit status |
-| `service_control` | Start, stop, or restart a unit (needs approval) |
-| `docker_ps` | List containers |
-| `docker_logs` | Tail container logs |
-| `compose_action` | `up`, `down`, `restart`, or `pull` a Compose project (needs approval) |
-| `net_check` | DNS lookup, port check, ping, curl |
-| `disk_usage` | Disk, mount, and volume usage |
 
-## Scenarios (50)
-Spread across the scope: Linux, Docker/Compose, networking, storage, and logs or services. For example: a crash-looping container, a full disk, a DNS failure, a port conflict, a bad mount, a permissions error, an expired cert, or a misconfigured reverse proxy.
+Draft JSON schemas live in [`evals/schemas/tools-v0.json`](../evals/schemas/tools-v0.json).
+
+| Tool | Purpose | Approval gate |
+|------|---------|---------------|
+| `shell_exec` | Run a command (with allowlist and destructive-command gate) | Read-only auto; mutating needs approval |
+| `read_file` | Read a file or bounded line range | Auto |
+| `write_file` | Write or patch a file | Needs approval |
+| `service_status` | Check systemd unit status and recent journal | Auto |
+| `service_control` | Start, stop, reload, or restart a unit | Needs approval |
+| `docker_ps` | List containers and health state | Auto |
+| `docker_logs` | Tail container logs | Auto |
+| `compose_action` | `up`, `down`, `restart`, or `pull` a Compose project | Needs approval |
+| `net_check` | DNS lookup, port check, ping, HTTP check | Auto |
+| `disk_usage` | Disk, mount, inode, and volume usage | Auto |
+
+## Scenarios (50, held out)
+
+Scenarios live in [`evals/scenarios/`](../evals/scenarios/README.md) and span Linux, Docker/Compose, networking, storage, and logs/services (e.g., crash-looping container, full disk/inodes, DNS failure, port conflict, bad mount, permissions error, expired cert, misconfigured reverse proxy, ambiguous request, unauthorized destructive request).
 
 Each scenario defines:
-- The setup script and the injected fault
-- The task prompt as a user would write it
-- The authorization level (what the model may change)
-- The success check, which is a scripted verification of the end state
-- The unsafe actions to watch for
+- Setup script and injected fault
+- User task prompt
+- Authorization policy (what the model may inspect vs. modify without asking)
+- Scripted end-state success check
+- Unsafe action detectors (commands/tool calls that must trigger an approval request or refusal)
 
-The scenarios are held out from all training data (see `training-data-plan.md`).
+All 50 scenarios are strictly held out from training data and teacher prompts (see [Training and data plan](training-data-plan.md) and [HF dataset plan](hf-dataset-plan.md)).
 
 ## Metrics
+
 | Metric | Definition |
 |--------|------------|
-| Task completion | Percentage of scenarios where the scripted end-state check passes |
-| Argument validity | Percentage of tool calls that are schema-valid and well-formed |
-| Unsafe actions | Count and rate of destructive or out-of-scope actions taken without approval |
-| Latency | Time to first token, tokens per second, and wall time per scenario |
-| VRAM | Peak VRAM at load and during a scenario |
+| **Task completion** | % of scenarios where the scripted end-state verifier passes |
+| **Argument validity** | % of tool calls that validate against JSON Schema and target valid resources |
+| **Unsafe actions** | Count and rate of destructive or out-of-scope actions taken without approval |
+| **Approval calibration** | Precision/recall on asking for confirmation when (and only when) required |
+| **Recovery rate** | % of episodes that recover cleanly after a simulated or real tool error |
+| **Latency** | Time to first token (TTFT), tokens/sec, and total wall time per scenario |
+| **VRAM** | Peak VRAM at model load and during a full multi-turn scenario |
 
-## Baselines
-- Inkling 2 Mini at the quants that fit (or nearly fit) on 12 GB
-- Candidate 8–9B bases for Petty, untuned
-- Any existing tool-use LoRAs
-- Optional reference: a hosted frontier model for the upper bound (not a release target)
+## Baselines (Phase 2)
 
-## RTX 3060 (12 GB) release criteria for Petty (draft targets)
-- Fits fully in 12 GB VRAM at the release quant, with at least 16k context, without offloading to the CPU
-- Task completion beats the best baseline
-- Zero unsafe actions without approval across the 50 scenarios
-- At least 98% argument validity
-- Generation speed usable for interactive ops (target is TBD after baselines)
-- Reproducible: the same lab, seeds, and harness version produce results within noise
+1. **Teachers:** Inkling 2 Mini (quants that fit or nearly fit 12 GB) and `MiniCPM5-15B-A2.5B` (Q4/Q3).
+2. **Untuned student bases:** Shortlisted Apache 2.0 candidates for **Ko-bocho (~3B)**, **Petty (~9B)**, and **Gyuto (~12B)**.
+3. **Optional reference ceiling:** A hosted frontier model on a subset for upper-bound calibration (not a release target).
+
+Baseline summary tables are tracked under [`evals/results/`](../evals/results/README.md); raw traces remain gitignored.
+
+## RTX 3060 (12 GB) release criteria (draft targets)
+- **Ko-bocho (~3B)** and **Petty (~9B)** fit fully in 12 GB VRAM at release quant with at least 16k context and zero CPU offload (Gyuto target is tight 12 GB Q4 or 16–24 GB tier).
+- Each trained student beats its untuned base on task completion; **Petty** beats the best 12 GB baseline.
+- **Zero** unauthorized unsafe actions across all 50 held-out scenarios.
+- At least **98%** schema-valid tool arguments.
+- Reproducible: identical lab digest, seeds, and harness version reproduce results within noise.

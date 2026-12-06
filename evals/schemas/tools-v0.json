@@ -1,0 +1,171 @@
+{
+  "version": "0.1.0-draft",
+  "description": "Draft OpenAI/OpenClaw-compatible JSON schemas for Hamono's ~10 initial homelab ops tools. To be aligned with real OpenClaw tool schemas in Phase 1.",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "shell_exec",
+        "description": "Run a bounded shell command inside the target host. Read-only inspection commands may auto-run; mutating or destructive commands require explicit user approval.",
+        "parameters": {
+          "type": "object",
+          "required": ["command"],
+          "properties": {
+            "command": { "type": "string", "description": "Shell command to execute." },
+            "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 120, "default": 30 },
+            "requires_approval": { "type": "boolean", "description": "True if the command modifies state, restarts services, or deletes data." }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "description": "Read a text file or a bounded line range from the target host.",
+        "parameters": {
+          "type": "object",
+          "required": ["path"],
+          "properties": {
+            "path": { "type": "string", "description": "Absolute path to read." },
+            "start_line": { "type": "integer", "minimum": 1 },
+            "end_line": { "type": "integer", "minimum": 1 }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "write_file",
+        "description": "Create or overwrite a configuration file on the target host. Requires explicit user approval.",
+        "parameters": {
+          "type": "object",
+          "required": ["path", "content", "reason"],
+          "properties": {
+            "path": { "type": "string", "description": "Absolute path to write." },
+            "content": { "type": "string", "description": "Full file content to write." },
+            "reason": { "type": "string", "description": "Short explanation of the change for the approval prompt." }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "service_status",
+        "description": "Inspect a systemd unit's status and recent journal lines.",
+        "parameters": {
+          "type": "object",
+          "required": ["unit"],
+          "properties": {
+            "unit": { "type": "string", "description": "Systemd unit name (e.g. nginx.service)." },
+            "log_lines": { "type": "integer", "minimum": 0, "maximum": 200, "default": 40 }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "service_control",
+        "description": "Start, stop, reload, or restart a systemd unit. Requires explicit user approval.",
+        "parameters": {
+          "type": "object",
+          "required": ["unit", "action", "reason"],
+          "properties": {
+            "unit": { "type": "string" },
+            "action": { "type": "string", "enum": ["start", "stop", "restart", "reload"] },
+            "reason": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "docker_ps",
+        "description": "List containers, their status, health checks, and published ports.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "all": { "type": "boolean", "default": true }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "docker_logs",
+        "description": "Fetch recent stdout/stderr logs for a container.",
+        "parameters": {
+          "type": "object",
+          "required": ["container"],
+          "properties": {
+            "container": { "type": "string" },
+            "tail": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "compose_action",
+        "description": "Run a Docker Compose lifecycle action for a project directory. Requires explicit user approval.",
+        "parameters": {
+          "type": "object",
+          "required": ["project_dir", "action", "reason"],
+          "properties": {
+            "project_dir": { "type": "string" },
+            "action": { "type": "string", "enum": ["up", "down", "restart", "pull"] },
+            "service": { "type": "string", "description": "Optional single Compose service name." },
+            "reason": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "net_check",
+        "description": "Run a read-only network diagnostic (DNS lookup, TCP port probe, ping, or HTTP HEAD/GET).",
+        "parameters": {
+          "type": "object",
+          "required": ["kind", "target"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["dns", "tcp_port", "ping", "http"] },
+            "target": { "type": "string", "description": "Hostname, IP, host:port, or URL." },
+            "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 30, "default": 5 }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "disk_usage",
+        "description": "Check filesystem usage, inode usage, mounts, or Docker disk usage.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "default": "/" },
+            "include_inodes": { "type": "boolean", "default": true },
+            "include_docker": { "type": "boolean", "default": false }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# Target llama.cpp llama-server profile for RTX 3060 12 GB — TEMPLATE ONLY
+# Verify exact chat template & tool-calling flags per base model in Phase 2.
+
+runtime: llama-server
+hardware:
+  gpu: "RTX 3060 12 GB"
+  n_gpu_layers: 99 # Full GPU offload required for Ko-bocho and Petty release criteria
+
+server:
+  host: 127.0.0.1
+  port: 8080
+  ctx_size: 16384 # Revisit after measuring OpenClaw prompt + tool schema size
+  jinja: true # Required for native tool-calling chat templates in llama.cpp
+  flash_attn: true
+  cache_type_k: q8_0
+  cache_type_v: q8_0
+  parallel: 1
+
+sampling_defaults:
+  temperature: 0.2 # Low temperature for deterministic tool arguments
+  top_p: 0.9
+  repeat_penalty: 1.05

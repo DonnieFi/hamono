@@ -1,0 +1,39 @@
+# Example SFT config for Ko-bocho (~2-4B student) — TEMPLATE ONLY (Phase 4)
+# Base model and hyperparameters will be finalized after Phase 2 baselines.
+
+run_name: hamono-ko-bocho-sft-v0
+student_tier: ko-bocho
+base_model: TBD # Candidates: openbmb/MiniCPM5-2B, mistralai/Ministral-3-3B-Instruct-2512, Qwen/Qwen3.5-4B, google/gemma-4-e4b-it
+license_check: apache-2.0
+
+method: qlora # qlora | lora | full_sft
+load_in_4bit: true
+bf16: true
+
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+dataset:
+  path: data/processed/sft_train.jsonl
+  eval_path: data/processed/sft_val.jsonl
+  schema: data/schemas/trajectory.schema.json
+  assistant_only_loss: true
+  max_seq_length: 16384 # Adjust after measuring real OpenClaw prompt overhead
+
+training:
+  hardware_target: colab-a100-40gb
+  num_train_epochs: 2
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 1.5e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  gradient_checkpointing: true
+  seed: 42
+
+export:
+  merge_lora: true
+  gguf_quants: [Q4_K_M, Q6_K, Q8_0]

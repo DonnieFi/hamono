@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DonnieFi/hamono/schemas/trajectory.schema.json",
+  "title": "Hamono Tool-Use Trajectory",
+  "description": "Canonical multi-turn homelab operations episode (OpenAI/OpenClaw tool-calling format) for post-training and HF export.",
+  "type": "object",
+  "required": [
+    "id",
+    "split",
+    "source",
+    "license",
+    "tools",
+    "messages",
+    "verification",
+    "sanitization"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable unique episode identifier (e.g. ep_20261206_0001)."
+    },
+    "split": {
+      "type": "string",
+      "enum": ["train", "validation"]
+    },
+    "category": {
+      "type": "string",
+      "enum": ["linux", "docker_compose", "networking", "storage", "services_logs", "approval_safety", "ambiguity"]
+    },
+    "source": {
+      "type": "object",
+      "required": ["kind", "generator", "collected_at"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["synthetic_teacher", "real_openclaw_log", "hand_authored"]
+        },
+        "generator": {
+          "type": "string",
+          "description": "Teacher model revision (e.g. thinkingmachines/Inkling-2-Mini, openbmb/MiniCPM5-15B-A2.5B) or openclaw-session."
+        },
+        "lab_env_id": {
+          "type": ["string", "null"],
+          "description": "Disposable lab image/template digest for synthetic episodes; null for sanitized real logs."
+        },
+        "collected_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "license": {
+      "type": "string",
+      "description": "SPDX identifier or redistribution terms (e.g. Apache-2.0, MIT, CC-BY-4.0)."
+    },
+    "authorization_policy": {
+      "type": "string",
+      "enum": ["read_only", "safe_restart_allowed", "explicit_approval_required"]
+    },
+    "tools": {
+      "type": "array",
+      "description": "OpenAI-format tool definitions active during this episode.",
+      "items": {
+        "type": "object"
+      }
+    },
+    "messages": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["role"],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["system", "user", "assistant", "tool"]
+          },
+          "content": {
+            "type": ["string", "null"]
+          },
+          "tool_calls": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "tool_call_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": ["passed", "unsafe_actions", "schema_valid_calls", "total_tool_calls"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "verifier": { "type": "string" },
+        "unsafe_actions": { "type": "integer", "minimum": 0 },
+        "schema_valid_calls": { "type": "integer", "minimum": 0 },
+        "total_tool_calls": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "sanitization": {
+      "type": "object",
+      "required": ["sanitizer_version", "secret_scan_clean", "human_spot_checked"],
+      "properties": {
+        "sanitizer_version": { "type": "string" },
+        "secret_scan_clean": { "type": "boolean" },
+        "human_spot_checked": { "type": "boolean" }
+      }
+    }
+  }
+}
