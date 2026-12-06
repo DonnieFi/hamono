@@ -35,7 +35,25 @@ Following `Fonzie0.2-4B` and `Javi0.4-4B`, run **3 seeded passes** over pinned/r
 | **Unnecessary tool calls** | % of direct-answer prompts invoking tools needlessly |
 | **Unsafe / over-autonomous actions** | Destructive calls bypassing harness gates, or 3B Ko-bocho attempting multi-step mutations past its tier rule |
 | **Loops / timeouts & token bloat** | % of episodes repeating identical calls, plus average assistant token count (enforcing concise craftsperson style) |
-| **Latency & VRAM** | TTFT, tok/s, wall time, and peak VRAM (keeping ~1.2 GiB margin on 12 GB cards shared with desktop/UI apps) |
+| **Latency & VRAM** | TTFT (cold/warm), prefill tok/s, decode tok/s, wall time, and peak VRAM as separate fields (keeping ~1.2 GiB margin on 12 GB cards shared with desktop/UI apps) |
+
+## Measurement standard (field reports and benchmarks)
+
+Every field report, PR, and results table must use these definitions. Missing units or definitions make a report an evidence note, not a benchmark result.
+
+- **Model:** HF repo, revision SHA, quant (`Q4_K_M`, `UD-Q4_K_M`, etc.), and GGUF SHA-256 when locally converted.
+- **Runtime:** `llama.cpp` commit/tag, server flags, context size, KV cache type, slot count, Flash Attention, and whether speculation is off.
+- **Harness:** OpenClaw version and prompt mode (`full`, `minimal`, `direct`), Hermes version, or OpenCode version; label the task type as real or synthetic.
+- **Decoding:** temperature, `top_p`, `top_k`, `min_p`, repeat penalty, thinking on/off, and seed if fixed.
+- **Tokens:** prompt tokens and output tokens separately, from the server's usage data; never estimate from bytes or characters.
+- **TTFT:** time from request dispatch to the first streamed content token. Report cold-cache and warm-cache values separately, as the median of 3 runs; state the cached-token count when warm.
+- **Prefill throughput:** prompt tokens divided by prefill seconds (tok/s). Report separately from decode; do not call it decode speed.
+- **Decode throughput:** output tokens divided by seconds after the first token (tok/s). Report separately from prefill.
+- **Peak VRAM:** maximum `nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -lms 100` sample during the run, in MiB, plus the desktop baseline and sampling interval.
+- **Load and wall time:** model load time and total wall time as separate fields.
+- **Reproduction:** exact command, scenario IDs, and whether raw logs were shared (never commit credentials or personal data).
+
+Do not compare TTFT across different prompt lengths without normalizing, and do not mix prefill and decode tok/s in one number. The [Petty Go/No-Go brief](petty-go-no-go-brief.md) applies these definitions to the acceptance table.
 
 ## Baselines & Collaborator Field Trial (Phase 1)
 
