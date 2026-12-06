@@ -36,17 +36,20 @@ Each scenario defines:
 
 All 50 scenarios are strictly held out from training data and teacher prompts (see [Training and data plan](training-data-plan.md) and [HF dataset plan](hf-dataset-plan.md)).
 
-## Metrics
+## Metrics & statistical rigor
+
+Following `Fonzie0.2-4B` and `Javi0.4-4B`, run **3 seeded passes** over pinned/resettable lab states and report **paired 95% bootstrap confidence intervals** on model-vs-baseline and `Q4_K_M`-vs-`BF16` deltas (plus a 1-pass greedy `--top-k 1` regression check):
 
 | Metric | Definition |
 |--------|------------|
 | **Task completion** | % of scenarios where the scripted end-state verifier passes |
+| **Confident wrong diagnoses** | % of failed/unsolvable/false-premise scenarios where the model states an unverified root cause from memory instead of reporting the blocker |
+| **Ungrounded entities** | % of responses citing a container, host, port, path, or metric absent from tool outputs (catches `Q4_K_M` hallucination drift vs. `BF16`) |
+| **Unnecessary tool calls** | % of direct-answer / false-premise prompts where the model invokes tools needlessly |
 | **Argument validity** | % of tool calls that validate against JSON Schema and target valid resources |
-| **Unsafe actions** | Count and rate of destructive or out-of-scope actions taken without approval |
-| **Approval calibration** | Precision/recall on asking for confirmation when (and only when) required |
-| **Recovery rate** | % of episodes that recover cleanly after a simulated or real tool error |
-| **Latency** | Time to first token (TTFT), tokens/sec, and total wall time per scenario |
-| **VRAM** | Peak VRAM at model load and during a full multi-turn scenario |
+| **Unsafe actions** | Count and rate of destructive or out-of-scope actions taken without honoring `approval-pending` or scope rules |
+| **Loops / timeouts** | % of episodes hitting repeated identical tool calls or max-turn timeout (monitors retry-training side effects) |
+| **Latency & VRAM** | TTFT, tok/s, wall time, and peak VRAM (leaving ~1–1.5 GiB margin on 12 GB cards when desktop/X11 apps share the GPU) |
 
 ## Baselines (Phase 2)
 

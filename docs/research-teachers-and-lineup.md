@@ -54,26 +54,27 @@ Why `MiniCPM5-15B-A2.5B-SFT` is unusually suited to MoE surgery:
 
 ## 4. Field-tested small-agent post-training lessons to adopt
 
-### From Alfonso Fortunato's `Fonzie0.2-4B` (`devopsfortunato`)
-Source: <https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up>
-1. **Test inside the real harness, check with code, fix failures with targeted data:** Evaluate inside OpenClaw (not synthetic single-turn chat), log exact failure modes (hallucinated flags, tool loops, skipped verification), and add targeted counter-examples in v0.2.
-2. **High-signal small datasets beat 100k generic rows:** `Fonzie0.2-4B` needed only **1,788 conversations** trained with Unsloth (`r=16`, `lr=1e-4`, **1 epoch**, BF16). Aim for **~1,500–2,000 curated episodes** rather than noisy bulk generation.
-3. **Explicit tool-decision balance (don't train on 100% happy-path tool calls):**
-   - **~38%** direct answer / clarification / approval prompt / false premise (no immediate tool execution)
-   - **~52%** tool calls that succeed (inspect → act → verify)
-   - **~10%+** tool calls that hit **real error messages** (container missing, permission denied, non-zero exit, timeout → model reads the error and recovers)
-4. **Deterministic code filters *before* any LLM judge:** Automatically reject rows with repeated identical tool calls, cited hostnames/ports/statuses absent from tool outputs, invalid JSON schemas, or leaked answers inside tool arguments.
-5. **Multi-harness format mix:** Mixing 2–3 agent prompt templates (e.g., OpenClaw + OpenCode + plain tool format, plus a small non-agent plain-chat slice) prevents prompt overfitting and enables zero-shot transfer to new harnesses like Hermes.
-6. **12 GB quantization checks:** Serve with **`q8_0` KV cache**, and always benchmark `Q4_K_M` directly against `BF16` on the exact 50 scenarios because quantization can silently introduce tool loops even when perplexity looks unchanged.
+### From Alfonso Fortunato's `Fonzie0.2-4B` (`devopsfortunato/Fonzie0.2-4B` & `-GGUF`)
+Sources: <https://huggingface.co/devopsfortunato/Fonzie0.2-4B>, <https://huggingface.co/devopsfortunato/Fonzie0.2-4B-GGUF>, <https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up>
+1. **Test inside real harnesses, check with code, fix v0.1 failures with targeted v0.2 data:** Trained on `oh-my-pi` (678), `opencode` (537), and plain agent format (573), `Fonzie0.2-4B` jumped zero-shot accuracy in unseen **Hermes Agent** from **45.0% → 67.8%**, cut confident wrong answers from **52.2% → 25.6%**, and raised post-failure retry rate from **72% → 91%** — with **1 epoch SFT and zero RL**.
+2. **Dataset recipe & license hygiene (1,788 conversations, up to `24,576` tokens):**
+   - `1,301` base rows (after purging 89 `no_robots` / `evol-instruct` non-commercial rows and replacing general chat with Apache-2.0 **Cohere `Aya`** and **`oasst2`**) + `487` targeted v0.2 failure fixes (`170` real-error recoveries, `141` "latest X" verify-first, `36` false premises, `52` clarification `ask` tool calls).
+   - Trained with Unsloth (`Qwen3.5-4B`, LoRA `r=16`, BF16, `lr=1e-4`, **1 epoch**, max seq **`24,576`** tokens).
+3. **Explicit tool-decision balance:** **38%** direct answer, **52%** tool call succeeds, **10%** tool call fails (forcing grounded recovery or honest blocker reporting), with non-task answers capped at **100 words**.
+4. **Deterministic code filters + judge calibration + rewrite loop:**
+   - Python checks first: matches reference, no guessed answers in queries, every cited link/entity present in tool output, short reasoning, zero repeated identical calls, **no sentence repeated across >5 answers**, and zero test-question overlap.
+   - LLM judge calibrated on 15 hand-checked conversations (**15/15 agreement**); rows rejected only for ungrounded extra details had those details stripped and were re-judged instead of wasted.
+5. **Honest paired-CI evals & `Q4_K_M` quantization drift:**
+   - Evaluated across **3 runs** against a pinned local index with **paired 95% bootstrap confidence intervals**, tracking side-effects explicitly: *confident wrong answers*, *unnecessary tool calls*, *loops/timeouts* (watched Hermes loops rise `7.8% → 14.4%` when adding retry bias), and *ungrounded/invented citations* (caught `Q4_K_M` rising from **`2.6%` in BF16 → `7.2%` in `Q4_K_M`**).
+6. **Measured 12 GB `llama-server` setup (`Fonzie0.2-4B-GGUF` on 12 GB RTX 4070 Ti):**
+   - Fixed footprint without vision projector/MTP is **3.0 GiB** (`Qwen3.5-4B` `Q4_K_M` = 2.8 GB), hitting **118.1 tok/s** (and **157.0 tok/s** with `--spec-type draft-mtp --spec-draft-n-max 2`), fitting **262k text context in 10.0 GiB** with `-ctk q8_0 -ctv q8_0` (leaving ~2 GiB headroom for desktop/X11 apps). Key flags: `-ngl 99 -np 1 -ctk q8_0 -ctv q8_0 --jinja --reasoning-format deepseek --min-p 0`.
 
-### From `@javierbits` (`Javi0.3` / `Javi0.4` & Unsloth Spark notes)
-Sources: <https://javierbits.com>, `jvr0x/Qwen3-4B-Pirate-GGUF`
-1. **Context distillation (90/10 system-prompt split):** Prompt teachers with detailed behavioral rules, then strip those heavy instructions from ~90% of student training rows while keeping a standard harness/assistant system prompt on ~10%+. Behavior bakes into the weights without breaking when OpenClaw sends its own system prompt.
-2. **Completion-only loss (`train_on_completions` / `train_on_responses_only`):** Mask user prompts and tool outputs so LoRA capacity goes entirely into assistant reasoning and tool calls.
-3. **Avoid the 4-bit merge trap (`--no-load-in-4bit`):** QLoRA adapters record the 4-bit base in metadata; always merge adapters back into the **full-precision BF16** base before GGUF export so 4-bit rounding noise isn't baked in twice.
-4. **Deterministic A/B smoke tests (`--top-k 1`):** Compare untuned base vs. fine-tune greedily on held-out prompts; falling training loss only proves memorization, not preserved accuracy or clean stopping.
-5. **Crisp tool-calling sampling defaults:** Disable extended thinking (`enable_thinking: false`) for routine ops turns and evaluate around `temperature: 0.2`, `top_p: 0.8`, `top_k: 20`.
-6. **Zero-gradient single-row embedding surgery (`Javi0.4` trick):** If a fine-tuned checkpoint is 95% solid but over-triggers one risky/noisy tool token (e.g., reaching for `service_control` before `service_status`), scaling that single tied token embedding row (e.g., `embed_tokens[token_id] *= 0.84`) shifts logit preference without retraining — always validated against a blocked/loop canary.
+### From `@javierbits` (`javierbits/Javi0.4-4B`, `Javi0.4-2B` & Unsloth Spark notes)
+Sources: <https://huggingface.co/javierbits/Javi0.4-4B>, <https://javierbits.com>, `jvr0x/Qwen3-4B-Pirate-GGUF`
+1. **Context distillation (90/10 system-prompt split):** Prompt teachers with detailed behavioral rules, strip extra coaching from ~90% of rows while keeping standard prompts on ~10%+ so behavior bakes into weights without breaking runtime system prompts.
+2. **Completion-only loss & full-precision BF16 merge (`--no-load-in-4bit`):** Grade assistant/tool turns only (`train_on_completions` / `train_on_responses_only`), and always merge QLoRA into **BF16** weights so 4-bit `bnb` rounding isn't baked in twice.
+3. **Crisp non-thinking ops sampling:** `enable_thinking=False`, `temperature: 0.2`, `top_p: 0.8`, `top_k: 20`, `min_p: 0` (plus greedy `--top-k 1` for deterministic A/B regression checks).
+4. **Zero-gradient single-row weight surgery (`Javi0.4` control & limits):** Scaling token `51187` (`=open_page`) by `0.84` on `Javi0.3-4B` gave **+0.06 [0.03, 0.10]** paired core-pass gain across 175 pinned seeds (3 runs, 95% bootstrap CI), *but* left renamed tool aliases (`webfetch`/`web_fetch`) untouched — confirming row scaling is a **last-mile harness-specific polish** (and on untied `MiniCPM5`, must target **`lm_head.weight[token_id]`** rather than `embed_tokens`).
 
 ### Operational Colab + Hugging Face notes
 - **Use Private HF Dataset & Model repos (not HF Spaces)** for staging data and streaming checkpoints (`push_to_hub=True` every 50–100 steps to survive Colab disconnects; manage `HF_HOME` disk quota).

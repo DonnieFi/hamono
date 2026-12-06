@@ -30,11 +30,13 @@ To prevent over-eager tool calling and teach real failure recovery, every build 
 
 ## Deterministic code checks (before any LLM judge or training run)
 Every candidate row must pass automated Python checks:
-1. Valid JSON against `trajectory.schema.json` and active tool schemas
-2. Zero repeated identical `(tool_name, arguments)` loops
-3. Every host/container/port/metric cited in the assistant's summary exists in prior tool outputs
-4. Zero secret-scanner or personal-identifier regex hits (`secret_scan_clean == true`)
-5. Zero exact or near-duplicate overlap with [`evals/scenarios/`](../evals/scenarios/README.md)
+1. Valid JSON against `trajectory.schema.json` and active tool schemas (up to `24,576` tokens max sequence length so long OpenClaw + multi-turn tool traces aren't truncated mid-episode)
+2. Zero repeated identical `(tool_name, arguments)` loops, and non-log prose summaries capped at ~100 words
+3. Every host/container/port/metric cited in the assistant's summary exists in prior tool outputs (rows rejected *only* for extra ungrounded summary details can be surgically stripped of those details and re-checked, per `Fonzie0.2`)
+4. **Anti-boilerplate n-gram check:** no identical sentence appears across >5 assistant answers in the dataset build
+5. **15-row human calibration** of any LLM judge (`≥14/15` agreement) before bulk scoring, plus strict exclusion of non-commercial datasets (e.g., `no_robots`; use Apache-2.0 `Cohere/aya_dataset` or `OpenAssistant/oasst2` if a small plain-chat slice is needed)
+6. Zero secret-scanner or personal-identifier regex hits (`secret_scan_clean == true`)
+7. Zero exact or near-duplicate overlap with [`evals/scenarios/`](../evals/scenarios/README.md)
 
 ## Storage & licensing
 - Stage working JSONL splits and Colab checkpoints in **Private Hugging Face Dataset & Model repos** (never HF Spaces, and never raw logs).

@@ -1,30 +1,36 @@
 # Target llama.cpp llama-server profile for RTX 3060 12 GB — TEMPLATE ONLY
-# Verify exact chat template & tool-calling flags per base model in Phase 2.
+# Incorporates verified flags from Fonzie0.2-4B-GGUF, Javi0.4-4B, and local llama.cpp-b12991.
 
-runtime: llama-server
+runtime: llama-server # /mnt/adata/opt/llama.cpp-b12991/llama-b12991/llama-server
 hardware:
   gpu: "RTX 3060 12 GB"
-  n_gpu_layers: 99 # Full GPU offload required for Ko-bocho and Petty release criteria
+  n_gpu_layers: 99 # -ngl 99: full GPU offload required for Ko-bocho and Petty
+  vram_ceiling_gib: 10.8 # Leave ~1.2 GiB margin on 12 GB when X11/desktop apps share the GPU
 
 server:
   host: 127.0.0.1
   port: 8080
-  ctx_size: 32768 # 16k minimum; 32k-64k+ reachable with q8_0 KV cache (especially on 2-KV-head MiniCPM5)
-  jinja: true # Preserve exact training chat template for native tool calling
+  parallel: 1 # -np 1: single slot avoids duplicating KV cache on a single-operator homelab card
+  ctx_size: 32768 # -c 32768 (scale to 65536+ once REAP-pruned or on Ko-bocho)
+  jinja: true # --jinja: preserve native tool-calling chat template
+  reasoning_format: deepseek # --reasoning-format deepseek: separate <think> from content/tool_calls
   flash_attn: true
-  cache_type_k: q8_0 # Unlocks large context on 12 GB VRAM
-  cache_type_v: q8_0
-  parallel: 1
+  # MiniCPM5 MoE requires equal K and V head sizes — always match cache_type_k and cache_type_v:
+  cache_type_k: q8_0 # -ctk q8_0 (<50% KV memory per token vs f16)
+  cache_type_v: q8_0 # -ctv q8_0
+  # Optional speculative decoding when supported by base (e.g. Qwen3.5 MTP-2 or MiniCPM5 DSpark):
+  # spec_type: draft-mtp
+  # spec_draft_n_max: 2
 
 chat_template_kwargs:
-  enable_thinking: false # Keep routine tool calls crisp; toggle on only for deep root-cause escalation
+  enable_thinking: false # Default off for crisp low-latency ops tool calls (Javi0.4 pattern)
 
 sampling_defaults:
-  temperature: 0.2 # Crisp deterministic tool arguments (Javi/Fonzie baseline)
+  temperature: 0.2 # Crisp deterministic tool calls (note: if running thinking=true, Fonzie0.2 uses temp=1.0, top_p=0.95)
   top_p: 0.8
   top_k: 20
+  min_p: 0.0 # --min-p 0: override llama.cpp default (0.05) to match Transformers/vLLM behavior
   repeat_penalty: 1.05
 
 eval_ab_override:
-  # For deterministic Base vs. Fine-Tune A/B regression checks on held-out prompts
-  top_k: 1
+  top_k: 1 # Greedy pass alongside 3 seeded sampling runs with paired 95% bootstrap CIs
