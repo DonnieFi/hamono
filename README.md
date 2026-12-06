@@ -46,7 +46,7 @@ Organized like a standard post-training ML repository:
 - [`evals/`](evals/README.md) — Held-out cross-OS evaluation scenarios, initial tool JSON schemas, and baseline tables
 - [`lab/`](lab/README.md) — Resettable sandbox/testbed design for verifiable tool trajectories
 - [`pipelines/`](pipelines/README.md) — Opt-in local collaborator log scrubber, dual-teacher generation, deterministic Python filters, and quantization prep
-- [`recipes/`](recipes/README.md) — Reproducible Colab L4/A100 pruning, QLoRA, BF16 merge, and `imatrix` GGUF workflows
+- [`recipes/`](recipes/README.md) — Reproducible Colab L4/A100 pruning, QLoRA, BF16 merge, and `imatrix` GGUF workflows, plus the [v1 dataset recipe](recipes/dataset.md)
 - [`scripts/`](scripts/check-doc-links.py) — Repo checks (`python3 scripts/check-doc-links.py`)
 
 ## Get started
@@ -57,7 +57,7 @@ cd hamono
 ```
 
 - Start with the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [roadmap](ROADMAP.md), and [decisions](docs/decisions.md).
-- Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), and [OpenClaw & Hermes integration plan](docs/openclaw-integration.md).
+- Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), [dataset recipe](recipes/dataset.md), and [OpenClaw & Hermes integration plan](docs/openclaw-integration.md).
 - Check active tasks on the interactive visual board at [docs/overview.html](docs/overview.html) or in [`.beads/issues.jsonl`](.beads/issues.jsonl) (`bd` is optional for reading).
 
 ### Task tracking (Beads)
@@ -76,4 +76,4 @@ If you edit docs, run `python3 scripts/check-doc-links.py` and `git diff --check
 
 ## License
 
-Original project code and documentation are under the [MIT License](LICENSE). Third-party notices and terms still apply. Model weights and any future public datasets retain their respective licenses.
+Original project code and documentation are under the [MIT License](LICENSE). Third-party notices and terms still apply. Model weights and any future public datasets retain their respective licenses. See [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md) for the people, models, and projects this work builds on.

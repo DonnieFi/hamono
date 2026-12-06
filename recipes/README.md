@@ -2,10 +2,11 @@
 
 > **Status: Phase 4 (blocked on Phase 2 baselines and explicit maintainer go-ahead before spending Colab credits).**
 
-Reproducible workflows targeting **Colab L4 / A100** (training & pruning) + **Private HF Model/Dataset repos** (checkpoint streaming) → **RTX 3060 12 GB** (`llama-server` GGUF inference).
+Reproducible workflows targeting **Colab L4 / A100** (training & pruning) + **Private HF Model/Dataset repos** (checkpoint streaming) → **RTX 3060 12 GB** (`llama-server` GGUF inference). The data-side companion is the [v1 dataset recipe](dataset.md).
 
 ## Planned workflow (strict order of operations)
 
+0. **Build the dataset ([`dataset.md`](dataset.md)):** scrub collaborator traces locally → generate verified dual-teacher rollouts → run deterministic filters → assemble the 1,500–1,800-episode mix → emit a manifest and calibration corpora. No training run starts before this acceptance checklist passes.
 1. **Throwaway smoke test (~300–500 rows):**
    - Before a full run, verify the end-to-end `Colab → Private HF → BF16 merge → GGUF → RTX 3060 OpenClaw` pipeline on one small base so chat-template, output-dir, and renaming gotchas surface in minutes.
 2. **Stage 0 (Optional, Route B) — REAP MoE Expert Pruning (`configs/pruning/`):**
