@@ -2,7 +2,7 @@
 
 > **Status: Phase 4 (blocked on Phase 2 baselines and explicit maintainer go-ahead before spending Colab credits).**
 
-Reproducible workflows targeting **Colab L4 / A100** (training & pruning) + **Private HF Model/Dataset repos** (checkpoint streaming) → **RTX 3060 12 GB** (`llama-server` GGUF inference). The data-side companion is the [v1 dataset recipe](dataset.md).
+Reproducible workflows targeting **Colab L4 / A100** (training & pruning) + **Private HF Model/Dataset repos** (checkpoint streaming) → **RTX 3060 12 GB** (`llama-server` GGUF inference). The data-side companions are the [v1 dataset recipe](dataset.md) and the [curated dataset manifest](../docs/dataset-manifest.md).
 
 ## Planned workflow (strict order of operations)
 

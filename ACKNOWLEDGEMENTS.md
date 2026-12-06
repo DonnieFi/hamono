@@ -37,7 +37,7 @@ Hamono is a community-open project. It stands on a lot of public work, generous 
 
 ## Public harness datasets
 
-These permissively licensed datasets make a Petty-class tool-use corpus possible without scraping private sessions. See the [dataset recipe](recipes/dataset.md) for the exact role and filters for each.
+These permissively licensed datasets make a Petty-class tool-use corpus possible without scraping private sessions. See the [dataset manifest](docs/dataset-manifest.md) for verified sizes, licenses, and filter rules.
 
 - **DJLougen** — [`hermes-agent-traces-filtered`](https://huggingface.co/datasets/DJLougen/hermes-agent-traces-filtered), a quality-filtered Hermes reasoning/tool-use set. Apache-2.0.
 - **Valen Team** — [`Roller-WildClawBench-Trajectories`](https://huggingface.co/datasets/Valen-Team/Roller-WildClawBench-Trajectories), graded OpenClaw/OpenCode/Codex/Claude Code/DeepSeek runs collected with [Roller](https://github.com/Valen-Team/Roller). MIT.
