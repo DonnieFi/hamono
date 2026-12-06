@@ -2,6 +2,8 @@
 
 > **Verdict: GO — Starting with a 3-Collaborator Evidence Phase + Unpruned `MiniCPM5-15B-A2.5B` Baseline for #1 Petty (12 GB RTX 3060).**
 >
+> **This is a GO for the evidence phase, not a GO to fine-tune.** The training trigger and failure-to-fix mapping live in the [Petty Go/No-Go brief](petty-go-no-go-brief.md); no SFT or preference tuning starts until the observed baseline failures are recorded and serving fixes have been tried.
+>
 > **Build Order:** **#1 Petty (~9B, 12 GB, text-only)** → **#2 Ko-bocho (~3B, ≤8 GB, text-only, low autonomy)** → **#3 Gyuto (~12B+, 16–24 GB, optional Vision)**.
 
 ---
@@ -37,8 +39,9 @@ Hamono is an **OS-agnostic (Linux, macOS, Windows), low-VRAM offline tool-callin
 2. **Opt-in local scrub-and-tag CLI:** Contributors run a local scrubber on their own machine that strips API keys, tokens, IPs, MACs, local hostnames, emails, mounts, and personal `USER.md`/`MEMORY.md` blocks *before* exporting selected episodes tagged by failure mode (`prompt-bloat`, `bad-tool-call`, `os-mismatch`, `missed-skill`, `too-verbose`).
 3. **Two-tier privacy & no premature HF dataset commitment:** Collaborator traces stay private; strict sanitization is mandatory even in private staging, and any public Hugging Face dataset is deferred until sanitization and explicit opt-in are proven.
 4. **Dataset composition & surgical levers (`Fonzie0.2` + `Javi0.4`):**
-   - **~1,500–1,800 episodes** up to `24,576` tokens: **38%** direct/clarify/handoff, **52%** tool success, **10%+** real error/`approval-pending`/false-premise recovery.
-   - **Deterministic Python checks** before any calibrated LLM judge (valid schemas, zero identical call loops, grounded entities, ≤5-answer sentence-repeat cap, zero secret/eval leaks).
+   - **~1,500–1,800 episodes** up to `24,576` tokens for evaluation/serving (local 12 GB QLoRA caps at 8K for 9B / 4K for 12B): **38%** direct/clarify/handoff, **52%** tool success, **10%+** real error/`approval-pending`/false-premise recovery.
+   - **Curated public harness sources** are cataloged in the [dataset manifest](dataset-manifest.md) with verified row counts, licenses, and per-source filters. Public rows are resampled to the target mix; WildClawBench, ATBench-Claw, and OpenClawBench are eval-only and cannot be trained on without retiring the benchmark family.
+   - **Deterministic Python checks** before any calibrated LLM judge (valid schemas, zero identical call loops, grounded entities, ≤5-answer sentence-repeat cap, zero secret/eval leaks, approval-gate correctness).
    - **Post-QLoRA token surgery (`MiniCPM5`):** Because `MiniCPM5` sets `tie_word_embeddings: false` (`vocab_size: 130560`), scale **`lm_head.weight[token_id] *= 0.84`** (not `embed_tokens`) if a single stubborn tool reflex remains.
 
 ---

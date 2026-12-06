@@ -19,6 +19,8 @@ Rather than treating 3B, 9B, and 12B+ as identical models at different sizes, Ha
 
 ## Evidence-first teacher & pruning pipeline
 
+0. **Go/No-Go gate:** Record the baseline failure taxonomy and apply the [Petty Go/No-Go brief](petty-go-no-go-brief.md) before training. Serving/template/schema fixes come first; SFT and SFT + ORPO are reserved for behavioral failures that survive those fixes.
 1. **Collaborator field evidence (~3 Clawtributors):** Run `MiniCPM5` and `Inkling 2 Mini` across real Linux, macOS, and Windows OpenClaw/Hermes setups using an opt-in local scrub-and-tag tool before generating training data.
 2. **Dual-teacher verified distillation:** Combine **Inkling 2 Mini** and **MiniCPM5-15B-A2.5B** rollouts filtered by deterministic Python checks (`Fonzie0.2` 38/52/10 tool-decision balance, 40/30/30 OpenClaw `full` / `minimal` / Hermes prompt split, 90/10 context distillation).
-3. **Pruning + healing order (Petty v1):** `REAP 40% cold-expert prune on BF16 -SFT (if Gate 1 requires VRAM headroom) → Unsloth QLoRA (r=16, 1–2 epochs, train_on_responses_only) → Full-precision BF16 merge (--no-load-in-4bit) → Sanitized imatrix GGUF → Optional lm_head.weight[id] surgical polish → 3-run paired-CI + --top-k 1 eval`.
+3. **Curated public harness data:** Verified sources, licenses, and per-source filters live in the [dataset manifest](dataset-manifest.md). Public rows are resampled to the target mix; WildClawBench, ATBench-Claw, and OpenClawBench stay eval-only.
+4. **Pruning + healing order (Petty v1):** `REAP 40% cold-expert prune on BF16 -SFT (if Gate 1 requires VRAM headroom) → Unsloth QLoRA (r=16, 1–2 epochs, train_on_responses_only) → Full-precision BF16 merge (--no-load-in-4bit) → Sanitized imatrix GGUF → Optional lm_head.weight[id] surgical polish → 3-run paired-CI + --top-k 1 eval`.

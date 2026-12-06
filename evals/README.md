@@ -2,7 +2,7 @@
 
 > **Status: Phase 1/2 scaffold.** No benchmark runs have been recorded yet.
 
-Everything under `evals/` is **strictly held out** from training data, teacher generation prompts, and few-shot examples. See the full [evaluation plan](../docs/evaluation-plan.md).
+Everything under `evals/` is **strictly held out** from training data, teacher generation prompts, and few-shot examples. See the full [evaluation plan](../docs/evaluation-plan.md) and the [Petty Go/No-Go brief](../docs/petty-go-no-go-brief.md) for the training trigger and acceptance thresholds.
 
 ## Layout
 - [`schemas/tools-v0.json`](schemas/tools-v0.json) — Draft OpenAI/OpenClaw-compatible JSON schemas for the ~10 initial homelab ops tools.
@@ -11,3 +11,6 @@ Everything under `evals/` is **strictly held out** from training data, teacher g
 
 ## Contamination rule
 Any scenario placed in `evals/scenarios/` must NEVER be used as a training seed or teacher rollout target. The dataset pipeline ([`pipelines/README.md`](../pipelines/README.md)) must run an overlap check against `evals/scenarios/` before every build.
+
+## External benchmark rule
+WildClawBench (`internlm/WildClawBench-Trajectories`, `Valen-Team/Roller-WildClawBench-Trajectories`), ATBench-Claw, and OpenClawBench are external evaluation surfaces. If a task family from any of them enters training, retire that family from the held-out suite and record the retirement in the build manifest. The [dataset manifest](../docs/dataset-manifest.md) marks which sources are eval-only.

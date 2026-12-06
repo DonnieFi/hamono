@@ -14,15 +14,17 @@ Every phase has an exit criterion. Gather real collaborator evidence and run unp
 - Build an **opt-in local scrub-and-tag CLI** so ~3 Clawtributor collaborators (spanning Linux, macOS, and Windows low-VRAM setups) can test **MiniCPM5** and **Inkling 2 Mini** in real OpenClaw/Hermes usage and strip secrets/IPs/hostnames/`USER.md` *on their own machine* before sharing selected traces.
 - Build the **50-prompt held-out cross-OS harness eval suite** ([`evals/`](evals/README.md)) covering Linux/macOS/Windows, API/MCP, Docker, Tailscale/WireGuard, `skills_read`/`memory_search`, error/`approval-pending` recovery, and false premises.
 - Benchmark unpruned `MiniCPM5-15B-A2.5B` (`Q4_K_M`, `-ctk q8_0 -ctv q8_0`) vs. `Qwen3.5-9B` on the RTX 3060 12 GB to decide QLoRA-only vs. REAP 40% expert pruning.
+- Record the failure taxonomy in the [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md); do not start SFT or preference tuning until the serving fixes have been tried and the failures are behavioral.
 
 **Exit:** collaborator failure taxonomy + baseline score table showing exact local-model gaps inside real harnesses.
 
 ## Phase 2: Pipeline smoke test & curated v1 Petty dataset
+- Curate the public harness sources and lock the Go/No-Go gate before building rows: [dataset manifest](docs/dataset-manifest.md), [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md). Public datasets are raw material and must be resampled to Hamono's target mix; benchmark-only sources stay out of SFT.
 - Run a fast **~500-row Colab Unsloth smoke test** (`MiniCPM5-15B-A2.5B-SFT` + `compat_model_code` → BF16 merge `--no-load-in-4bit` → GGUF → RTX 3060 `llama-server`) to validate tooling before full data generation.
 - Build the **~1,500–1,800-episode v1 Petty dataset** (38% direct/clarify, 52% tool success, 10%+ real error/`approval-pending`/false-premise recovery; 40% OpenClaw `full` / 30% OpenClaw `minimal` / 30% Hermes; Hamono voice + `SOUL.md` yield) enforced by deterministic Python filters and zero-leak checks.
 - Keep collaborator logs strictly private (two-tier model); stage training JSONL in private storage.
 
-**Exit:** sanitized, code-verified v1 Petty training & `imatrix`/REAP calibration splits with zero eval overlap.
+**Exit:** sanitized, code-verified v1 Petty training & `imatrix`/REAP calibration splits with zero eval overlap, plus a filled baseline failure taxonomy and an explicit GO decision in the [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md).
 
 ## Phase 3: Train & benchmark #1 — Petty (~9B, 12 GB RTX 3060) *(needs explicit go)*
 - Run REAP MoE expert pruning (`15B → ~9.5B/A2.5B` on Colab A100 BF16 `-SFT`, if Gate 1 requires VRAM headroom) + Unsloth QLoRA healing (`r=16`, 1–2 epochs, `train_on_responses_only`).

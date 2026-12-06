@@ -1,6 +1,6 @@
 # Evaluation plan (Hamono)
 
-**Gather collaborator evidence and run unpruned baselines before spending any training credits.** Eval definitions and harnesses live under [`evals/`](../evals/README.md).
+**Gather collaborator evidence and run unpruned baselines before spending any training credits.** Eval definitions and harnesses live under [`evals/`](../evals/README.md). The training trigger and failure-to-fix mapping live in the [Petty Go/No-Go brief](petty-go-no-go-brief.md): **no SFT or preference tuning starts while the observed baseline failure field is empty.**
 
 ## Scope: OS-agnostic core + runtime Skills
 
@@ -16,6 +16,10 @@ Draft JSON schemas live in [`evals/schemas/tools-v0.json`](../evals/schemas/tool
 ## Scenarios (50, held out)
 
 Scenarios live in [`evals/scenarios/`](../evals/scenarios/README.md) and are strictly held out from all training data, collaborator calibration sets, and teacher prompts (see [Training and data plan](training-data-plan.md)).
+
+## External benchmark contamination
+
+WildClawBench (`internlm/WildClawBench-Trajectories`, `Valen-Team/Roller-WildClawBench-Trajectories`), ATBench-Claw, and OpenClawBench are external evaluation surfaces. If any of their task families enter training, retire that family from the held-out suite and record the retirement in the build manifest. Do not report a benchmark score after training on its rows. The [dataset manifest](dataset-manifest.md) marks which sources are eval-only.
 
 ## Metrics & statistical rigor
 
