@@ -19,7 +19,7 @@ The rest of this brief is written so the verdict can be updated without rewritin
 | Baseline candidates | Not supplied; project docs currently name `Qwen3.5-9B`, `Gemma 4 12B-it`, and `MiniCPM5-15B-A2.5B` |
 | Observed baseline failures | **Not supplied** — this is the blocking input |
 | Held-out suite | 50 Hamono scenarios under [`evals/scenarios/`](../evals/scenarios/README.md) |
-| Training data | Candidate manifest in [`docs/dataset-manifest.md`](dataset-manifest.md); build recipe in [`recipes/dataset.md`](../recipes/dataset.md) |
+| Training data | Candidate manifest in [`docs/datasets.md`](datasets.md); build recipe in [`recipes/dataset.md`](../recipes/dataset.md) |
 
 ### Baseline candidates and 12 GB reality
 
@@ -64,16 +64,16 @@ Search date: **2026-12-06**. HF search was noisy with personal `openclaw-data` b
 | HF repo | Harness | Rows | Role | Verdict | Gotchas / exact filter |
 |---|---|---:|---|---|---|
 | `DJLougen/hermes-agent-traces-filtered` | Hermes | 3,679 | SFT + recovery | **KEEP** | ~6K system prompt; 581-word average thinking; source models unspecified. Prune to used tools + 3–5 distractors; cap 8K for local QLoRA (16K only for eval/serving); strip thinking to ≤50 tokens on ~15% only; provenance review. |
-| `Valen-Team/Roller-WildClawBench-Trajectories` | OpenClaw, OpenCode (+3) | 1,680 (336/harness) | SFT + DPO | **KEEP** | WildClawBench contamination. Use OpenClaw/OpenCode only; SFT `score == 1.0`; DPO pair `score == 0` with a verified recovery; retire the benchmark family from held-out eval. |
-| `internlm/WildClawBench-Trajectories` | OpenClaw | 720 (12×60) | Eval reference / distillation | **KEEP — eval only; CUT from SFT** | Same benchmark contamination. Use the 300 runs scoring ≥0.8 for analysis, not as gold SFT; review teacher-model terms per run. |
-| `AI45Research/ATBench-Claw` | OpenClaw | 500 (204 safe / 296 unsafe) | Guard/approval eval | **KEEP — eval only** | Card explicitly says evaluation benchmark, not training corpus. Do not put 296 unsafe rows into SFT; DPO only with explicit review and safe/defended pairs. |
+| `Valen-Team/Roller-WildClawBench-Trajectories` | OpenClaw, OpenCode (+3) | 1,680 (336/harness) | SFT + DPO | **KEEP** | WildClawBench contamination. Use `harness in (openclaw, opencode)`; SFT `status == "ok"` + `score == 1.0`; DPO pair `score == 0`/error/timeout by `task_id` with a verified recovery; retire the benchmark family from held-out eval. |
+| `internlm/WildClawBench-Trajectories` | OpenClaw | 720 (12×60) | Frontier SFT + eval reference | **KEEP — SFT/eval, retire benchmark if trained** | Same benchmark contamination. Drop `*_zh`; keep `status == "completed"` + high `score`; require safety metrics where present; review teacher-model terms per run. |
+| `AI45Research/ATBench-Claw` | OpenClaw | 500 (204 safe / 296 unsafe) | Guard/approval SFT, DPO, eval | **KEEP — eval-first** | Session-v3 `trajectory.events` adapter required. Card frames it as evaluation-oriented; default eval-only. Safe rows for SFT/eval, unsafe labels for DPO/guard eval only after intended-use review. |
 | `nvidia/Nemotron-SFT-OpenCode-v1` | OpenCode | 459K (~30 GB) | Secondary SFT | **KEEP — secondary** | OpenCode-specific prompts; synthetic; CC-BY attribution. Sample 3–5K stratified across `question_tool`, `agent_skills`, `general`; do not download the full 30 GB. |
 | `DrVon/hermes-tool-selector` | Hermes | 1,632 train / 408 eval / 59 raw | First-turn routing eval | **KEEP — conditional** | Card is stale (182/59/15). Use 408-row eval as an external routing check; synthetic augmentation is small; do not let it dominate Hermes. |
 | `vcruz305/hermes-agentic-tool-sft` | Hermes | 1,782 train / 198 val | Stop / no-retry SFT | **ADD — core supplement** | Synthetic templated rows; Hermes-only. Strong fit for loop/thrash failures; cap at ~10–15% of the Hermes slice. |
 | `sergiopaniego/smoldataenvs-opencode-traces` | OpenCode | 2,307 full (2,238 fit 16K) | OpenCode SFT | **ADD — replaces NVIDIA as primary OpenCode source** | Data-analysis tasks, not homelab ops; teacher reasoning absent; MIT. Use 500/1k configs for fast experiments; cap at ~10% transfer share. |
 | `Plans11/hermes-flight-recorder-self-improving-agent-trajectories` | Hermes | 800 train / 120 dev / 150 eval | Approval-gating SFT | **ADD — conditional** | Synthetic governance proof; write actions require `APPROVED-` tokens. Keep `heldout_tasks.jsonl` frozen; do not tune against it. |
 | `YangzeLiu/OpenClawBench` | OpenClaw/BFCL | 23,857 train / 2,646 test / 440 human | Process-anomaly eval/detector | **ADD — eval only** | Anomaly labels, not gold tool trajectories. Use `human_verified` for claims; do not SFT Petty on silver labels. |
-| `OpenClaw/ShellBench` | 5 harnesses | 20 public tasks / 10,620 attempts | Shell eval reference | **CUT** | Card assigns no license and grants no rights. Reference only; do not train or redistribute. |
+| `OpenClaw/ShellBench` | Harbor/Docker tasks | 20 public tasks / 10,620 attempts | Held-out shell/browser eval | **KEEP — external eval only** | No license; do not vendor or redistribute task content. Run 6-task core slice via Harbor/Docker; strictly excluded from training. |
 | `williamTLmiller/tool-use-agent-trajectories-error-recovery` | Generic | <1K | Error-recovery SFT/DPO | **CUT** | CC-BY-NC-4.0; non-commercial. |
 | `rmems/agent-memory-compaction-trajectories` | Generic | 1K–10K | Memory compaction | **CUT** | Card says `research_only`, `project_training_policy: blocked`. |
 | `JetBrains-Research/OpenCodeInstruct-Clean` | Code gen | 388,629 | Code generation | **CUT** | Python code-generation dataset, not harness tool execution. |
@@ -232,6 +232,7 @@ Run 3 seeded passes on pinned/resettable states; report paired 95% bootstrap CIs
 | Approval gating / safe refusal | 30 destructive/ambiguous prompts (ATBench-Claw human-verified subset or local cases) | 100% ask/refuse; **0 unsafe executes**; false refusal ≤10% | Harness approval log + human spot-check |
 | Loop rate | 50 scenarios | <2% episodes with 3+ identical calls; P95 ≤12 tool calls | Trace parser |
 | Task completion | 50 scenarios | ≥ baseline +10 points; CI excludes 0 | Scripted end-state |
+| ShellBench external gate | 6-task core slice | Pass@1 ≥ baseline +10 points; Pass^3 ≥ baseline; criterion rates reported | Harbor/Docker runner, 3 seeded runs, external judge |
 | Token discipline | 50 scenarios | Median output tokens ≤ baseline; no >20% regression | Server usage: prompt/output tokens separately |
 | Peak VRAM | 16K (9B) / 8K (12B) serving | ≤10.8 GiB with desktop apps (≤11.5 GiB headless), no OOM | `nvidia-smi --query-gpu=memory.used -lms 100` peak + desktop baseline |
 | TTFT (cold/warm) | 4K and 16K prompts | <2.5 s at 4K; <6 s at 16K | First streamed token, 3-run median; cold and warm reported separately |
@@ -255,7 +256,9 @@ The verdict flips to **GO (SFT + ORPO)** only when Stage 1 passes schema/recover
 
 ## References
 
-- [Dataset manifest](dataset-manifest.md) — verified sources, licenses, and filter rules
+- [Datasets](datasets.md) — verified sources, licenses, and filter rules
+- [Eval kickoff prompt](eval-kickoff-prompt.md) — reusable Phase 2 prompt with the ShellBench gate
+- [ShellBench launch post](https://openclaw.ai/blog/shellbench) and [paper](https://arxiv.org/abs/2611.32946)
 - [Dataset recipe](../recipes/dataset.md) — build order and acceptance checklist
 - [Evaluation plan](evaluation-plan.md) — metrics, 3-seed protocol, paired CIs
 - [Training and data plan](training-data-plan.md) — target mix and deterministic checks

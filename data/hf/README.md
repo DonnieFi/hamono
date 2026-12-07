@@ -18,7 +18,7 @@ pretty_name: Hamono Open-Harness Tool-Use Trajectories (Draft / Optional)
 
 # Hamono Open-Harness Trajectories (Optional Future Template)
 
-> **Status: OPTIONAL / UNCOMMITTED TEMPLATE.** No public HF dataset upload is scheduled for v1. Collaborator logs remain strictly private; see [hf-dataset-plan.md](../../docs/hf-dataset-plan.md). Any future public build must also satisfy the source registry and license notes in the [dataset manifest](../../docs/dataset-manifest.md).
+> **Status: OPTIONAL / UNCOMMITTED TEMPLATE.** No public HF dataset upload is scheduled for v1. Collaborator logs remain strictly private; see [hf-dataset-plan.md](../../docs/hf-dataset-plan.md). Any future public build must also satisfy the source registry and license notes in the [dataset manifest](../../docs/datasets.md).
 
 ## Summary (if published in a later phase)
 

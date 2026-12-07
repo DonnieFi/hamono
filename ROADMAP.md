@@ -19,7 +19,7 @@ Every phase has an exit criterion. Gather real collaborator evidence and run unp
 **Exit:** collaborator failure taxonomy + baseline score table showing exact local-model gaps inside real harnesses.
 
 ## Phase 2: Pipeline smoke test & curated v1 Petty dataset
-- Curate the public harness sources and lock the Go/No-Go gate before building rows: [dataset manifest](docs/dataset-manifest.md), [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md). Public datasets are raw material and must be resampled to Hamono's target mix; benchmark-only sources stay out of SFT.
+- Curate the public harness sources and lock the Go/No-Go gate before building rows: [dataset manifest](docs/datasets.md), [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md). Public datasets are raw material and must be resampled to Hamono's target mix; benchmark-only sources stay out of SFT.
 - Run a fast **~500-row Colab Unsloth smoke test** (`MiniCPM5-15B-A2.5B-SFT` + `compat_model_code` → BF16 merge `--no-load-in-4bit` → GGUF → RTX 3060 `llama-server`) to validate tooling before full data generation.
 - Build the **~1,500–1,800-episode v1 Petty dataset** (38% direct/clarify, 52% tool success, 10%+ real error/`approval-pending`/false-premise recovery; 40% OpenClaw `full` / 30% OpenClaw `minimal` / 30% Hermes; Hamono voice + `SOUL.md` yield) enforced by deterministic Python filters and zero-leak checks.
 - Keep collaborator logs strictly private (two-tier model); stage training JSONL in private storage.

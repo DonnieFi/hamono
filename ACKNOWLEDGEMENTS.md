@@ -37,7 +37,7 @@ Hamono is a community-open project. It stands on a lot of public work, generous 
 
 ## Public harness datasets
 
-These permissively licensed datasets make a Petty-class tool-use corpus possible without scraping private sessions. See the [dataset manifest](docs/dataset-manifest.md) for verified sizes, licenses, and filter rules.
+These permissively licensed datasets make a Petty-class tool-use corpus possible without scraping private sessions. See the [dataset manifest](docs/datasets.md) for verified sizes, licenses, and filter rules.
 
 - **DJLougen** — [`hermes-agent-traces-filtered`](https://huggingface.co/datasets/DJLougen/hermes-agent-traces-filtered), a quality-filtered Hermes reasoning/tool-use set. Apache-2.0.
 - **Valen Team** — [`Roller-WildClawBench-Trajectories`](https://huggingface.co/datasets/Valen-Team/Roller-WildClawBench-Trajectories), graded OpenClaw/OpenCode/Codex/Claude Code/DeepSeek runs collected with [Roller](https://github.com/Valen-Team/Roller). MIT.
@@ -49,7 +49,7 @@ These permissively licensed datasets make a Petty-class tool-use corpus possible
 - **Sergio Paniego** — [`smoldataenvs-opencode-traces`](https://huggingface.co/datasets/sergiopaniego/smoldataenvs-opencode-traces), verified OpenCode rollouts built with TRL's SFT agent-traces example. MIT.
 - **Plans11** — [`hermes-flight-recorder-self-improving-agent-trajectories`](https://huggingface.co/datasets/Plans11/hermes-flight-recorder-self-improving-agent-trajectories), governed Hermes tool-use and approval-gating rows. Apache-2.0.
 - **Yangze Liu** — [`OpenClawBench`](https://huggingface.co/datasets/YangzeLiu/OpenClawBench), process-side anomaly labels for agent trajectories. CC-BY-4.0.
-- **OpenClaw** — [`ShellBench`](https://huggingface.co/datasets/OpenClaw/ShellBench) public shell tasks, used as an evaluation reference only; the card assigns no license.
+- **OpenClaw Foundation and ShellBench collaborators** — [`ShellBench`](https://huggingface.co/datasets/OpenClaw/ShellBench) public shell tasks, used as an evaluation reference only; the card assigns no license. See the [launch post](https://openclaw.ai/blog/shellbench) and [paper](https://arxiv.org/abs/2611.32946).
 
 ## Recipes and evaluation inputs
 

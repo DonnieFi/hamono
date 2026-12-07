@@ -2,7 +2,7 @@
 
 > **Status: Phase 1/2 (opt-in collaborator scrubber is first up).**
 
-Offline tooling for opt-in local collaborator log scrubbing, public harness dataset ingestion, dual-teacher synthetic rollout verification, deterministic Python filtering, and tier-specific dataset packaging (`#1 Petty 9B → #2 Ko-bocho 3B → #3 Gyuto 12B+`). Verified public sources and licenses live in the [dataset manifest](../docs/dataset-manifest.md); the build order is in the [dataset recipe](../recipes/dataset.md).
+Offline tooling for opt-in local collaborator log scrubbing, public harness dataset ingestion, dual-teacher synthetic rollout verification, deterministic Python filtering, and tier-specific dataset packaging (`#1 Petty 9B → #2 Ko-bocho 3B → #3 Gyuto 12B+`). Verified public sources and licenses live in the [dataset manifest](../docs/datasets.md); the build order is in the [dataset recipe](../recipes/dataset.md).
 
 ## Planned stages
 

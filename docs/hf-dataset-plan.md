@@ -11,7 +11,7 @@
    - Working training JSONL splits and Colab checkpoints use **Private HF Dataset/Model repos** (or private storage) solely so Colab L4/A100 sessions can stream data and survive disconnects.
 2. **Tier 2 — Optional Future Public Dataset (Phase 5+, Uncommitted):**
    - If the group chooses to publish a community dataset later, it will contain **only** permissively licensed trajectories — Apache-2.0, MIT, or CC-BY-4.0 with attribution — plus any rows with explicit written contributor release, formatted as Parquet matching [`data/hf/README.md`](../data/hf/README.md) and accompanied by a build manifest ([`manifest.schema.json`](../data/schemas/manifest.schema.json)).
-   - The verified source registry and per-source filters live in the [dataset manifest](dataset-manifest.md). Third-party rows keep their upstream notices; CC-BY rows require attribution in the dataset card and any redistributed notices.
+   - The verified source registry and per-source filters live in the [dataset manifest](datasets.md). Third-party rows keep their upstream notices; CC-BY rows require attribution in the dataset card and any redistributed notices.
    - Held-out evaluation scenarios in [`evals/scenarios/`](../evals/scenarios/README.md) are **never** included in training splits.
 
 ## Mandatory sanitization & release gates (even for private staging)

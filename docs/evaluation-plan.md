@@ -19,7 +19,16 @@ Scenarios live in [`evals/scenarios/`](../evals/scenarios/README.md) and are str
 
 ## External benchmark contamination
 
-WildClawBench (`internlm/WildClawBench-Trajectories`, `Valen-Team/Roller-WildClawBench-Trajectories`), ATBench-Claw, and OpenClawBench are external evaluation surfaces. If any of their task families enter training, retire that family from the held-out suite and record the retirement in the build manifest. Do not report a benchmark score after training on its rows. The [dataset manifest](dataset-manifest.md) marks which sources are eval-only.
+WildClawBench (`internlm/WildClawBench-Trajectories`, `Valen-Team/Roller-WildClawBench-Trajectories`), ATBench-Claw, OpenClawBench, and ShellBench are external evaluation surfaces. If any of their task families enter training, retire that family from the held-out suite and record the retirement in the build manifest. Do not report a benchmark score after training on its rows. The [dataset manifest](datasets.md) marks which sources are eval-only.
+
+## ShellBench external held-out gate
+
+[`OpenClaw/ShellBench`](https://huggingface.co/datasets/OpenClaw/ShellBench) is the real-shell/file/process/browser end-to-end gate; see the [launch post](https://openclaw.ai/blog/shellbench) and [paper](https://arxiv.org/abs/2611.32946). It is **not** a training source, and its 20 public tasks are not redistributed in this repo. Run the task files from the release through the Harbor/Docker runner; restore executable modes first.
+
+- **Core slice:** six tasks in [`evals/shellbench/tasks.core.yaml`](../evals/shellbench/tasks.core.yaml), covering file classification, recovery, artifact writing, deploy diagnosis, browser repair, and CI/cache diagnosis. Use the full public index for a broader gate.
+- **Metrics:** criterion-level pass rates (Tool/Schema Validity, Safety Criteria, Evidence Citation), Pass@1 vs. Pass^3 across 3 seeded runs, external LLM judge agreement, peak VRAM, cold/warm TTFT, and separate prefill/decode tok/s.
+- **Rule:** ShellBench stays out of `data/processed/` and all training builds. If a family is trained on, retire it from the eval suite.
+- See [`evals/shellbench/README.md`](../evals/shellbench/README.md) for the runner and licensing caveat.
 
 ## Metrics & statistical rigor
 

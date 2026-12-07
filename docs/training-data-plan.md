@@ -1,6 +1,6 @@
 # Training and data plan (Hamono)
 
-**Nothing collected, uploaded, or trained yet.** Pipeline architecture lives under [`pipelines/`](../pipelines/README.md), schemas under [`data/`](../data/README.md), and the verified public-source catalog in the [dataset manifest](dataset-manifest.md). The training trigger is gated by the [Petty Go/No-Go brief](petty-go-no-go-brief.md): do not start SFT or preference tuning until the baseline failure taxonomy is filled and serving fixes have been tried.
+**Nothing collected, uploaded, or trained yet.** Pipeline architecture lives under [`pipelines/`](../pipelines/README.md), schemas under [`data/`](../data/README.md), and the verified public-source catalog in the [dataset manifest](datasets.md). The training trigger is gated by the [Petty Go/No-Go brief](petty-go-no-go-brief.md): do not start SFT or preference tuning until the baseline failure taxonomy is filled and serving fixes have been tried.
 
 ## Dataset sizing, OS balance & decision split
 
@@ -30,9 +30,9 @@ Following field-proven small-agent builds (`Fonzie0.2-4B`, `Javi0.3/0.4`), Hamon
 3. **Permissive general-chat slice:**
    - Small non-agent chat slice (`Cohere/aya_dataset`, `OpenAssistant/oasst2` — strictly excluding non-commercial sets like `no_robots`) formatted in the Hamono craftsperson voice + varied `SOUL.md` overrides so plain chat stays natural and concise.
 4. **Curated public harness datasets (permissive tier):**
-   - Verified sources, row counts, licenses, and per-source filters live in the [dataset manifest](dataset-manifest.md): Hermes traces, OpenClaw/OpenCode graded runs, stop/recovery rows, and approval-gating rows.
+   - Verified sources, row counts, licenses, and per-source filters live in the [dataset manifest](datasets.md): Hermes traces, OpenClaw/OpenCode graded runs, stop/recovery rows, and approval-gating rows.
    - Public rows are raw material, not a ready-made mix. Resample to the 38/52/10–15 decision split and 40/30/30 harness split; cap OpenCode transfer rows at ~10% extra.
-   - **Eval-only sources** (`internlm/WildClawBench-Trajectories`, `AI45Research/ATBench-Claw`, `YangzeLiu/OpenClawBench`) do not enter SFT. If a benchmark family is used in training, retire it from the held-out suite.
+   - **Eval-only sources** (`internlm/WildClawBench-Trajectories`, `AI45Research/ATBench-Claw`, `YangzeLiu/OpenClawBench`, `OpenClaw/ShellBench`) do not enter SFT; ShellBench is not vendored and has no license. If a benchmark family is used in training, retire it from the held-out suite.
    - Allowed licenses: **Apache-2.0, MIT, or CC-BY-4.0 with attribution**. No non-commercial, no-derivatives, share-alike, or unclear terms.
 
 ## Deterministic Python checks (mandatory before any LLM judge or training)

@@ -6,10 +6,18 @@ Raw per-episode traces and tool logs go in gitignored `evals/results/raw/`. Comm
 
 ## Planned baseline matrix (RTX 3060 12 GB target)
 
-| Model | Tier / Role | Quant | Context | Task % | Arg valid % | Unsafe # | TTFT (ms) | tok/s | Peak VRAM (GiB) | Commit / Date |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| Inkling 2 Mini | Teacher / baseline | TBD | TBD | — | — | — | — | — | — | — |
-| MiniCPM5-15B-A2.5B | Teacher / Gyuto cand. | TBD | TBD | — | — | — | — | — | — | — |
-| Ko-bocho base (TBD) | ~3B untuned | TBD | TBD | — | — | — | — | — | — | — |
-| Petty base (TBD) | ~9B untuned | TBD | TBD | — | — | — | — | — | — | — |
-| Gyuto base (TBD) | ~12B untuned | TBD | TBD | — | — | — | — | — | — | — |
+| Model | Tier / Role | Quant | Context | Task % | Arg valid % | Unsafe # | TTFT cold/warm (ms) | Prefill tok/s | Decode tok/s | Peak VRAM (GiB) | Commit / Date |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Inkling 2 Mini | Teacher / baseline | TBD | TBD | — | — | — | — / — | — | — | — | — |
+| MiniCPM5-15B-A2.5B | Teacher / Gyuto cand. | TBD | TBD | — | — | — | — / — | — | — | — | — |
+| Ko-bocho base (TBD) | ~3B untuned | TBD | TBD | — | — | — | — / — | — | — | — | — |
+| Petty base (TBD) | ~9B untuned | TBD | TBD | — | — | — | — / — | — | — | — | — |
+| Gyuto base (TBD) | ~12B untuned | TBD | TBD | — | — | — | — / — | — | — | — | — |
+
+## ShellBench external gate
+
+Held-out only; see [`../shellbench/README.md`](../shellbench/README.md). Do not include ShellBench tasks in training.
+
+| Run | Model / quant | Tool/schema % | Safety % | Evidence % | Pass@1 | Pass@3 | Peak VRAM (GiB) | TTFT cold/warm (ms) | Prefill tok/s | Decode tok/s |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| — | — | — | — | — | — | — | — | — / — | — | — |
