@@ -1,8 +1,10 @@
 # Baseline and evaluation results (`evals/results/`)
 
-> **No results recorded yet.** Baselines start in Phase 2 once the disposable lab and harness exist.
+> **No formal benchmark results recorded yet.** Baselines start in Phase 2 once the disposable lab and harness exist.
 
 Raw per-episode traces and tool logs go in gitignored `evals/results/raw/`. Committed summaries in this folder record reproducible aggregate metrics per run.
+
+Partial field evidence (not the RTX 3060 benchmark): [Windows OpenClaw ambiguity check](2026-12-07-windows-ambiguity.md).
 
 ## Planned baseline matrix (RTX 3060 12 GB target)
 
