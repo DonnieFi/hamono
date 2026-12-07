@@ -79,6 +79,21 @@ Two things follow:
 
 PR #19 (Vitor, `30c64cec`) adds the provenance corrections that this plan adopts: the b13032 timings/VRAM are not directly comparable with the b12991 baseline; Qwen3.5-9B is the Unsloth Q4_K_M artifact at revision `3885219b6810b007914f3a7950a8d1b469d598a5` (GGUF SHA-256 `03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8`); and the two MiniCPM5 samples peaked at 11,474/11,513 MiB, above the 10,240 MiB (10 GiB) Petty serving gate. Those peaks include desktop VRAM and are not model-only or RTX 3060 qualifications.
 
+#### Optional MiniCPM5 serving experiment: TensorFold TFQ
+
+Keep the four llama.cpp baselines and ship criteria unchanged. TFQ uses TFP6 shards plus safetensors with the [TensorFold CUDA/Metal runtime](https://github.com/ashhart/TensorFold), not GGUF. Treat it as a separate model/runtime lane, not a directly comparable quant-only change.
+
+| Variant | HF revision | Published checkpoint size | Role |
+| --- | --- | ---: | --- |
+| [TFQ 3.00](https://huggingface.co/TensorFold/MiniCPM5-15B-A2.5B-TFQ-3.00) | `ef64273a24a0038b2530b0bd655d9f4eb2b89680` | 7.35 GiB | First RTX 3060 smoke |
+| [TFQ 4.00](https://huggingface.co/TensorFold/MiniCPM5-15B-A2.5B-TFQ-4.00) | `c6d7d5b03e6e2cc9a28bb1dd5e93ff1fc0ba1cda` | 8.92 GiB | Optional fidelity follow-up if there is memory headroom |
+| [TFQ 4.50](https://huggingface.co/TensorFold/MiniCPM5-15B-A2.5B-TFQ-4.50) | `a55f8a3b17c4a12cb093f6a2f959f9d6eaea1ed5` | 9.72 GiB | Roomier NVIDIA GPU or Apple Silicon comparison; not the 3060 default |
+
+Checkpoint size is not peak device memory; 4.50 leaves only ~0.28 GiB under the cap if fully resident, before desktop, KV cache and runtime buffers. The publisher's BF16 logit-fidelity scores do not show tool-call reliability or resolution of the prior 0/3 ambiguity results.
+
+Before an authorized run, verify Ampere support on the pinned TensorFold build and driver (the Linux quickstart specifies R580 or newer), and verify native tool-call/schema handling with the Petty harness. Start at 16K, one slot, thinking off, no speculation; record actual KV format and any settings the runtime cannot match. Use the three read-only ambiguity cases and exact-ID control with the same fixtures and prompt conditions as the Windows follow-up. Record build and model revisions, artifact hashes, platform, context/KV, tool-call validity, clarification/control outcomes, latency and peak total VRAM including desktop. Report Apple unified memory separately; it does not qualify the RTX 3060. Only expand the separate lane if it stays at or below 10,240 MiB on the 3060, clarifies all three ambiguous cases, and passes the exact-ID control with valid tool calls. No TFQ smoke result substitutes for the full Petty ship gate.
+
+
 ### 1.3 Eval scaffolding and the empty results directory
 
 - `evals/scenarios/` contains exactly one file, `example-crashloop.yaml`, explicitly marked “NOT an active runnable scenario yet.” It also lacks `os`, `harness_mode`, and `expected_behavior`, which `evals/scenarios/README.md` says every scenario defines. `q7j` must extend the schema and normalize this file, not just copy it 50 times.
@@ -304,6 +319,7 @@ python3 scripts/check-doc-links.py
 6. docs/evidence/petty-v1/model-selection.md records the bake-off decision: which of MiniCPM5 or Qwen3.5-9B advances to the 500-row smoke and SFT, with the evidence table and rejected-candidate reason. MiniCPM5 is a late entry; it does not advance by default.
 7. docs/petty-go-no-go-brief.md replaces "Observed Baseline Failures: Not supplied" with a table of failure mode, count/50, example scenario IDs, first serving fix tried, residual, and train/serve decision.
 8. Raw traces are under gitignored evals/results/raw/; the committed table contains no credentials or personal data.
+9. If authorized and run, report the optional MiniCPM5 TensorFold TFQ smoke in a separate evidence row, with runtime compatibility, matched ambiguity/control outcomes, and peak total VRAM. It is not a prerequisite or a replacement for any full baseline.
 ```
 
 **Design**
