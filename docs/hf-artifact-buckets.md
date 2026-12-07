@@ -3,7 +3,7 @@
 > **Status: created 2026-12-07, all private.** Five private HF assets exist: bucket, evidence dataset, data dataset, model, and static Space, grouped in a private collection. No public model or dataset has been created.
 > This document is the reviewable setup plan for Petty v1 storage. It does not change the deferred public-release decision in [`hf-dataset-plan.md`](hf-dataset-plan.md). Access rules: [`hf-access-matrix.md`](hf-access-matrix.md). Cards: [`data/hf/cards/`](../data/hf/cards/README.md). Manifest contract: [`data/hf/manifest-contract.md`](../data/hf/manifest-contract.md). Prep script: [`scripts/hf_prepare.py`](../scripts/hf_prepare.py).
 
-## 1. Live HF audit (2026-12-07)
+## 1. Pre-creation HF audit (2026-12-07)
 
 Commands used:
 
@@ -25,7 +25,7 @@ Results:
 | Current `HF_TOKEN` role | **write** (broad token; not fine-grained) |
 | Stored CLI tokens | none; `HF_TOKEN` is supplied by the environment |
 | Existing buckets (`donniefi`) | `donniefi/jobs-artifacts` — private, 18 files, 113,933 bytes, created 2026-10-23 |
-| Existing Hamono repos | **created** — private bucket, two datasets, model, static Space, private collection |
+| Hamono assets before setup | None |
 | Org buckets/repos | visible, but read-only with the current membership; not usable for creation |
 | Created project assets | `donniefi/hamono-petty-v1-artifacts`, `...evidence-private`, `...data-private`, `...private`, Space `...project`, collection `...project-6b16f85da16b2839dd67b8b7` |
 
@@ -64,7 +64,7 @@ The `-private` suffixes stay private even after a public release; they are the a
 
 | Asset | Allowed contents | Never contains |
 |---|---|---|
-| `hamono-petty-v1-artifacts` bucket | mutable run logs, eval raw traces, Colab checkpoints, intermediate JSONL/Parquet, scratch exports, queue/status files | credentials, raw collaborator sessions, `USER.md`/`MEMORY.md`, real hostnames/IPs, public-release artifacts |
+| `hamono-petty-v1-artifacts` bucket | sanitized mutable run logs and eval traces, Colab checkpoints, intermediate JSONL/Parquet, scratch exports, queue/status files | credentials, raw collaborator sessions, `USER.md`/`MEMORY.md`, real hostnames/IPs, public-release artifacts |
 | `hamono-petty-v1-evidence-private` dataset | versioned sanitized evidence reports, run manifests, field summaries, hashes, methodology notes | raw logs, secrets, private chat, unscrubbed traces |
 | `hamono-petty-v1-data-private` dataset | `sft_train.jsonl`, `sft_val.jsonl`, `imatrix_calibration.jsonl`, `reap_calibration.jsonl`, build manifest, overlap/secret reports | eval scenarios, ShellBench task content, raw collaborator logs |
 | `hamono-petty-v1-private` model | QLoRA adapters, merged BF16, GGUF exports, merge/quant logs, model card draft | datasets, evidence logs, public claims before release review |
@@ -75,7 +75,7 @@ Bucket layout:
 ```text
 hamono-petty-v1-artifacts/
   logs/                 # per-run logs, stdout/stderr, sampler logs
-  eval-raw/             # gitignored raw traces from eval runners
+  eval-raw/             # sanitized eval traces only; unsanitized traces stay local
   checkpoints/          # Colab/L4/A100 checkpoints, resumable state
   intermediate/         # pre-filter JSONL/Parquet, joins, dedup shards
   field-runs/           # sanitized field-run artifacts; no raw sessions
@@ -92,11 +92,11 @@ Create one **fine-grained write token** in the HF UI:
 
 1. Open `https://huggingface.co/settings/tokens`.
 2. **New token** → name `hamono-petty-v1-write` → **Fine-grained**.
-3. Grant write access only to the four assets above; grant read access to any gated base model you need to pull (for example Inkling 2 Mini if its terms require accepting access).
+3. Grant write access only to the five write targets above (bucket, two datasets, model, and Space); grant read access to any gated base model you need to pull (for example Inkling 2 Mini if its terms require accepting access).
 4. Set a short expiry (90 days or less), store it in the password manager/secret store, and set it only as `HF_TOKEN` for the setup/upload shell. Do not commit it, paste it into a PR, or print it.
 5. After creation, verify least privilege with a write probe to `hamono-petty-v1-artifacts` and a denied write probe to an unrelated asset such as `donniefi/jobs-artifacts`. Record the result, not the token.
 
-If the assets do not exist yet, the fine-grained UI may only allow repository-wide or account-wide selection until they do. In that case create the assets with the narrowest available scope, then immediately re-scope the token to the four explicit asset IDs. Do not leave an account-wide write token active.
+If the assets do not exist yet, the fine-grained UI may only allow repository-wide or account-wide selection until they do. In that case create the assets with the narrowest available scope, then immediately re-scope the token to the five explicit asset IDs. Do not leave an account-wide write token active.
 
 Org-owned assets would require a `build-small-hackathon` admin to raise the membership above `read` and, on Team/Enterprise plans, approve the org-scoped fine-grained token. That is deferred.
 
@@ -186,5 +186,5 @@ Expected proof: `hf buckets info` returns `"private": true`; `hf repos list` sho
 
 1. `donniefi` ownership is in effect; org ownership would require a `build-small-hackathon` admin to grant write and approve an org token.
 2. Exact names above are created; do not create duplicate assets.
-3. Create the 90-day fine-grained token scoped to the five private assets (bucket, two datasets, model, Space) for ongoing work and proof.
+3. The fine-grained token was verified for the Space update. Its full five-asset scope, bucket round-trip and unrelated-bucket denial still need verification.
 4. Public model/dataset release stays deferred.
