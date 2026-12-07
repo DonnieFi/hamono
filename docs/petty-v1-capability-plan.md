@@ -335,6 +335,8 @@ python3 scripts/check-doc-links.py
 
 **Environment:** `deba` RTX 3060 12 GB, driver 620.70.10, 15 GB system RAM; desktop baseline measured before each run; close GPU-holding apps or record them. If 32K fails the 10.0 GiB ceiling, run 16K; if 16K still exceeds 10.0 GiB, the unpruned base is not a passing Petty configuration and REAP becomes mandatory.
 
+The 10.0 GiB ceiling is a **serving/ship gate for Petty v1**, not a training or preparation cap. QLoRA, REAP, merging, and teacher generation run on Colab L4/A100 and may use far more VRAM; record their actual usage but do not reject them for exceeding 10 GiB.
+
 **Evidence format:** one JSON per `(model, harness, seed, scenario)` with `run_id`, `commit`, model revision/quant/SHA, runtime commit/flags, harness version/mode, OS/GPU/driver/RAM, tokens, TTFT, prefill/decode, peak VRAM, tool calls, approval decisions, verifier exit code, failure class.
 
 **Owner:** `red`.
@@ -1050,7 +1052,18 @@ A second maintainer or collaborator runs this on a clean checkout. The report is
 
 The workflows are preflight/verification, not training. No GPU job runs in GitHub Actions.
 
-### 5.10 500-hour Colab GPU budget
+### 5.10 Data separation and private HF buckets
+
+Yes, keep data separate. The storage map is [`hf-artifact-buckets.md`](hf-artifact-buckets.md):
+
+- **Evidence bucket:** scrubbed collaborator evidence, eval raw traces, field logs.
+- **Data bucket:** SFT/validation/imatrix/REAP splits + manifests.
+- **Model bucket:** adapters, merged BF16, GGUF.
+- **Public bucket:** future optional, only after explicit release gates.
+
+No raw session logs are committed. The only committed evidence today is `evals/results/2026-12-07-windows-ambiguity.md`; raw traces remain gitignored. `eval` vs `train` separation is enforced by the manifest overlap check, not by directory naming alone.
+
+### 5.11 500-hour Colab GPU budget
 
 Donnie has ~500 GPU-hours on Google Colab. Treat it as the project’s total compute budget, not an unlimited pool.
 
@@ -1101,6 +1114,8 @@ This is deliberately serial. Parallel work on Ko-bocho/Gyuto before Petty proves
 ### 7.1 Deferred options (not Petty v1)
 
 - **16 GB / ~27B long-knife model.** A future tier above Petty, not this plan. Working name TBD (Yanagiba is the obvious knife-shape candidate, but Donnie is choosing the name). It needs its own 16 GB evidence program, not a Petty bead.
+- **Future Gyuto 10 GiB target.** Donnie’s 2026-12-07 directive says the end goal is 10 GiB max for Gyuto. The current Gyuto tier is 16–24 GB and out of Petty v1 scope; record this as a future lineup decision when Gyuto planning starts, not as a Petty v1 change.
+- **Training/prep VRAM is not the serving gate.** The 10 GiB limit applies to the shipped Petty/Gyuto inference path; training and preparation may exceed it.
 - **Inkling 2 Mini REAP.** Inkling is a 26.4B teacher and a 16 GB long-knife candidate, not a 10 GiB Petty base. A pruning spike is reasonable later; it must not be added to `hamono-cmr` or the Petty v1 proof plan.
 
 ---
@@ -1113,6 +1128,7 @@ This is deliberately serial. Parallel work on Ko-bocho/Gyuto before Petty proves
 - [ ] Confirm the model-selection rule (MiniCPM5 vs Qwen3.5-9B) and the four full baselines.
 - [ ] Confirm the endpoint calibration plan and the 10.0 GiB total ceiling.
 - [ ] Confirm the 500-hour Colab budget and the 20-scenario smoke gate.
+- [ ] Confirm the private HF bucket map and the eval/train/evidence separation.
 - [ ] Confirm the formula TOML parses with `bd formula show petty-v1`.
 - [ ] Confirm the gate list uses `human`, `gh:run`, and `gh:pr` only where a step must not proceed.
 - [ ] Confirm no bead mutation, download, or training run is part of this review.
