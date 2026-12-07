@@ -2,7 +2,7 @@
 
 > **Status:** review draft, 2026-12-07. **Scope:** Petty v1 only.
 > **Not in scope:** Ko-bocho, Gyuto, new training runs, model/dataset downloads, or any bead mutation.
-> **Repo state:** `c1958ef270b80b7612cff5b762506a205fb77a54`.
+> **Repo state:** `c1958ef270b80b7612cff5b762506a205fb77a54`; review branch `docs/petty-v1-refinement`, PR #18.
 > **Rule:** every claim below is either sourced from a primary reference or marked as a hypothesis to test. Documentation summaries were treated as pointers, not evidence.
 
 ---
@@ -760,6 +760,8 @@ GT_ROOT=/mnt/adata/tmp/petty-formula bd formula show petty-v1 --json
 ### 4.10 Applying the contracts to existing beads (applied 2026-12-07)
 
 The contract files under `docs/beads/petty-v1/` are generated from this plan by `scripts/sync_petty_v1_contracts.py` and committed with the plan. The commands below populated the seven existing beads; they do **not** create new beads. They are kept here as the reproducible record of what was applied.
+
+**Applied 2026-12-07:** seven beads updated with acceptance/design. Open gates: `hamono-lzl` (human, suite freeze), `hamono-j9e` (gh:pr #18, launcher/smoke), `hamono-u5w` (human, dataset sign-off), `hamono-1fo` (human, REAP go/no-go).
 
 ```sh
 # Regenerate the acceptance/design inputs from the plan
