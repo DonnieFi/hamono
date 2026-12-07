@@ -50,6 +50,11 @@ data/*
 !data/hf/
 data/hf/*
 !data/hf/README.md
+!data/hf/cards/
+!data/hf/cards/**
+!data/hf/examples/
+!data/hf/examples/**
+!data/hf/manifest-contract.md
 datasets/
 *.jsonl
 !.beads/issues.jsonl

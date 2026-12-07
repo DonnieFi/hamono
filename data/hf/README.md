@@ -1,8 +1,9 @@
 ---
-# Draft Optional Hugging Face Dataset Card Template — UNCOMMITTED / DEFERRED
+# Draft Optional Hugging Face Dataset Card Template — UNCOMMITTED / DEFERRED — NOT PUBLIC-READY
 language:
   - en
-license: apache-2.0
+license: other
+license_name: hamono-public-release-deferred
 task_categories:
   - text-generation
 tags:
@@ -18,7 +19,7 @@ pretty_name: Hamono Open-Harness Tool-Use Trajectories (Draft / Optional)
 
 # Hamono Open-Harness Trajectories (Optional Future Template)
 
-> **Status: OPTIONAL / UNCOMMITTED TEMPLATE.** No public HF dataset upload is scheduled for v1. Collaborator logs remain strictly private; see [hf-dataset-plan.md](../../docs/hf-dataset-plan.md). Any future public build must also satisfy the source registry and license notes in the [dataset manifest](../../docs/datasets.md).
+> **Status: OPTIONAL / UNCOMMITTED TEMPLATE — NOT PUBLIC-READY.** No public HF dataset upload is scheduled for v1. `license: other` / `hamono-public-release-deferred` is deliberate: a final Apache-2.0 or other license is only chosen after the per-source audit, sanitization gates, and explicit contributor release. Collaborator logs remain strictly private; see [hf-dataset-plan.md](../../docs/hf-dataset-plan.md) and [hf-access-matrix.md](../../docs/hf-access-matrix.md). Any future public build must also satisfy the source registry and license notes in the [dataset manifest](../../docs/datasets.md).
 
 ## Summary (if published in a later phase)
 

@@ -1,7 +1,7 @@
 # HF artifact buckets (private staging) — proposal
 
 > **Status: proposal, 2026-12-07. No Hugging Face bucket, dataset, model, or collection has been created.**
-> This document is the reviewable setup plan for Petty v1 storage. It does not change the deferred public-release decision in [`hf-dataset-plan.md`](hf-dataset-plan.md).
+> This document is the reviewable setup plan for Petty v1 storage. It does not change the deferred public-release decision in [`hf-dataset-plan.md`](hf-dataset-plan.md). Access rules: [`hf-access-matrix.md`](hf-access-matrix.md). Cards: [`data/hf/cards/`](../data/hf/cards/README.md). Manifest contract: [`data/hf/manifest-contract.md`](../data/hf/manifest-contract.md). Prep script: [`scripts/hf_prepare.py`](../scripts/hf_prepare.py).
 
 ## 1. Live HF audit (2026-12-07)
 

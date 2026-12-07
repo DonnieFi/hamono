@@ -2,7 +2,7 @@
 
 > **Status: DEFERRED — NO COMMITMENT YET.**
 >
-> Hamono prioritizes **local sanitization and private collaborator staging first**. Whether to publish a public Hugging Face dataset will be decided later, only after sanitization tooling is battle-tested and collaborators explicitly decide what (if anything) to release publicly. Using permissively licensed public datasets as **training inputs** is separate from releasing a Hamono dataset; the Tier 2 release remains deferred.
+> Hamono prioritizes **local sanitization and private collaborator staging first**. **No public Apache-2.0 dataset exists or is ready.** Whether to publish a public Hugging Face dataset will be decided later, only after sanitization tooling is battle-tested, the per-source license audit passes, and collaborators explicitly decide what (if anything) to release publicly. Using permissively licensed public datasets as **training inputs** is separate from releasing a Hamono dataset; the Tier 2 release remains deferred.
 
 ## Artifact buckets (private staging)
 

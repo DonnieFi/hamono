@@ -1,11 +1,11 @@
 # Example SFT config for Petty (~8-9.5B student, RTX 3060 12 GB main target) — TEMPLATE ONLY (Phase 4)
 # Supports either:
-#   Path A: Dense Apache 2.0 base (Qwen/Qwen3.5-9B, Qwen/Qwen3-8B, mistralai/Ministral-3-8B-Instruct-2512)
-#   Path B: REAP-pruned MiniCPM5-15B-A2.5B-SFT (~9.5B total / 2.5B active; use OpenBMB train_unsloth.py + compat_model_code)
+#   Path A: Dense Apache 2.0 base (Qwen/Qwen3.5-9B; MiniCPM5 is the MoE candidate)
+#   Path B: MiniCPM5-15B-A2.5B-SFT or REAP-pruned MiniCPM5 (~9.5B total / 2.5B active; use OpenBMB train_unsloth.py + compat_model_code)
 
 run_name: hamono-petty-sft-v0
 student_tier: petty
-base_model: TBD
+base_model: "bake-off: openbmb/MiniCPM5-15B-A2.5B-SFT OR Qwen/Qwen3.5-9B (see the Petty v1 capability plan, PR #18)"
 license_check: apache-2.0
 
 method: qlora
