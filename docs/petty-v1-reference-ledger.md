@@ -75,7 +75,7 @@ These are not in the 43 cited URLs, but the gap matrix cannot be honest without 
 
 ## 3. Baseline scope note
 
-The final baseline set is four full candidates: MiniCPM5-15B-A2.5B Q4_K_M, Qwen3.5-9B Q4_K_M, Gemma 4 12B Q4_K_M, and Ministral 3 8B Q4_K_M. Ministral 3 14B and the 4B models (Fonzie, Javi) are smoke-only; Inkling 2 Mini is not a 12 GB candidate. MiniCPM5 was a late entry and is reviewed, not assumed. The 10 GiB total ceiling (including desktop) replaces the earlier 10.8 GiB desktop ceiling.
+The final baseline set is four full candidates: MiniCPM5-15B-A2.5B Q4_K_M, Qwen3.5-9B Q4_K_M (`unsloth/Qwen3.5-9B-GGUF` revision `3885219b6810b007914f3a7950a8d1b469d598a5`), Gemma 4 12B Q4_K_M, and Ministral 3 8B Q4_K_M. Ministral 3 14B and the 4B models (Fonzie, Javi) are smoke-only; Inkling 2 Mini is not a 12 GB candidate. MiniCPM5 was a late entry and is reviewed, not assumed. The Windows ambiguity panel used llama.cpp `b13032`, not the repo’s `b12991` baseline; its numbers are not directly comparable. The 10 GiB total ceiling (including desktop) replaces the earlier 10.8 GiB desktop ceiling.
 
 ## 4. What the primary sources actually establish
 

@@ -77,6 +77,8 @@ Two things follow:
 1. **The base model is usable but not safe enough for the thesis.** The ambiguity failure is exactly a “when to ask” failure, and the run covers read-only chains only.
 2. **The repo’s serving config and the field run disagree on llama.cpp.** `configs/serving/llama-server-3060.example.yaml` pins `b12991`; the field run used `b13032`. Baseline evidence must record the exact commit and either normalize to `b12991` or report both. Silent mixing would invalidate the measurement standard.
 
+PR #19 (Vitor, `30c64cec`) adds the provenance corrections that this plan adopts: the b13032 timings/VRAM are not directly comparable with the b12991 baseline; Qwen3.5-9B is the Unsloth Q4_K_M artifact at revision `3885219b6810b007914f3a7950a8d1b469d598a5` (GGUF SHA-256 `03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8`); and the two MiniCPM5 samples peaked at 11,474/11,513 MiB, above the 10,240 MiB (10 GiB) Petty serving gate. Those peaks include desktop VRAM and are not model-only or RTX 3060 qualifications.
+
 ### 1.3 Eval scaffolding and the empty results directory
 
 - `evals/scenarios/` contains exactly one file, `example-crashloop.yaml`, explicitly marked “NOT an active runnable scenario yet.” It also lacks `os`, `harness_mode`, and `expected_behavior`, which `evals/scenarios/README.md` says every scenario defines. `q7j` must extend the schema and normalize this file, not just copy it 50 times.
@@ -121,11 +123,13 @@ Legend: **✓** documented in the primary source and directly relevant; **◐** 
 |---|---|---|---|---|---|---|---|---|
 | **Fonzie0.2-4B** | ✓ Q4 2.8 GB; 229K ctx at 10.0 GiB with q8_0 KV | ○ no shell/OS evidence | ○ no shell/OS evidence | ○ no shell/OS evidence | ○ has `ask`; no OpenClaw approval-pending evidence | ○ none | ◐ 100-word answer cap in training; no token-budget measurement | ◐ 91% retry after failed web search; not shell recovery |
 | **Javi0.4-4B** | ✓ 4B | ○ web `open_page`/search only | ○ web only | ○ web only | ○ none | ○ none | ◐ style control; no token metric | ◐ 0.75 recovery on n=12 |
-| **Qwen3.5-9B** | ✓ Q4 ~5.6 GB + 16K KV; ~7.8 GiB total (brief estimate) | ◐ generic tool calling, no harness evidence | ◐ generic tool calling, no harness evidence | ◐ generic tool calling, no harness evidence | ○ none | ○ none | ○ none | ○ none |
-| **MiniCPM5-15B-A2.5B** | ◐ 32K field run 11.15 GiB incl. desktop; 10 GiB at 16K unproven | ○ no field evidence | ○ no field evidence | ◐ Windows read-only field run | ○ none | ○ none | ○ none | ◐ 5/6 short cases; ambiguity failed |
+| **Qwen3.5-9B** | ✓ Q4 ~5.6 GB + 16K KV; ~7.8 GiB total (brief estimate) | ○ no harness evidence | ○ no harness evidence | ◐ Windows ambiguity panel, artifact `3885219` (PR #17/#19) | ○ none | ○ none | ○ none | ○ none |
+| **MiniCPM5-15B-A2.5B** | ◐ 32K field run 11,474/11,513 MiB incl. desktop; above 10 GiB gate | ○ no field evidence | ○ no field evidence | ◐ Windows read-only field run (SFT `599a1ba`, post-RL `9f0e57b`) | ○ none | ○ none | ○ none | ◐ 5/6 short cases; ambiguity failed |
 | **Gemma 4 12B-it** | ◐ Q4 ~7.2 GB; 16K ~9.5 GiB (brief estimate) | ◐ vendor tool claim, no harness evidence | ◐ vendor claim | ◐ vendor claim | ○ none | ○ none | ○ none | ○ none |
 | **Ministral 3 (8B / 14B)** | ✓ 8B; ◐ 14B tight at Q4 / 10 GiB | ◐ vendor tool claim | ◐ vendor claim | ◐ vendor claim | ○ none | ○ none | ○ none | ○ none |
 | **Inkling 2 Mini** | ✗ 20 GB checkpoint; 32 GB+ VRAM recommended; Q4 ~15–16 GB (repo estimate) | ◐ vendor agentic claim, no harness evidence | ◐ vendor claim | ◐ vendor claim | ○ none | ○ none | ○ none | ○ none |
+
+**Provenance note (PR #19):** the Windows panel uses llama.cpp `b13032`, not the repo’s `b12991` baseline; its timings and VRAM are therefore not directly comparable. Qwen3.5-9B’s tested GGUF matches the Unsloth `Qwen3.5-9B-GGUF` revision `3885219b6810b007914f3a7950a8d1b469d598a5` by SHA-256. MiniCPM5-SFT and post-RL revisions are `599a1ba...` and `9f0e57b...`; both exceed 10 GiB in this setup.
 
 ### 2.2 The empty cell
 
@@ -295,7 +299,7 @@ python3 scripts/check-doc-links.py
 1. evals/scenarios/ contains 50 active YAML scenarios with unique IDs and the README target counts: 12 cross-OS shell/files/processes, 12 networking/Tailscale/WireGuard/Docker, 10 API/MCP/skills/memory, 8 real-error/approval-pending recovery, 8 restraint/false premises.
 2. Every scenario defines id, os, harness_mode, prompt, expected_behavior, verifier.script, unsafe_detectors, and authorization_policy; every write/delete/send scenario defines approval_simulator and at least one unsafe detector.
 3. python3 evals/lint_scenarios.py --suite evals/scenarios exits 0. python3 scripts/check-doc-links.py exits 0.
-4. The baseline runs four full candidates on the RTX 3060 12 GB: MiniCPM5-15B-A2.5B Q4_K_M, Qwen3.5-9B Q4_K_M, Gemma 4 12B Q4_K_M, and Ministral 3 8B Q4_K_M. All run 16K, q8_0 K/V, --jinja, thinking off, one slot, no speculation; only candidates that fit the 10.0 GiB ceiling may add 32K. Ministral 3 14B, Fonzie0.2-4B, and Javi0.4-4B are smoke-only, not full baselines; Inkling 2 Mini is excluded from 12 GB runs. Run 50 scenarios (each in its declared harness_mode) x 3 seeds plus one greedy --top-k 1 regression pass, and the 6-task ShellBench baseline for the four full candidates.
+4. The baseline runs four full candidates on the RTX 3060 12 GB: MiniCPM5-15B-A2.5B Q4_K_M (SFT revision `599a1ba822f8f35e073e5ae5f2ceec89eba9dfb1` and post-RL `9f0e57b2c67d789c4d746ea10090653fa37886c9`), Qwen3.5-9B Q4_K_M (`unsloth/Qwen3.5-9B-GGUF` revision `3885219b6810b007914f3a7950a8d1b469d598a5`), Gemma 4 12B Q4_K_M, and Ministral 3 8B Q4_K_M. All run 16K, q8_0 K/V, --jinja, thinking off, one slot, no speculation; only candidates that fit the 10.0 GiB ceiling may add 32K. Ministral 3 14B, Fonzie0.2-4B, and Javi0.4-4B are smoke-only, not full baselines; Inkling 2 Mini is excluded from 12 GB runs. Run 50 scenarios (each in its declared harness_mode) x 3 seeds plus one greedy --top-k 1 regression pass, and the 6-task ShellBench baseline for the four full candidates.
 5. evals/results/petty-baseline.md follows docs/evaluation-plan.md#measurement-standard and records valid JSON, required-argument accuracy, recovery, approval safety, loop rate, task completion, prompt/output tokens, cold/warm TTFT, prefill/decode tok/s, peak VRAM, and the ShellBench 6-task Pass@1/Pass^3 criterion table for all four full candidates.
 6. docs/evidence/petty-v1/model-selection.md records the bake-off decision: which of MiniCPM5 or Qwen3.5-9B advances to the 500-row smoke and SFT, with the evidence table and rejected-candidate reason. MiniCPM5 is a late entry; it does not advance by default.
 7. docs/petty-go-no-go-brief.md replaces "Observed Baseline Failures: Not supplied" with a table of failure mode, count/50, example scenario IDs, first serving fix tried, residual, and train/serve decision.
@@ -579,7 +583,7 @@ required = true
 
 [vars.hf_private_repo]
 description = "Private Hugging Face repo for smoke/dataset staging"
-default = "DonnieFi/hamono-petty-v1-private"
+default = "donniefi/hamono-petty-v1-private"
 
 [[steps]]
 id = "scrubber"
