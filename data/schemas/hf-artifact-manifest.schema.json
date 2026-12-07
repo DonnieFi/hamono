@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DonnieFi/hamono/schemas/hf-artifact-manifest.schema.json",
+  "title": "Hamono HF Artifact Manifest",
+  "description": "Checksum and provenance manifest for a private HF dataset, model, or bucket snapshot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "asset_id",
+    "asset_type",
+    "owner",
+    "visibility",
+    "git_commit",
+    "created_at",
+    "files",
+    "license",
+    "source_licenses",
+    "eval_overlap",
+    "secret_scan"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "asset_id": {
+      "type": "string",
+      "pattern": "^donniefi/[a-z0-9][a-z0-9-]{2,62}$"
+    },
+    "asset_type": { "enum": ["bucket", "dataset", "model", "collection"] },
+    "owner": { "const": "donniefi" },
+    "visibility": { "const": "private" },
+    "git_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "bytes", "role"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "role": {
+            "enum": ["card", "data", "weights", "adapter", "gguf", "log", "manifest", "other"]
+          }
+        }
+      }
+    },
+    "license": { "type": "string", "minLength": 1 },
+    "source_licenses": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "eval_overlap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exact_matches", "near_duplicates", "passed"],
+      "properties": {
+        "exact_matches": { "const": 0 },
+        "near_duplicates": { "const": 0 },
+        "passed": { "const": true }
+      }
+    },
+    "secret_scan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["secret_hits", "passed", "sanitizer_version"],
+      "properties": {
+        "secret_hits": { "const": 0 },
+        "passed": { "const": true },
+        "sanitizer_version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "bucket_prefix": { "type": "string" }
+  }
+}

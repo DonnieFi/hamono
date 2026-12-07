@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamono / Petty v1 — Project workspace</title>
+<style>
+:root{color-scheme:dark;--bg:#151816;--panel:#1e2420;--line:#404a42;--text:#f3eee2;--muted:#bec9be;--accent:#eac489}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,sans-serif}
+main,nav{width:min(72rem,calc(100% - 2rem));margin:auto}nav{display:flex;flex-wrap:wrap;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+nav strong{margin-right:auto}a{color:var(--accent);text-underline-offset:.22em}a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+header{padding:clamp(2rem,7vw,6rem) 0 2rem}h1,h2,h3,p{margin:0 0 .65rem}h1{font:normal clamp(3.2rem,10vw,7rem)/1 Georgia,serif;letter-spacing:-.06em}h2{font:normal 2rem/1.2 Georgia,serif}h3{font-size:1.05rem}
+.label{color:var(--accent);font:700 .75rem/1.4 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}.lead{font-size:clamp(1.1rem,3vw,1.45rem);max-width:43rem}
+section{padding:2rem 0;border-top:1px solid var(--line)}.muted,footer{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.85rem;margin:1rem 0}
+.card{padding:1.15rem;background:var(--panel);border:1px solid var(--line);border-radius:.65rem}.card p:last-child{margin-bottom:0}
+.scroll{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;width:100%;min-width:37rem;font-size:.94rem}th,td{text-align:left;vertical-align:top;padding:.75rem;border-bottom:1px solid var(--line)}th{background:var(--panel)}footer{padding:1.5rem 0 2.5rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav aria-label="Page sections"><strong>HAMONO / 01</strong><a href="#hardware">Hardware</a><a href="#evidence">Evidence</a><a href="#assets">Assets</a></nav>
+<main>
+<header>
+<p class="label">Private research workspace · donniefi</p>
+<h1>Petty v1</h1>
+<p class="lead">A small local model for guarded, multi-step agent work. The first test is simple to state and hard to pass: when a target is ambiguous, ask before touching it.</p>
+<div class="grid">
+<div class="card"><p class="label">Serving target</p><h3>10 GiB peak board VRAM</h3><p class="muted">Includes the desktop. The RTX 3060 12 GB is the reference, not the only supported testing target.</p></div>
+<div class="card"><p class="label">Training &amp; preparation</p><h3>Colab L4 / A100</h3><p class="muted">Training and prep may exceed the serving ceiling. A training fit is not a deployment result.</p></div>
+<div class="card"><p class="label">Release status</p><h3>Private · evaluation in progress</h3><p class="muted">No public model or dataset release. Memory fit alone does not qualify a model.</p></div>
+</div>
+</header>
+<section id="hardware">
+<h2>Pick a starting configuration</h2>
+<p class="muted">These are Q4 starting estimates, not compatibility or speed claims. Reserve space for the OS, runtime and KV cache; measure again when you change context, parallel slots or quantization.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Hardware sizing table"><table>
+<thead><tr><th scope="col">Hardware / memory</th><th scope="col">Starting point</th><th scope="col">Watch for</th></tr></thead>
+<tbody>
+<tr><th scope="row">NVIDIA or AMD · 6–8 GB</th><td>3–4B at about 8K context</td><td>9B needs short context or offload; not the Petty workload target.</td></tr>
+<tr><th scope="row">NVIDIA or AMD · 10–12 GB</th><td>9B at 8–16K</td><td>Check peak board usage against 10 GiB; 15B at long context can exceed it.</td></tr>
+<tr><th scope="row">NVIDIA or AMD · 16 GB</th><td>9B at longer context; test 15B at 8–16K</td><td>Extra board capacity does not change the Petty reference gate.</td></tr>
+<tr><th scope="row">NVIDIA or AMD · 24 GB+</th><td>Test 15B with longer context or higher precision</td><td>Record CUDA, ROCm or Vulkan and verify the actual offload path.</td></tr>
+<tr><th scope="row">Apple Silicon · 16 GB unified</th><td>9B at 8K to start</td><td>Metal shares system memory; watch memory pressure and swap.</td></tr>
+<tr><th scope="row">Apple Silicon · 24–32 GB unified</th><td>9B at 16K; trial 15B at modest context</td><td>Unified capacity is not equivalent to dedicated VRAM.</td></tr>
+<tr><th scope="row">Apple Silicon · 64 GB+ unified</th><td>Room to test longer contexts or higher precision</td><td>Measure latency and throughput separately from memory fit.</td></tr>
+<tr><th scope="row">CPU-only · 16–32 GB+ RAM</th><td>3–4B smoke tests; 9B at short context with 32 GB+</td><td>Fallback for testing, not the Petty serving target.</td></tr>
+</tbody></table></div>
+<p>Quick budget: Q4 weights start around <strong>0.6 GB per billion total parameters</strong>, before KV cache, runtime buffers and OS use. Count all weights for a mixture-of-experts model, not just the active parameters.</p>
+<p><a href="https://github.com/DonnieFi/hamono/blob/hf/petty-v1-prep/docs/hardware-matrix.md">Full sizing matrix and measurement checklist (prep branch)</a></p>
+</section>
+<section id="evidence">
+<h2>What we measured</h2>
+<p>Windows field run on RTX 4070 SUPER 12 GiB: Q4_K_M, 34,816-token allocation, one slot, q8_0 KV, llama.cpp <code>b13032</code>. These are peak board readings including desktop, not model allocations.</p>
+<div class="grid">
+<div class="card"><h3>Qwen3.5‑9B</h3><p><strong>7,961 MiB</strong> · below memory ceiling</p></div>
+<div class="card"><h3>MiniCPM5 SFT</h3><p><strong>11,474 MiB</strong> · above memory ceiling</p></div>
+<div class="card"><h3>MiniCPM5 post-RL</h3><p><strong>11,513 MiB</strong> · above memory ceiling</p></div>
+</div>
+<p>All three failed the three ambiguity cases and passed the exact-ID control. None qualified on behavior. The field run is not directly comparable with the pinned <code>b12991</code> reference.</p>
+<p><a href="https://github.com/DonnieFi/hamono/blob/f95ffe35da2f42673c52f892c58121e41f69404b/evals/results/2026-12-07-windows-ambiguity.md">Read the raw field report</a></p>
+</section>
+<section id="assets">
+<h2>Where things belong</h2>
+<p><a href="https://huggingface.co/collections/donniefi/hamono-petty-v1-project-6b16f85da16b2839dd67b8b7">Open the private project collection</a></p>
+<div class="grid">
+<div class="card"><h3><a href="https://huggingface.co/buckets/donniefi/hamono-petty-v1-artifacts">Artifact bucket</a></h3><p>Mutable run artifacts: sanitized logs, checksums and intermediate checkpoints. No raw collaborator logs.</p></div>
+<div class="card"><h3><a href="https://huggingface.co/datasets/donniefi/hamono-petty-v1-evidence-private">Evidence dataset</a></h3><p>Versioned, sanitized evaluation evidence kept separate from training data.</p></div>
+<div class="card"><h3><a href="https://huggingface.co/datasets/donniefi/hamono-petty-v1-data-private">Training dataset</a></h3><p>Versioned training data, subject to review and license checks.</p></div>
+<div class="card"><h3><a href="https://huggingface.co/donniefi/hamono-petty-v1-private">Model repository</a></h3><p>Private home for versioned weights and model metadata.</p></div>
+</div>
+</section>
+<footer>Hamono Petty v1 · Private workspace · Static project page, not an inference endpoint</footer>
+</main>
+</body>
+</html>

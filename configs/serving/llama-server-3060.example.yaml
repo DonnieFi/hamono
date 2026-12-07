@@ -5,13 +5,13 @@ runtime: llama-server # vendor/llama.cpp/build/bin/llama-server (pin b12991)
 hardware:
   gpu: "RTX 3060 12 GB"
   n_gpu_layers: 99 # -ngl 99: full GPU offload required for Ko-bocho and Petty
-  vram_ceiling_gib: 10.8 # Leave ~1.2 GiB margin on 12 GB when X11/desktop apps share the GPU
+  vram_ceiling_gib: 10.0 # Hard serving/ship gate: 10 GiB total including desktop/X11. Training and preparation may exceed this.
 
 server:
   host: 127.0.0.1
   port: 8080
   parallel: 1 # -np 1: single slot avoids duplicating KV cache on a single-operator homelab card
-  ctx_size: 32768 # -c 32768 (scale to 65536+ once REAP-pruned or on Ko-bocho)
+  ctx_size: 16384 # -c 16384: start here for the 10 GiB gate; 32K only if measured under 10.0 GiB total
   jinja: true # --jinja: preserve native tool-calling chat template
   reasoning_format: deepseek # --reasoning-format deepseek: separate <think> from content/tool_calls
   flash_attn: true

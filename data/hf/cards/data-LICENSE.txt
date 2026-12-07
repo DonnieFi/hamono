@@ -1,0 +1,4 @@
+HAMONO PRIVATE DATA LICENSE
+Copyright (c) 2026 Donniefi
+
+Private staging only. No permission is granted to redistribute this repository or its contents. Per-source licenses are recorded in the build manifest; any public subset requires a separate license and release review.

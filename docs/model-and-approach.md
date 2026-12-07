@@ -12,6 +12,12 @@ Rather than treating 3B, 9B, and 12B+ as identical models at different sizes, Ha
 | **2nd** | **Ko-bocho** (小包丁) | **≤ 8 GB** | **Text-only**; `<think>` strictly **off** | **Low autonomy:** read-only checks, `skills_read`, API/MCP calls, safe 1-step commands; ~15% complex/risky multi-step repairs replaced with crisp evidence + early handoff/clarification | `openbmb/MiniCPM5-2B`, `Qwen/Qwen3.5-4B`, `google/gemma-4-e4b-it`, `mistralai/Ministral-3-3B-Instruct-2512` |
 | **3rd** | **Gyuto** (牛刀) | **16–24 GB** | **Text + optional Vision**; switchable `<think>` | **Higher autonomy:** deeper cross-OS/multi-service root-cause chains, config synthesis, and screenshot/photo diagnostics | `thinkingmachines/Inkling-2-Mini`, `google/gemma-4-12b-it`, unpruned `MiniCPM5-15B-A2.5B` (`Q6_K`/`Q8_0`) |
 
+## Hardware coverage
+
+The RTX 3060 12 GB is the **reference** target, not the only target. The lineup scales by model size, quant, context, and available memory across NVIDIA (8/12/16/24/32/48/80–96 GB), AMD RDNA 4/3, Apple Silicon unified memory, and CPU fallback. See the [hardware matrix](hardware-matrix.md) for the lookup chart, sizing rule, Mac unified-memory caveats, and training-vs-serving split.
+
+The Petty v1 **serving gate** is 10 GiB total including desktop; training and preparation may exceed it.
+
 ## Core weights vs. runtime Skills
 
 - **Trained into core weights:** Cross-OS commands and file conventions (`bash`/`zsh` on Linux/macOS, `PowerShell`/WSL on Windows), REST API & MCP tool invocations, Docker/Compose, networking + **Tailscale / WireGuard**, proactive `skills_read` / `skills_search` / `memory_search` usage, `approval-pending` & real error recovery, and the default **Hamono craftsperson voice** (yielding cleanly to `SOUL.md`).

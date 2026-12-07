@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "donniefi/hamono-petty-v1-artifacts",
+  "asset_type": "bucket",
+  "owner": "donniefi",
+  "visibility": "private",
+  "git_commit": "f95ffe35da2f42673c52f892c58121e41f69404b",
+  "created_at": "2026-12-07T17:30:00Z",
+  "files": [
+    {
+      "path": "data/hf/README.md",
+      "sha256": "b7317a1138abfecd387fc74d847cf4e9f1bb68e9c8086c955cebdc7f544f336b",
+      "bytes": 1660,
+      "role": "card"
+    }
+  ],
+  "license": "other:hamono-public-release-deferred",
+  "source_licenses": ["MIT"],
+  "eval_overlap": {
+    "exact_matches": 0,
+    "near_duplicates": 0,
+    "passed": true
+  },
+  "secret_scan": {
+    "secret_hits": 0,
+    "passed": true,
+    "sanitizer_version": "example-only"
+  },
+  "bucket_prefix": "manifests/"
+}

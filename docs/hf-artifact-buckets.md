@@ -1,9 +1,9 @@
-# HF artifact buckets (private staging) — proposal
+# HF artifact buckets (private staging) — created 2026-12-07
 
-> **Status: proposal, 2026-12-07. No Hugging Face bucket, dataset, model, or collection has been created.**
-> This document is the reviewable setup plan for Petty v1 storage. It does not change the deferred public-release decision in [`hf-dataset-plan.md`](hf-dataset-plan.md).
+> **Status: created 2026-12-07, all private.** Five private HF assets exist: bucket, evidence dataset, data dataset, model, and static Space, grouped in a private collection. No public model or dataset has been created.
+> This document is the reviewable setup plan for Petty v1 storage. It does not change the deferred public-release decision in [`hf-dataset-plan.md`](hf-dataset-plan.md). Access rules: [`hf-access-matrix.md`](hf-access-matrix.md). Cards: [`data/hf/cards/`](../data/hf/cards/README.md). Manifest contract: [`data/hf/manifest-contract.md`](../data/hf/manifest-contract.md). Prep script: [`scripts/hf_prepare.py`](../scripts/hf_prepare.py).
 
-## 1. Live HF audit (2026-12-07)
+## 1. Pre-creation HF audit (2026-12-07)
 
 Commands used:
 
@@ -25,8 +25,9 @@ Results:
 | Current `HF_TOKEN` role | **write** (broad token; not fine-grained) |
 | Stored CLI tokens | none; `HF_TOKEN` is supplied by the environment |
 | Existing buckets (`donniefi`) | `donniefi/jobs-artifacts` — private, 18 files, 113,933 bytes, created 2026-10-23 |
-| Existing Hamono repos | **none** |
+| Hamono assets before setup | None |
 | Org buckets/repos | visible, but read-only with the current membership; not usable for creation |
+| Created project assets | `donniefi/hamono-petty-v1-artifacts`, `...evidence-private`, `...data-private`, `...private`, Space `...project`, collection `...project-6b16f85da16b2839dd67b8b7` |
 
 The token value was never printed. The role and org permission checks are the only auth facts used here.
 
@@ -47,7 +48,8 @@ The token value was never printed. The role and org permission checks are the on
 | Evidence repo | dataset | `donniefi/hamono-petty-v1-evidence-private` | private | `donniefi` | `https://huggingface.co/datasets/donniefi/hamono-petty-v1-evidence-private` |
 | Data repo | dataset | `donniefi/hamono-petty-v1-data-private` | private | `donniefi` | `https://huggingface.co/datasets/donniefi/hamono-petty-v1-data-private` |
 | Model repo | model | `donniefi/hamono-petty-v1-private` | private | `donniefi` | `https://huggingface.co/donniefi/hamono-petty-v1-private` |
-| Collection | collection | title `Hamono Petty v1 project`; expected slug `donniefi/hamono-petty-v1-project` (HF may append a suffix) | private | `donniefi` | returned by `hf collections create` |
+| Project Space | space | `donniefi/hamono-petty-v1-project` | private | `donniefi` | `https://huggingface.co/spaces/donniefi/hamono-petty-v1-project` |
+| Collection | collection | `donniefi/hamono-petty-v1-project-6b16f85da16b2839dd67b8b7` | private | `donniefi` | `https://huggingface.co/collections/donniefi/hamono-petty-v1-project-6b16f85da16b2839dd67b8b7` |
 
 Future public assets, created only after the release gates pass:
 
@@ -62,18 +64,18 @@ The `-private` suffixes stay private even after a public release; they are the a
 
 | Asset | Allowed contents | Never contains |
 |---|---|---|
-| `hamono-petty-v1-artifacts` bucket | mutable run logs, eval raw traces, Colab checkpoints, intermediate JSONL/Parquet, scratch exports, queue/status files | credentials, raw collaborator sessions, `USER.md`/`MEMORY.md`, real hostnames/IPs, public-release artifacts |
+| `hamono-petty-v1-artifacts` bucket | sanitized mutable run logs and eval traces, Colab checkpoints, intermediate JSONL/Parquet, scratch exports, queue/status files | credentials, raw collaborator sessions, `USER.md`/`MEMORY.md`, real hostnames/IPs, public-release artifacts |
 | `hamono-petty-v1-evidence-private` dataset | versioned sanitized evidence reports, run manifests, field summaries, hashes, methodology notes | raw logs, secrets, private chat, unscrubbed traces |
 | `hamono-petty-v1-data-private` dataset | `sft_train.jsonl`, `sft_val.jsonl`, `imatrix_calibration.jsonl`, `reap_calibration.jsonl`, build manifest, overlap/secret reports | eval scenarios, ShellBench task content, raw collaborator logs |
 | `hamono-petty-v1-private` model | QLoRA adapters, merged BF16, GGUF exports, merge/quant logs, model card draft | datasets, evidence logs, public claims before release review |
-| Collection | links to the two private datasets, the private model, and the artifact bucket | public links or a public claim |
+| Collection | links to the two private datasets, the private model, the project Space, and the artifact bucket | public links or a public claim |
 
 Bucket layout:
 
 ```text
 hamono-petty-v1-artifacts/
   logs/                 # per-run logs, stdout/stderr, sampler logs
-  eval-raw/             # gitignored raw traces from eval runners
+  eval-raw/             # sanitized eval traces only; unsanitized traces stay local
   checkpoints/          # Colab/L4/A100 checkpoints, resumable state
   intermediate/         # pre-filter JSONL/Parquet, joins, dedup shards
   field-runs/           # sanitized field-run artifacts; no raw sessions
@@ -90,11 +92,11 @@ Create one **fine-grained write token** in the HF UI:
 
 1. Open `https://huggingface.co/settings/tokens`.
 2. **New token** → name `hamono-petty-v1-write` → **Fine-grained**.
-3. Grant write access only to the four assets above; grant read access to any gated base model you need to pull (for example Inkling 2 Mini if its terms require accepting access).
+3. Grant write access only to the five write targets above (bucket, two datasets, model, and Space); grant read access to any gated base model you need to pull (for example Inkling 2 Mini if its terms require accepting access).
 4. Set a short expiry (90 days or less), store it in the password manager/secret store, and set it only as `HF_TOKEN` for the setup/upload shell. Do not commit it, paste it into a PR, or print it.
 5. After creation, verify least privilege with a write probe to `hamono-petty-v1-artifacts` and a denied write probe to an unrelated asset such as `donniefi/jobs-artifacts`. Record the result, not the token.
 
-If the assets do not exist yet, the fine-grained UI may only allow repository-wide or account-wide selection until they do. In that case create the assets with the narrowest available scope, then immediately re-scope the token to the four explicit asset IDs. Do not leave an account-wide write token active.
+If the assets do not exist yet, the fine-grained UI may only allow repository-wide or account-wide selection until they do. In that case create the assets with the narrowest available scope, then immediately re-scope the token to the five explicit asset IDs. Do not leave an account-wide write token active.
 
 Org-owned assets would require a `build-small-hackathon` admin to raise the membership above `read` and, on Team/Enterprise plans, approve the org-scoped fine-grained token. That is deferred.
 
@@ -139,9 +141,9 @@ Do not create public model/dataset repos or flip visibility until all of these p
 
 Open-source now: project code, docs, schemas, the optional dataset card template, and the sanitized Windows ambiguity summary. Keep private: raw logs, collaborator evidence, SFT data, checkpoints, and weights.
 
-## 9. Creation and proof plan (not executed)
+## 9. Creation record and proof plan
 
-After approval, run with the fine-grained token only:
+Created 2026-12-07 with the current `donniefi` user token. The fine-grained token is still required for ongoing/proof work; do not use the broad token for uploads.
 
 ```sh
 # 1. Create private assets
@@ -149,19 +151,21 @@ hf buckets create donniefi/hamono-petty-v1-artifacts --private
 hf repos create donniefi/hamono-petty-v1-evidence-private --type dataset --private
 hf repos create donniefi/hamono-petty-v1-data-private --type dataset --private
 hf repos create donniefi/hamono-petty-v1-private --type model --private
+hf repos create donniefi/hamono-petty-v1-project --type space --space-sdk static --private
 hf collections create "Hamono Petty v1 project" --namespace donniefi --private \
   --description "Private Petty v1 evidence, data, and model artifacts"
 
 # 2. Verify the assets
 hf buckets info donniefi/hamono-petty-v1-artifacts
-hf repos list --namespace donniefi
-hf collections info <slug-from-create>
+hf repos list
+hf collections info donniefi/hamono-petty-v1-project-6b16f85da16b2839dd67b8b7
 
 # 3. Group the assets (collection slug may need to be read from create output)
-hf collections add-item <slug-from-create> donniefi/hamono-petty-v1-artifacts bucket
-hf collections add-item <slug-from-create> donniefi/hamono-petty-v1-evidence-private dataset
-hf collections add-item <slug-from-create> donniefi/hamono-petty-v1-data-private dataset
-hf collections add-item <slug-from-create> donniefi/hamono-petty-v1-private model
+hf collections add-item donniefi/hamono-petty-v1-project-6b16f85da16b2839dd67b8b7 donniefi/hamono-petty-v1-artifacts bucket
+hf collections add-item donniefi/hamono-petty-v1-project-6b16f85da16b2839dd67b8b7 donniefi/hamono-petty-v1-evidence-private dataset
+hf collections add-item donniefi/hamono-petty-v1-project-6b16f85da16b2839dd67b8b7 donniefi/hamono-petty-v1-data-private dataset
+hf collections add-item donniefi/hamono-petty-v1-project-6b16f85da16b2839dd67b8b7 donniefi/hamono-petty-v1-private model
+hf collections add-item donniefi/hamono-petty-v1-project-6b16f85da16b2839dd67b8b7 donniefi/hamono-petty-v1-project space
 
 # 4. SHA-256 round-trip through the bucket
 printf '{"project":"hamono-petty-v1","check":"roundtrip"}\n' > /mnt/adata/tmp/hf-roundtrip.json
@@ -180,7 +184,7 @@ Expected proof: `hf buckets info` returns `"private": true`; `hf repos list` sho
 
 ## 10. Open decisions
 
-1. Approve `donniefi` ownership or ask a `build-small-hackathon` admin to grant write and approve an org token.
-2. Approve the exact names above.
-3. Confirm the 90-day fine-grained token and the four-asset scope.
-4. Confirm that public model/dataset release stays deferred.
+1. `donniefi` ownership is in effect; org ownership would require a `build-small-hackathon` admin to grant write and approve an org token.
+2. Exact names above are created; do not create duplicate assets.
+3. The fine-grained token was verified for the Space update. Its full five-asset scope, bucket round-trip and unrelated-bucket denial still need verification.
+4. Public model/dataset release stays deferred.
