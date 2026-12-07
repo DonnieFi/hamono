@@ -761,7 +761,7 @@ GT_ROOT=/mnt/adata/tmp/petty-formula bd formula show petty-v1 --json
 
 The contract files under `docs/beads/petty-v1/` are generated from this plan by `scripts/sync_petty_v1_contracts.py` and committed with the plan. The commands below populated the seven existing beads; they do **not** create new beads. They are kept here as the reproducible record of what was applied.
 
-**Applied 2026-12-07:** seven beads updated with acceptance/design. Open gates: `hamono-lzl` (human, suite freeze), `hamono-j9e` (gh:pr #18, launcher/smoke), `hamono-u5w` (human, dataset sign-off), `hamono-1fo` (human, REAP go/no-go).
+**Applied 2026-12-07:** seven beads updated with acceptance/design. Open gates: `hamono-lzl` (human, suite freeze), `hamono-ayj` (gh:pr, launcher/smoke; set await-id when the launcher PR opens), `hamono-u5w` (human, dataset sign-off), `hamono-1fo` (human, REAP go/no-go).
 
 ```sh
 # Regenerate the acceptance/design inputs from the plan
