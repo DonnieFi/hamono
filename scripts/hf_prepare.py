@@ -3,7 +3,7 @@
 
 --check    validate the local prep tree only; no network writes
 --dry-run  print the exact HF commands; no network writes
---apply    create the private bucket/repos/collection (requires HF_TOKEN)
+--apply    create the private bucket/repos/Space/collection (requires HF_TOKEN)
 
 The script never prints the token and never passes it on a command line.
 """
@@ -25,6 +25,7 @@ ASSETS = {
     "evidence": f"{OWNER}/hamono-petty-v1-evidence-private",
     "data": f"{OWNER}/hamono-petty-v1-data-private",
     "model": f"{OWNER}/hamono-petty-v1-private",
+    "space": f"{OWNER}/hamono-petty-v1-project",
 }
 COLLECTION_TITLE = "Hamono Petty v1 project"
 COLLECTION_NAMESPACE = OWNER
@@ -61,6 +62,8 @@ def check() -> None:
         ROOT / "data/hf/cards/data-private.md",
         ROOT / "data/hf/cards/model-private.md",
         ROOT / "data/hf/cards/artifacts-bucket.md",
+        ROOT / "data/hf/space/index.html",
+        ROOT / "data/hf/space/README.md",
         ROOT / "data/schemas/hf-artifact-manifest.schema.json",
         ROOT / "configs/serving/llama-server-3060.example.yaml",
         ROOT / "configs/sft/petty-9b.example.yaml",
@@ -124,10 +127,11 @@ def check() -> None:
 
 def commands() -> list[list[str]]:
     return [
-        ["hf", "buckets", "create", ASSETS["bucket"], "--private"],
-        ["hf", "repos", "create", ASSETS["evidence"], "--type", "dataset", "--private"],
-        ["hf", "repos", "create", ASSETS["data"], "--type", "dataset", "--private"],
-        ["hf", "repos", "create", ASSETS["model"], "--type", "model", "--private"],
+        ["hf", "buckets", "create", ASSETS["bucket"], "--private", "--exist-ok"],
+        ["hf", "repos", "create", ASSETS["evidence"], "--type", "dataset", "--private", "--exist-ok"],
+        ["hf", "repos", "create", ASSETS["data"], "--type", "dataset", "--private", "--exist-ok"],
+        ["hf", "repos", "create", ASSETS["model"], "--type", "model", "--private", "--exist-ok"],
+        ["hf", "repos", "create", ASSETS["space"], "--type", "space", "--space-sdk", "static", "--private", "--exist-ok"],
         [
             "hf",
             "collections",
@@ -138,6 +142,7 @@ def commands() -> list[list[str]]:
             "--private",
             "--description",
             "Private Petty v1 evidence, data, and model artifacts",
+            "--exists-ok",
         ],
     ]
 
@@ -146,7 +151,7 @@ def dry_run() -> None:
     check()
     for command in commands():
         print(" ".join(command))
-    print("# then: capture the collection slug and add the bucket/datasets/model as collection items")
+    print("# then: capture the collection slug and add the bucket/datasets/model/Space as collection items")
 
 
 def run(command: list[str]) -> str:
@@ -164,12 +169,12 @@ def collection_slug(output: str) -> str | None:
 def apply() -> None:
     check()
     if not os.environ.get("HF_TOKEN"):
-        fail("HF_TOKEN is not set; apply requires a fine-grained token scoped to the four private assets")
+        fail("HF_TOKEN is not set; apply requires a fine-grained token scoped to the five private assets")
 
     run(commands()[0])
-    for command in commands()[1:4]:
+    for command in commands()[1:5]:
         run(command)
-    output = run(commands()[4])
+    output = run(commands()[5])
     slug = collection_slug(output)
     if not slug:
         fail("created the collection but could not parse its slug; add items manually")
@@ -179,6 +184,7 @@ def apply() -> None:
         (ASSETS["evidence"], "dataset"),
         (ASSETS["data"], "dataset"),
         (ASSETS["model"], "model"),
+        (ASSETS["space"], "space"),
     ]
     for item_id, item_type in items:
         run(["hf", "collections", "add-item", slug, item_id, item_type])

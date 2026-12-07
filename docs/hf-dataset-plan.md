@@ -4,9 +4,9 @@
 >
 > Hamono prioritizes **local sanitization and private collaborator staging first**. **No public Apache-2.0 dataset exists or is ready.** Whether to publish a public Hugging Face dataset will be decided later, only after sanitization tooling is battle-tested, the per-source license audit passes, and collaborators explicitly decide what (if anything) to release publicly. Using permissively licensed public datasets as **training inputs** is separate from releasing a Hamono dataset; the Tier 2 release remains deferred.
 
-## Artifact buckets (private staging)
+## Artifact storage (private staging)
 
-Private evidence, processed data, and model artifacts belong in separate HF repos; see [`hf-artifact-buckets.md`](hf-artifact-buckets.md). No bucket has been created yet, and no raw collaborator log enters any bucket.
+Private Petty v1 assets are live under `donniefi`: a mutable artifact bucket, separate versioned evidence and training datasets, a model repository, and a static Space, grouped in a private collection. No raw collaborator logs enter any bucket. No public dataset exists. See [artifact storage](hf-artifact-buckets.md) and the [access matrix](hf-access-matrix.md).
 
 ## Two-tier data boundary
 

@@ -1,6 +1,6 @@
 # HF access matrix
 
-> **Status:** prep reference for Petty v1. No HF asset exists yet. See [`hf-artifact-buckets.md`](hf-artifact-buckets.md) for exact names and setup.
+> **Status:** prep reference for Petty v1. Private assets exist under `donniefi`; no public model or dataset exists. See [`hf-artifact-buckets.md`](hf-artifact-buckets.md) for exact names and setup.
 
 ## Visibility and access modes
 
@@ -9,7 +9,8 @@
 | **Private repo/bucket** | Owner and explicitly added members/collaborators | Owner/write members with scoped tokens | Nothing to non-members; URL is denied/404 | Evidence, raw logs, checkpoints, SFT data, pre-release weights |
 | **Public repo** | Everyone | Owner/write members | Files and card | Final model/dataset only after release gates |
 | **Gated repo (auto/manual)** | Users who request access; authors approve/auto-approve | Owner/write members | Public card and request flow; requester profile data | Early-access public release, not private staging |
-| **Private collection** | Collection members | Owner/write members | Collection page only to members | Grouping private datasets/model/bucket |
+| **Private Space** | Space owner/write members | Owner/write members | Space page only to members | Private project/environment page |
+| **Private collection** | Collection members | Owner/write members | Collection page only to members | Grouping private datasets/model/Space/bucket |
 | **Public collection** | Everyone | Owner/write members | Collection page and item list | Curated public release, deferred |
 
 Private buckets and repos are the default for everything in Petty v1. Gated is a release mode, not a storage mode.

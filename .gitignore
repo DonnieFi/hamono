@@ -54,6 +54,8 @@ data/hf/*
 !data/hf/cards/**
 !data/hf/examples/
 !data/hf/examples/**
+!data/hf/space/
+!data/hf/space/**
 !data/hf/manifest-contract.md
 datasets/
 *.jsonl

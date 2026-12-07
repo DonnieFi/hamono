@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamono Petty v1 — private project</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #111; color: #e8e2d6; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 24px; }
+  h1 { font-size: 2rem; margin: 0 0 .25rem; }
+  .sub { color: #b9ad98; margin-bottom: 2rem; }
+  .card { border: 1px solid #3a342b; border-radius: 12px; padding: 20px; margin: 16px 0; background: #191713; }
+  a { color: #f0b35b; }
+  code { color: #f2d7a6; }
+  .warn { color: #ff9b8a; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hamono Petty v1</h1>
+  <p class="sub">Private project and environment page. Owner <code>donniefi</code>.</p>
+  <div class="card">
+    <p class="warn">Private working project. No public model or dataset release.</p>
+    <p>Serving gate: <strong>10 GiB total VRAM including desktop</strong>. Training and preparation run on Colab L4/A100 and may exceed that.</p>
+    <p>Runtime baseline: <code>llama.cpp b12991</code>. Field evidence on <code>b13032</code> is not directly comparable.</p>
+  </div>
+  <div class="card">
+    <h2>Private assets</h2>
+    <ul>
+      <li><a href="https://huggingface.co/buckets/donniefi/hamono-petty-v1-artifacts">Artifact bucket</a></li>
+      <li><a href="https://huggingface.co/datasets/donniefi/hamono-petty-v1-evidence-private">Evidence dataset</a></li>
+      <li><a href="https://huggingface.co/datasets/donniefi/hamono-petty-v1-data-private">Data dataset</a></li>
+      <li><a href="https://huggingface.co/donniefi/hamono-petty-v1-private">Model</a></li>
+      <li><a href="https://huggingface.co/collections/donniefi/hamono-petty-v1-project-6b16f85da16b2839dd67b8b7">Project collection</a></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Environment</h2>
+    <ul>
+      <li>Target: RTX 3060 12 GB, 10 GiB serving ceiling</li>
+      <li>Training: Colab L4 24 GB / A100 40–80 GB</li>
+      <li>Harnesses: OpenClaw 2026.12.3, Hermes Agent</li>
+      <li>Data separation: evidence / data / model / artifacts</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>
