@@ -7,7 +7,7 @@
 [![Status: Phase 0/1](https://img.shields.io/badge/status-Phase%200%2F1%20Scaffold-blue)](ROADMAP.md)
 [![Harnesses: OpenClaw & Hermes](https://img.shields.io/badge/harnesses-OpenClaw%20%7C%20Hermes-orange)](docs/openclaw-integration.md)
 [![OS: Linux, macOS, Windows](https://img.shields.io/badge/OS-Linux%20%7C%20macOS%20%7C%20Windows-informational)](docs/v1-evaluation-and-harness-codesign.md)
-[![VRAM: <=8GB | 12GB | 16-24GB](https://img.shields.io/badge/VRAM-%E2%89%A48GB%20%7C%2012GB%20%7C%2016--24GB-success)](docs/model-and-approach.md)
+[![VRAM: 8GB | 12GB | 16-24GB | 32GB+](https://img.shields.io/badge/VRAM-8GB%20%7C%2012GB%20%7C%2016--24GB%20%7C%2032GB%2B-success)](docs/hardware-matrix.md)
 
 Hamono is a community-open post-training project to build a family of **low-VRAM, OS-agnostic offline tool-calling assistants** optimized for [OpenClaw](https://github.com/openclaw/openclaw), and usable in any open harness like Hermes, Opencode or just directly on your GPUs.
 
@@ -24,11 +24,11 @@ Hamono follows a trail blazed by **Alfonso Fortunato**, creator of [Fonzie0.2-4B
 
 | Order | Model | Target VRAM | Target size & modality | Autonomy & role |
 |---:|---|---|---|---|
-| **1st** | **Petty** (ペティ) | **12 GB (RTX 3060 main)** | ~8–9.5B **text-only** (`MiniCPM5-15B-A2.5B-SFT`, unpruned `Q4_K_M` vs. REAP ~9.5B prune) | **Guarded multi-step:** inspect → act (via harness approvals) → verify; `<think>` off by default, switchable ultra-short (`≤50` tok) |
+| **1st** | **Petty** (ペティ) | **12 GB reference (10–16 GB by quant)** | ~8–9.5B **text-only** (`MiniCPM5-15B-A2.5B-SFT`, unpruned `Q4_K_M` vs. REAP ~9.5B prune) | **Guarded multi-step:** inspect → act (via harness approvals) → verify; `<think>` off by default, switchable ultra-short (`≤50` tok) |
 | **2nd** | **Ko-bocho** (小包丁) | **≤ 8 GB** | ~2–4B **text-only** (`MiniCPM5-2B` / `Qwen3.5-4B`) | **Low autonomy:** inspect, `skills_read`, API/MCP calls, safe 1-step checks; complex/risky multi-step repairs stripped — stops & hands off early with evidence; `<think>` off |
 | **3rd** | **Gyuto** (牛刀) | **16–24 GB** | ~12–15B+ (**optional Vision**) (`Inkling 2 Mini` / `Gemma 4 12B` / unpruned `MiniCPM5`) | **Higher autonomy:** deeper multi-service/cross-OS root-cause chains, config synthesis, and optional screenshot/vision support |
 
-See the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [Model and approach](docs/model-and-approach.md), and [Teachers & lineup research](docs/research-teachers-and-lineup.md).
+See the [hardware matrix](docs/hardware-matrix.md) for NVIDIA, AMD, Apple Silicon, and CPU sizing; the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), [Model and approach](docs/model-and-approach.md), and [Teachers & lineup research](docs/research-teachers-and-lineup.md).
 
 ## Voice ("Hamono" default + `SOUL.md` yield)
 

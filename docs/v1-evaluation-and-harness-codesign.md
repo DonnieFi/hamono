@@ -5,6 +5,8 @@
 > **This is a GO for the evidence phase, not a GO to fine-tune.** The training trigger and failure-to-fix mapping live in the [Petty Go/No-Go brief](petty-go-no-go-brief.md); no SFT or preference tuning starts until the observed baseline failures are recorded and serving fixes have been tried.
 >
 > **Build Order:** **#1 Petty (~9B, 12 GB, text-only)** → **#2 Ko-bocho (~3B, ≤8 GB, text-only, low autonomy)** → **#3 Gyuto (~12B+, 16–24 GB, optional Vision)**.
+>
+> **Hardware scope:** the RTX 3060 12 GB is the reference target for Petty, not the only supported target. Sizing by model, quant, context, and memory type (NVIDIA, AMD, Apple Silicon, CPU) is in the [hardware matrix](hardware-matrix.md).
 
 ---
 
