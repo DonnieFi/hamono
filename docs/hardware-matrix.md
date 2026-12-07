@@ -34,9 +34,9 @@ Then add:
 | Inkling 2 Mini | 26.4B / 3.4B | ~15–16 GB (repo estimate) | ~26–28 GB | ~52 GB | 24 GB minimum for Q4; 32 GB better |
 | Future 27B long-knife | ~27B | ~15–17 GB | ~27–30 GB | ~54 GB | 24 GB tight; 32 GB comfortable |
 
-All weights are estimates. The MiniCPM5 field measurement is the strongest anchor: **11,413 MiB at 34,816 context including desktop** on a 12 GiB card. Qwen3.5-9B measured **7,961 MiB** in the same panel.
+All weights are estimates. In the [Windows field panel](../evals/results/2026-12-07-windows-ambiguity.md) at 34,816 context on an RTX 4070 SUPER, peak board readings including desktop were **11,474 MiB (MiniCPM5 SFT)**, **11,513 MiB (post-RL)**, and **7,961 MiB (Qwen3.5-9B)**. Only Qwen was below the memory ceiling; none passed the ambiguity cases.
 
-## NVIDIA lookup
+## Discrete GPU lookup (NVIDIA and AMD)
 
 | Total VRAM | Example cards | 3–4B | Petty 9B Q4 | MiniCPM5 15B-A2.5B Q4 | Gyuto/Inkling |
 |---:|---|---:|---:|---:|---:|
