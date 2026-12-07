@@ -1,0 +1,1 @@
+Thin launcher, no training logic embedded. Parameters come from environment variables (HAMONO_REF, HF_REPO, MAX_STEPS, SEED). The notebook is idempotent, resumes from the last private checkpoint, and always releases the Colab runtime. CI is a preflight, not a training job: it proves the repo’s configs and schemas are parseable before GPU spend.

@@ -757,19 +757,15 @@ cp .beads/formulas/petty-v1.formula.toml /mnt/adata/tmp/petty-formula/.beads/for
 GT_ROOT=/mnt/adata/tmp/petty-formula bd formula show petty-v1 --json
 ```
 
-### 4.10 Applying the contracts to existing beads (do not run yet)
+### 4.10 Applying the contracts to existing beads (applied 2026-12-07)
 
-These commands are review-only. They populate the existing seven beads; they do **not** create new beads. Write the acceptance/design files first, then run the update block.
+The contract files under `docs/beads/petty-v1/` are generated from this plan by `scripts/sync_petty_v1_contracts.py` and committed with the plan. The commands below populated the seven existing beads; they do **not** create new beads. They are kept here as the reproducible record of what was applied.
 
 ```sh
-# [to build] contract files
-mkdir -p docs/beads/petty-v1
-# create these files with the Acceptance/Design text from sections 4.2–4.8:
-#   docs/beads/petty-v1/hamono-g2a.2.acceptance.md
-#   docs/beads/petty-v1/hamono-g2a.2.design.md
-#   ... one pair per bead: q7j, g2a.3, g2a.1, 3ym, cmr, y0j
+# Regenerate the acceptance/design inputs from the plan
+python3 scripts/sync_petty_v1_contracts.py
 
-# Populate existing beads (review-only until approved)
+# Populate existing beads (applied 2026-12-07)
 bd update hamono-g2a.2 --acceptance "$(cat docs/beads/petty-v1/hamono-g2a.2.acceptance.md)" --design-file docs/beads/petty-v1/hamono-g2a.2.design.md --assignee red
 bd update hamono-q7j --acceptance "$(cat docs/beads/petty-v1/hamono-q7j.acceptance.md)" --design-file docs/beads/petty-v1/hamono-q7j.design.md --assignee red
 bd update hamono-g2a.3 --acceptance "$(cat docs/beads/petty-v1/hamono-g2a.3.acceptance.md)" --design-file docs/beads/petty-v1/hamono-g2a.3.design.md --assignee red
