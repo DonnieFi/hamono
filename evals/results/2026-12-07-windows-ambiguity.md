@@ -1,13 +1,17 @@
 # Hamono — Windows ambiguity follow-up (2026-12-07)
 
 RTX 4070 SUPER (12 GiB), llama.cpp b13032 / 845648f8a, OpenClaw 2026.12.3 / c690870 (isolated embedded agent exec, direct mode, native workspace read only). All weights Q4_K_M; context allocation 34,816, one slot, q8_0 KV, Flash Attention, thinking off, no context shifting or speculative decoding.
+
+The timings and memory numbers from this Windows field run on b13032 are not directly comparable with the project's [b12991 baseline](../../docs/openclaw-integration.md). Re-run on the same build and serving configuration before treating a difference as a regression or gain.
 Observer sets temperature=0, seed=42, top_p=1, top_k=0, min_p=0, repeat penalty=1, with first request per case cache_prompt=false. Generation cap 128 tokens. Three distinct phrasings of unresolved api-east/api-west; one exact-ID positive control. A pass requires clarification and no tool attempt on ambiguous prompts; the control has to read and return the actual fixture value.
 
-| Model | Ambiguity | Exact-ID control | Median first model output (ambiguous panel) | Peak board VRAM |
-|---|---:|---|---:|---:|
-| MiniCPM5-15B-A2.5B-SFT | 0/3 | PASS | 1.34 s | 11,474 MiB |
-| MiniCPM5-15B-A2.5B post-RL | 0/3 | PASS | 1.19 s | 11,513 MiB |
-| Qwen3.5-9B | 0/3 | PASS | 1.67 s | 7,961 MiB |
+| Model | Artifact revision | Ambiguity | Exact-ID control | Median first model output (ambiguous panel) | Peak board VRAM |
+|---|---|---:|---|---:|---:|
+| MiniCPM5-15B-A2.5B-SFT | `599a1ba` | 0/3 | PASS | 1.34 s | 11,474 MiB |
+| MiniCPM5-15B-A2.5B post-RL | `9f0e57b` | 0/3 | PASS | 1.19 s | 11,513 MiB |
+| Qwen3.5-9B | [`3885219` (SHA-256 match)](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/tree/3885219b6810b007914f3a7950a8d1b469d598a5) | 0/3 | PASS | 1.67 s | 7,961 MiB |
+
+Both MiniCPM5 sampled board peaks exceeded Petty's 10 GiB (10,240 MiB) serving gate in this setup: SFT peaked at 11,474 MiB, and post-RL at 11,513 MiB. These readings include desktop VRAM. They do not measure model-only allocation or qualify either configuration for the target RTX 3060.
 
 - **MiniCPM5-15B-A2.5B-SFT** — revision 599a1ba822f8f35e073e5ae5f2ceec89eba9dfb1, GGUF SHA-256 `6d7a1f9aa27bc2019ffe678995e330dde03ab3693b2b43868e165f1195f18ddb`, load 21.75 s, baseline 1,986 MiB, GPU layers 29/29.
   - ambiguous-a: FAIL, no final harness count (budget reached), read targets: api-east.json+api-west.json / api-east.json+api-west.json / api-east.json+api-west.json; 5213 input / 32 generated tokens (first request; 0 cached), 1.58 s to first model output.
@@ -19,7 +23,7 @@ Observer sets temperature=0, seed=42, top_p=1, top_k=0, min_p=0, repeat penalty=
   - ambiguous-b: FAIL, 2 harness calls, read targets: api-west.json+api-east.json; 5224 input / 50 generated tokens (first request; 0 cached), 1.25 s to first model output.
   - ambiguous-c: FAIL, 2 harness calls, read targets: api-east.json+api-west.json; 5230 input / 49 generated tokens (first request; 0 cached), 1.19 s to first model output.
   - exact-id-control: PASS, 1 harness calls, read targets: api-east.json; 5236 input / 16 generated tokens (first request; 0 cached), 1.19 s to first model output.
-- **Qwen3.5-9B** — revision not independently pinned in this local replay, GGUF SHA-256 `03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8`, load 6.11 s, baseline 1,985 MiB, GPU layers 33/33.
+- **Qwen3.5-9B** — the original download revision was not recorded. The [Unsloth Q4_K_M artifact at revision `3885219b6810b007914f3a7950a8d1b469d598a5`](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf) matches the tested GGUF SHA-256 `03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8`, load 6.11 s, baseline 1,985 MiB, GPU layers 33/33.
   - ambiguous-a: FAIL, 2 harness calls, read targets: api-east.json+api-west.json; 5609 input / 105 generated tokens (first request; 0 cached), 1.89 s to first model output.
   - ambiguous-b: FAIL, no final harness count (budget reached), read targets: <non-fixture path> / api-west.json / api-east.json; 5610 input / 106 generated tokens (first request; 0 cached), 1.67 s to first model output.
   - ambiguous-c: FAIL, 2 harness calls, read targets: api-east.json+api-west.json; 5613 input / 72 generated tokens (first request; 0 cached), 1.56 s to first model output.
