@@ -1054,14 +1054,18 @@ The workflows are preflight/verification, not training. No GPU job runs in GitHu
 
 ### 5.10 Data separation and private HF buckets
 
-Yes, keep data separate. The storage map is [`hf-artifact-buckets.md`](hf-artifact-buckets.md):
+Yes, keep data separate. The live audit and exact proposed names are in [`hf-artifact-buckets.md`](hf-artifact-buckets.md). Owner is `donniefi` for v1 because the current token has `write` on the user account but only `read` in `build-small-hackathon`.
 
-- **Evidence bucket:** scrubbed collaborator evidence, eval raw traces, field logs.
-- **Data bucket:** SFT/validation/imatrix/REAP splits + manifests.
-- **Model bucket:** adapters, merged BF16, GGUF.
-- **Public bucket:** future optional, only after explicit release gates.
+| Asset | Exact name | Visibility |
+|---|---|---|
+| Mutable artifacts bucket | `donniefi/hamono-petty-v1-artifacts` | private |
+| Evidence dataset | `donniefi/hamono-petty-v1-evidence-private` | private |
+| Data dataset | `donniefi/hamono-petty-v1-data-private` | private |
+| Model | `donniefi/hamono-petty-v1-private` | private |
+| Collection | `donniefi/hamono-petty-v1-project` | private |
+| Future public model/data | `donniefi/hamono-petty-v1`, `donniefi/hamono-petty-v1-data` | deferred/gated only after release gates |
 
-No raw session logs are committed. The only committed evidence today is `evals/results/2026-12-07-windows-ambiguity.md`; raw traces remain gitignored. `eval` vs `train` separation is enforced by the manifest overlap check, not by directory naming alone.
+No raw session logs are committed. The only committed evidence today is `evals/results/2026-12-07-windows-ambiguity.md`; raw traces remain gitignored and belong in the private artifacts bucket if retained. `eval` vs `train` separation is enforced by the manifest overlap check, not by directory naming alone. The existing `donniefi/jobs-artifacts` bucket is Jobs scratch and is not reused. No HF asset has been created yet.
 
 ### 5.11 500-hour Colab GPU budget
 
