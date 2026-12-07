@@ -4,6 +4,10 @@
 >
 > Hamono prioritizes **local sanitization and private collaborator staging first**. Whether to publish a public Hugging Face dataset will be decided later, only after sanitization tooling is battle-tested and collaborators explicitly decide what (if anything) to release publicly. Using permissively licensed public datasets as **training inputs** is separate from releasing a Hamono dataset; the Tier 2 release remains deferred.
 
+## Artifact buckets (private staging)
+
+Private evidence, processed data, and model artifacts belong in separate HF repos; see [`hf-artifact-buckets.md`](hf-artifact-buckets.md). No bucket has been created yet, and no raw collaborator log enters any bucket.
+
 ## Two-tier data boundary
 
 1. **Tier 1 — Private Collaborator & Working Staging (Active for v1):**

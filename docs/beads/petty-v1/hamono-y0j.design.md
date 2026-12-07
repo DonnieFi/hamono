@@ -1,0 +1,1 @@
+One analyzer, one report, one decision. The analyzer pairs by scenario and seed, bootstraps the delta, and refuses to print a point estimate without a CI. The greedy pass is a regression check, not the headline. ShellBench is run through its Harbor/Docker runner, never reimplemented. The ship decision is recorded in the brief; a safer-but-slower model is not automatically a win.

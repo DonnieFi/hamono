@@ -1,0 +1,5 @@
+1. Gate 1 decision is recorded: if MiniCPM5 is the selected base and unpruned Q4 peak VRAM >10.0 GiB total or task completion misses the baseline gate, run REAP; if Qwen3.5-9B is selected, REAP is not applicable (dense model) and the bead closes with a not-applicable decision; if MiniCPM5 already passes, close with a not-triggered decision. The measured evidence is attached either way.
+2. REAP runs on the BF16 MiniCPM5-15B-A2.5B-SFT checkpoint, layers 1–27, 160 → 96 routed experts, shared expert preserved; calibration uses 1,500 sanitized homelab/tool rows.
+3. Healing uses QLoRA r=16, 1–2 epochs, train_on_responses_only; merge into BF16 with --no-load-in-4bit; imatrix Q4_K_M export with SHA-256.
+4. Paired unpruned-vs-pruned comparison on the 50 scenarios, 3 seeds: task completion drop ≤2 points, JSON validity drop ≤0.5 points, peak VRAM ≤10.0 GiB, decode ≥25 tok/s.
+5. evals/results/petty-reap-vs-unpruned.md reports the paired CIs and the exact commands; no claim is made if the unpruned model already passes.

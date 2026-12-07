@@ -21,6 +21,8 @@
 | 2026-12-06 | **Evidence beads are not auto-closed by PRs:** partial field runs add notes and keep the bead `open`; close only when every acceptance criterion is met and the maintainer agrees | Prevents a single contributor run from being mistaken for a completed cross-OS evidence task |
 | 2026-12-06 | **12 GB training caps:** 9B QLoRA at 8K tokens, 12B QLoRA at 4K, MiniCPM5-15B-A2.5B serve-only on the RTX 3060; 24K context is for evaluation/serving, not local QLoRA | Fits weights, LoRA state, and activations inside 12 GB with headroom for the desktop |
 
+| 2026-12-07 | **Petty v1 serving gate is 10 GiB total; training/prep may exceed it.** Future Gyuto end goal is 10 GiB max, but the current Gyuto 16–24 GB tier stays unchanged until Gyuto planning starts | Separates ship VRAM from training VRAM and records the future target without pulling Gyuto into Petty v1 scope |
+
 ## Open empirical questions (to answer in Phase 1)
 - Does unpruned `MiniCPM5-15B-A2.5B` (`Q4_K_M`) hold ≥24k–32k real OpenClaw context comfortably inside 12 GB VRAM on the RTX 3060, or do we trigger the REAP 40% prune (`~9.5B`) immediately for v1.0?
 - Does `llama-server` (`b12991 --jinja`) cleanly round-trip `MiniCPM5`'s XML per-parameter tool calls across OpenClaw (`full`/`minimal`) and Hermes without a parser shim?

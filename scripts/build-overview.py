@@ -87,7 +87,7 @@ LANDED = [
     },
     {
         "name": "Base & runtime",
-        "line": "Selected MiniCPM5-15B-A2.5B-SFT (2 KV heads, tie_word_embeddings=false); verified vendor/llama.cpp (b12991) minicpm5_moe support.",
+        "line": "MiniCPM5-15B-A2.5B-SFT and Qwen3.5-9B are the Petty v1 bake-off candidates; MiniCPM5 was a late entry. Verified vendor/llama.cpp (b12991) minicpm5_moe support.",
         "ids": ["944"],
     },
     {
@@ -144,6 +144,10 @@ def load_beads() -> list[dict]:
     by_id = {item["id"]: item for item in raw_items}
     out = []
     for item in raw_items:
+        # Gates are process metadata, not workstream cards; the graph shows the
+        # work they block instead.
+        if item.get("issue_type") == "gate":
+            continue
         sid = short_id(item["id"])
         parent = ""
         blockers = []
@@ -154,7 +158,7 @@ def load_beads() -> list[dict]:
                 parent = short_id(dep_id)
             elif dep_type == "blocks":
                 target = by_id.get(dep_id)
-                if target and target.get("status") != "closed":
+                if target and target.get("status") != "closed" and target.get("issue_type") != "gate":
                     blockers.append(short_id(dep_id))
         status = item.get("status", "open")
         stand = item.get("close_reason", "") if status == "closed" else ""
