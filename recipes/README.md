@@ -2,11 +2,11 @@
 
 > **Status: Phase 4 (blocked on Phase 2 baselines and explicit maintainer go-ahead before spending Colab credits).**
 
-Reproducible workflows targeting **Colab L4 / A100** (training & pruning) + **Private HF Model/Dataset repos** (checkpoint streaming) → **RTX 3060 12 GB** (`llama-server` GGUF inference). The data-side companions are the [v1 dataset recipe](dataset.md) and the [curated dataset manifest](../docs/dataset-manifest.md); the training trigger is the [Petty Go/No-Go brief](../docs/petty-go-no-go-brief.md).
+Reproducible workflows targeting **Colab L4 / A100** (training & pruning) + **Private HF Model/Dataset repos** (checkpoint streaming) → **RTX 3060 12 GB** (`llama-server` GGUF inference). The data-side companions are the [v1 dataset recipe](dataset.md) and the [curated dataset manifest](../docs/datasets.md); the training trigger is the [Petty Go/No-Go brief](../docs/petty-go-no-go-brief.md).
 
 ## Planned workflow (strict order of operations)
 
-0. **Build the dataset ([`dataset.md`](dataset.md)):** scrub collaborator traces locally → ingest pinned public harness datasets (see the [manifest](../docs/dataset-manifest.md)) → generate verified dual-teacher rollouts → run deterministic filters → assemble the 1,500–1,800-episode mix → emit a manifest and calibration corpora. No training run starts before this acceptance checklist passes and the [Go/No-Go brief](../docs/petty-go-no-go-brief.md) records a GO.
+0. **Build the dataset ([`dataset.md`](dataset.md)):** scrub collaborator traces locally → ingest pinned public harness datasets (see the [manifest](../docs/datasets.md)) → generate verified dual-teacher rollouts → run deterministic filters → assemble the 1,500–1,800-episode mix → emit a manifest and calibration corpora. No training run starts before this acceptance checklist passes and the [Go/No-Go brief](../docs/petty-go-no-go-brief.md) records a GO.
 1. **Throwaway smoke test (~300–500 rows):**
    - Before a full run, verify the end-to-end `Colab → Private HF → BF16 merge → GGUF → RTX 3060 OpenClaw` pipeline on one small base so chat-template, output-dir, and renaming gotchas surface in minutes.
 2. **Stage 0 (Optional, Route B) — REAP MoE Expert Pruning (`configs/pruning/`):**

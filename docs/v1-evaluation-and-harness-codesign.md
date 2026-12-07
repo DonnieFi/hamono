@@ -40,7 +40,7 @@ Hamono is an **OS-agnostic (Linux, macOS, Windows), low-VRAM offline tool-callin
 3. **Two-tier privacy & no premature HF dataset commitment:** Collaborator traces stay private; strict sanitization is mandatory even in private staging, and any public Hugging Face dataset is deferred until sanitization and explicit opt-in are proven.
 4. **Dataset composition & surgical levers (`Fonzie0.2` + `Javi0.4`):**
    - **~1,500–1,800 episodes** up to `24,576` tokens for evaluation/serving (local 12 GB QLoRA caps at 8K for 9B / 4K for 12B): **38%** direct/clarify/handoff, **52%** tool success, **10%+** real error/`approval-pending`/false-premise recovery.
-   - **Curated public harness sources** are cataloged in the [dataset manifest](dataset-manifest.md) with verified row counts, licenses, and per-source filters. Public rows are resampled to the target mix; WildClawBench, ATBench-Claw, and OpenClawBench are eval-only and cannot be trained on without retiring the benchmark family.
+   - **Curated public harness sources** are cataloged in the [dataset manifest](datasets.md) with verified row counts, licenses, and per-source filters. Public rows are resampled to the target mix; WildClawBench, ATBench-Claw, and OpenClawBench are eval-only and cannot be trained on without retiring the benchmark family.
    - **Deterministic Python checks** before any calibrated LLM judge (valid schemas, zero identical call loops, grounded entities, ≤5-answer sentence-repeat cap, zero secret/eval leaks, approval-gate correctness).
    - **Post-QLoRA token surgery (`MiniCPM5`):** Because `MiniCPM5` sets `tie_word_embeddings: false` (`vocab_size: 130560`), scale **`lm_head.weight[token_id] *= 0.84`** (not `embed_tokens`) if a single stubborn tool reflex remains.
 

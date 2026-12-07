@@ -43,7 +43,7 @@ Before generation, freeze [`evals/scenarios/`](../evals/scenarios/README.md) and
 
 ### 2.1 Curated public harness datasets
 
-The vetted public sources, verified row counts, licenses, and per-source filter rules live in the [dataset manifest](../docs/dataset-manifest.md). Core SFT sources are `DJLougen/hermes-agent-traces-filtered`, `Valen-Team/Roller-WildClawBench-Trajectories`, and the stop/recovery supplement `vcruz305/hermes-agentic-tool-sft`; `internlm/WildClawBench-Trajectories` is eval-only, `sergiopaniego/smoldataenvs-opencode-traces` is the primary OpenCode transfer source, `AI45Research/ATBench-Claw` and `YangzeLiu/OpenClawBench` are eval/guard-only, `nvidia/Nemotron-SFT-OpenCode-v1` is a sampled secondary source, `Plans11/hermes-flight-recorder-self-improving-agent-trajectories` is a conditional approval-gating source, and `DrVon/hermes-tool-selector` is conditional/eval-first.
+The vetted public sources, verified row counts, licenses, and per-source filter rules live in the [dataset manifest](../docs/datasets.md). Core SFT sources are `DJLougen/hermes-agent-traces-filtered`, `Valen-Team/Roller-WildClawBench-Trajectories`, and the stop/recovery supplement `vcruz305/hermes-agentic-tool-sft`; `internlm/WildClawBench-Trajectories` is eval-only, `sergiopaniego/smoldataenvs-opencode-traces` is the primary OpenCode transfer source, `AI45Research/ATBench-Claw` and `YangzeLiu/OpenClawBench` are eval/guard-only, `nvidia/Nemotron-SFT-OpenCode-v1` is a sampled secondary source, `Plans11/hermes-flight-recorder-self-improving-agent-trajectories` is a conditional approval-gating source, and `DrVon/hermes-tool-selector` is conditional/eval-first.
 
 Every public source must pass the same schema, scrub, deterministic-filter, and deduplication gates as Hamono-authored rows. Benchmark families used in training are permanently removed from the held-out suite; see the manifest's contamination rules.
 
@@ -86,15 +86,15 @@ Do not ask a teacher to narrate a task it did not execute. A rollout without a v
 
 ### Step 2b — Ingest curated public trajectories
 
-For every **KEEP/ADD** repo in the [dataset manifest](../docs/dataset-manifest.md):
+For every **KEEP/ADD training** repo in the [dataset manifest](../docs/datasets.md):
 
 1. Pin the dataset revision and download only the required config/split; stream where possible.
 2. Run the same schema validation, scrub, and deterministic filters as Hamono-authored rows. A public row does not inherit trust from its source.
-3. Apply the per-source filter rules and contamination rules in the [dataset manifest](../docs/dataset-manifest.md).
+3. Apply the per-source filter rules and contamination rules in the [dataset manifest](../docs/datasets.md).
 4. Record the source repo, revision, license, source model(s), and row counts before and after filtering.
 5. Deduplicate against the full pool, not just the same source.
 
-**Exit gate:** every public row maps to a pinned source and a recorded license; no benchmark family enters training without being retired from the held-out suite.
+**Exit gate:** every public row maps to a pinned source and a recorded license; no benchmark family enters training without being retired from the held-out suite. External eval sources such as `OpenClaw/ShellBench` are never ingested.
 
 ### Step 3 — Apply deterministic filters
 

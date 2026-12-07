@@ -44,8 +44,8 @@ Organized like a standard post-training ML repository:
 
 - [`configs/`](configs/README.md) — REAP MoE pruning, SFT (`petty-9b`, `ko-bocho-3b`, `gyuto-12b`), preference, and RTX 3060 `llama-server` templates
 - [`data/`](data/README.md) — Trajectory/manifest JSON schemas and optional HF card draft (all raw/scrubbed logs and datasets remain gitignored)
-- [`docs/`](docs/decisions.md) — Decisions, v1 evaluation & harness co-design, model approach, eval, data, and integration plans, plus the [curated dataset manifest](docs/dataset-manifest.md) and the [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md)
-- [`evals/`](evals/README.md) — Held-out cross-OS evaluation scenarios, initial tool JSON schemas, and baseline tables
+- [`docs/`](docs/decisions.md) — Decisions, v1 evaluation & harness co-design, model approach, eval, data, and integration plans, plus the [curated dataset manifest](docs/datasets.md), [eval kickoff prompt](docs/eval-kickoff-prompt.md), and [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md)
+- [`evals/`](evals/README.md) — Held-out cross-OS evaluation scenarios, initial tool JSON schemas, baseline tables, and the [ShellBench external gate](evals/shellbench/README.md)
 - [`lab/`](lab/README.md) — Resettable sandbox/testbed design for verifiable tool trajectories
 - [`pipelines/`](pipelines/README.md) — Opt-in local collaborator log scrubber, dual-teacher generation, deterministic Python filters, and quantization prep
 - [`recipes/`](recipes/README.md) — Reproducible Colab L4/A100 pruning, QLoRA, BF16 merge, and `imatrix` GGUF workflows, plus the [v1 dataset recipe](recipes/dataset.md)
@@ -60,7 +60,7 @@ cd hamono
 ```
 
 - Start with the [v1 Go/No-Go & Harness Co-Design report](docs/v1-evaluation-and-harness-codesign.md), the [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md), [roadmap](ROADMAP.md), and [decisions](docs/decisions.md).
-- Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), [dataset recipe](recipes/dataset.md), and [OpenClaw & Hermes integration plan](docs/openclaw-integration.md).
+- Read the [evaluation plan](docs/evaluation-plan.md), [training data plan](docs/training-data-plan.md), [dataset recipe](recipes/dataset.md), [eval kickoff prompt](docs/eval-kickoff-prompt.md), and [OpenClaw & Hermes integration plan](docs/openclaw-integration.md).
 - Check active tasks on the interactive visual board at [docs/overview.html](docs/overview.html) or in [`.beads/issues.jsonl`](.beads/issues.jsonl) (`bd` is optional for reading).
 
 ### Task tracking (Beads)

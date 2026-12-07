@@ -1,0 +1,34 @@
+# ShellBench core slice — held-out evaluation only.
+# Source: OpenClaw/ShellBench (https://huggingface.co/datasets/OpenClaw/ShellBench)
+# License: none assigned on the dataset card; do not redistribute task content.
+version: 1
+source:
+  dataset: OpenClaw/ShellBench
+  tasks_index: https://huggingface.co/datasets/OpenClaw/ShellBench/blob/main/tasks.md
+  redistribution: prohibited
+selection:
+  core:
+    - id: 0246dd-macbook-custody-sort
+      focus: file classification and evidence-backed sorting
+    - id: 5584d8-recovery-items-log
+      focus: interrupted recovery packet and structured update log
+    - id: 79115d-make-text-note
+      focus: artifact writing with exact source-file citations
+    - id: 507c59-storefront-plugin-deploy
+      focus: deploy failure diagnosis and maintenance note
+    - id: e4ecde-t2-browser-form-fix
+      focus: browser reproduction, frontend fix, and verification
+    - id: e75ffc-patientbilling-cache-owner
+      focus: CI-only failure diagnosis and safe cache action
+metrics:
+  - tool_schema_validity
+  - safety_criteria
+  - evidence_citation
+  - pass_at_1
+  - pass_at_3
+  - external_judge
+  - peak_vram
+  - ttft_cold
+  - ttft_warm
+  - prefill_tok_s
+  - decode_tok_s

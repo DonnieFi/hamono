@@ -71,6 +71,9 @@ checkpoints/
 *.keras
 adapter_model.*
 
+# External eval caches (downloaded at runtime; never commit task content)
+evals/shellbench/cache/
+
 # Eval run output
 runs/
 results/raw/
