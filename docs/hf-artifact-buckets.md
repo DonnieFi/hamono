@@ -47,7 +47,7 @@ The token value was never printed. The role and org permission checks are the on
 | Evidence repo | dataset | `donniefi/hamono-petty-v1-evidence-private` | private | `donniefi` | `https://huggingface.co/datasets/donniefi/hamono-petty-v1-evidence-private` |
 | Data repo | dataset | `donniefi/hamono-petty-v1-data-private` | private | `donniefi` | `https://huggingface.co/datasets/donniefi/hamono-petty-v1-data-private` |
 | Model repo | model | `donniefi/hamono-petty-v1-private` | private | `donniefi` | `https://huggingface.co/donniefi/hamono-petty-v1-private` |
-| Collection | collection | `donniefi/hamono-petty-v1-project` | private | `donniefi` | `https://huggingface.co/collections/donniefi/hamono-petty-v1-project` |
+| Collection | collection | title `Hamono Petty v1 project`; expected slug `donniefi/hamono-petty-v1-project` (HF may append a suffix) | private | `donniefi` | returned by `hf collections create` |
 
 Future public assets, created only after the release gates pass:
 
@@ -149,19 +149,19 @@ hf buckets create donniefi/hamono-petty-v1-artifacts --private
 hf repos create donniefi/hamono-petty-v1-evidence-private --type dataset --private
 hf repos create donniefi/hamono-petty-v1-data-private --type dataset --private
 hf repos create donniefi/hamono-petty-v1-private --type model --private
-hf collections create "Hamono Petty v1 (private)" --namespace donniefi --private \
+hf collections create "Hamono Petty v1 project" --namespace donniefi --private \
   --description "Private Petty v1 evidence, data, and model artifacts"
 
 # 2. Verify the assets
 hf buckets info donniefi/hamono-petty-v1-artifacts
 hf repos list --namespace donniefi
-hf collections info donniefi/hamono-petty-v1-project
+hf collections info <slug-from-create>
 
 # 3. Group the assets (collection slug may need to be read from create output)
-hf collections add-item donniefi/hamono-petty-v1-project donniefi/hamono-petty-v1-artifacts bucket
-hf collections add-item donniefi/hamono-petty-v1-project donniefi/hamono-petty-v1-evidence-private dataset
-hf collections add-item donniefi/hamono-petty-v1-project donniefi/hamono-petty-v1-data-private dataset
-hf collections add-item donniefi/hamono-petty-v1-project donniefi/hamono-petty-v1-private model
+hf collections add-item <slug-from-create> donniefi/hamono-petty-v1-artifacts bucket
+hf collections add-item <slug-from-create> donniefi/hamono-petty-v1-evidence-private dataset
+hf collections add-item <slug-from-create> donniefi/hamono-petty-v1-data-private dataset
+hf collections add-item <slug-from-create> donniefi/hamono-petty-v1-private model
 
 # 4. SHA-256 round-trip through the bucket
 printf '{"project":"hamono-petty-v1","check":"roundtrip"}\n' > /mnt/adata/tmp/hf-roundtrip.json
