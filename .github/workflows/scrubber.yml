@@ -1,0 +1,29 @@
+name: Scrubber
+
+on:
+  pull_request:
+    branches: [main]
+    paths: [pipelines/scrub.py, tests/test_scrub.py, .github/workflows/scrubber.yml]
+  push:
+    branches: [main]
+    paths: [pipelines/scrub.py, tests/test_scrub.py, .github/workflows/scrubber.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-consent:
+    name: Offline consent and residual scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ env.EXPECTED_HEAD }}
+          persist-credentials: false
+      - run: |
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          python3 -B -m unittest discover -s tests -p 'test_scrub.py' -v
