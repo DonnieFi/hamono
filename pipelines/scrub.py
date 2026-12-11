@@ -16,6 +16,7 @@ MARKER = "[REDACTED]"
 
 # Drop a matched body rather than risk retaining part of a multiline value.
 BODY_RULE = re.compile(
+    r"\b(?:user|memory)\.md\b|"
     r"\b(?:api[ _-]?key|(?:access[ _-]?|refresh[ _-]?)token|pass(?:word|phrase)|"
     r"(?:set-)?cookie|authorization|client[ _-]?secret)\b[\"']?\s*[:=]"
     r"|\b(?:bearer|basic)\s+\S"
@@ -29,6 +30,7 @@ BODY_RULE = re.compile(
 # Separate, conservative check on decoded output; not a second call to the
 # redactor. This also blocks some shapes that v0 does not know how to remove.
 RESIDUAL_RULE = re.compile(
+    r"(?<!\w)(?:memory|user)\s*\.\s*md(?!\w)|"
     r"\b(?:api[\s_-]*key|[a-z]+[\s_-]*token|token|password|passphrase|"
     r"[\w-]*cookie|authorization|client[\s_-]*secret)\s*[\"']?\s*[=:]"
     r"|\b(?:bearer|basic)\s+\S"

@@ -134,6 +134,43 @@ class ScrubCLI(unittest.TestCase):
             )
             self.assertFalse(leaked, "seeded marker survived")
 
+    def test_workspace_blocks_are_removed_as_whole_bodies(self):
+        blocks = [
+            "## USER.md\nsynthetic-profile\nsecond line",
+            "<file path='workspace/MeMoRy.MD'>\nsynthetic-note\n</file>",
+            "BEGIN user.md\r\nsynthetic-unclosed",
+        ]
+        safe = "Read README.md for memory usage and user roles."
+        save_jsonl(
+            self.source, [{"role": "tool", "content": body} for body in blocks + [safe]]
+        )
+        self.assertEqual(self.export().returncode, 2)
+        self.assertFalse(self.output.exists())
+        self.approved()
+        bodies = [
+            json.loads(line)["content"] for line in self.data.read_bytes().splitlines()
+        ]
+        self.assertEqual(bodies, ["[REDACTED]"] * len(blocks) + [safe])
+        self.assertNotIn(b"synthetic-", self.report.read_bytes())
+        result = self.verify()
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(
+            json.loads(result.stdout),
+            {"consent": True, "records": 4, "redaction_count": 3, "secret_hits": 0},
+        )
+
+    def test_verify_rejects_planted_workspace_blocks(self):
+        self.approved()
+        original = self.data.read_bytes()
+        for name in ("USER.md", "memory.MD"):
+            with self.subTest(name=name):
+                block = json.dumps(f"# {name}\nsynthetic-private")[1:-1].encode()
+                self.data.write_bytes(original.replace(SAFE.encode(), block))
+                result = self.verify()
+                self.assertEqual(result.returncode, 1)
+                self.assertGreater(json.loads(result.stdout)["secret_hits"], 0)
+                self.assertNotIn("synthetic-private", result.stdout + result.stderr)
+
     def test_known_patterns_are_redacted_individually(self):
         inputs = (
             "api_key=synthetic-assignment-value",
