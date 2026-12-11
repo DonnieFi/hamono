@@ -1,6 +1,8 @@
 """Offline consent gate for a deliberately small, normalized JSONL format."""
 
 import argparse
+from datetime import date
+import stat
 import json
 import os
 from pathlib import Path
@@ -179,6 +181,29 @@ def export(source, directory, *, consent):
     return 0
 
 
+def discover(directory, since):
+    """Count candidate files, not episodes. Never open a transcript."""
+    try:
+        day = date.fromisoformat(since)
+        if day.isoformat() != since:
+            raise ValueError
+    except ValueError:
+        raise ScrubError("expected --since YYYY-MM-DD (UTC)") from None
+    cutoff = (day - date(1970, 1, 1)).days * 86400 * 10**9
+    if not stat.S_ISDIR(directory.lstat().st_mode):
+        raise ScrubError("expected a local sessions directory, not a link")
+    count = 0
+    with os.scandir(directory) as entries:
+        for entry in entries:
+            if entry.name.startswith(".") or not entry.name.endswith(".jsonl"):
+                continue
+            info = entry.stat(follow_symlinks=False)
+            if stat.S_ISREG(info.st_mode) and info.st_mtime_ns >= cutoff:
+                count += 1
+    print(json.dumps({"candidate_files": count}))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -193,10 +218,20 @@ def main(argv=None):
     )
     verifier.add_argument("--input", required=True, type=Path)
     verifier.add_argument("--report", required=True, type=Path)
+    finder = commands.add_parser(
+        "discover",
+        allow_abbrev=False,
+        help="count candidate files without opening transcripts",
+    )
+    finder.add_argument("--harness", choices=["openclaw"], required=True)
+    finder.add_argument("--since", required=True, help="inclusive YYYY-MM-DD UTC mtime")
+    finder.add_argument("--sessions-dir", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "export":
             return export(args.input, args.output_dir, consent=args.i_consent)
+        if args.command == "discover":
+            return discover(args.sessions_dir, args.since)
         summary = checked_summary(
             read_bounded(args.input), decode(read_bounded(args.report))
         )
