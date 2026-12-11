@@ -22,6 +22,11 @@ BODY_RULE = re.compile(
     r"|\b(?:gh[pousr]_|github_pat_|hf_|sk-)[a-z\d_-]{12,}"
     r"|@[a-z\d.-]{1,253}\.[a-z]{2,63}\b"
     r"|/(?:home|Users)/|[a-z]:\\Users\\"
+    # Prefer dropping address-shaped text over retaining malformed identifiers.
+    r"|(?:\d{1,3}\.){3}\d{1,3}|(?<!\w)[a-f\d]{0,4}::(?![g-z_])|(?:[a-f\d]{1,4}:){3}[a-f\d]"
+    r"|(?:[a-f\d]{2}-){5}[a-f\d]{2}|(?:[a-f\d]{4}\.){2}[a-f\d]{4}"
+    r"|\.(?:local|lan|home\.arpa|ts\.net)\b"
+    r"|/(?:mnt|media|volumes)/|~[/\\]|\\\\[^\\\s]{1,255}\\"
     r"|-----BEGIN [^\r\n]{0,64}PRIVATE KEY-----",
     re.IGNORECASE,
 )
@@ -34,6 +39,10 @@ RESIDUAL_RULE = re.compile(
     r"|\b(?:bearer|basic)\s+\S"
     r"|(?<![a-z\d])(?:gh[pousr]_|github_pat_|hf_|sk-)[\w-]{12,}"
     r"|@[^\s@]{1,253}\.[a-z]{2,63}\b|[/\\](?:home|users)[/\\]"
+    r"|\d{1,3}(?:\.\d{1,3}){3}|\b[a-f\d]{1,4}::|(?<!\w)::(?=[a-f\d]|\W|$)|[\da-f](?::[\da-f]{1,4}){3}"
+    r"|[\da-f]{2}(?:[:-][\da-f]{2}){5}|[\da-f]{4}(?:\.[\da-f]{4}){2}"
+    r"|\.(?:ts\.net|home\.arpa|lan|local)(?!\w)"
+    r"|[/\\](?:volumes|media|mnt)[/\\]|~[/\\]|\\\\\S"
     r"|-----[^\r\n]{0,64}PRIVATE KEY|\bAKIA[A-Z\d]{16}\b|\beyJ[\w-]+\.[\w-]+\.[\w-]+",
     re.IGNORECASE,
 )
