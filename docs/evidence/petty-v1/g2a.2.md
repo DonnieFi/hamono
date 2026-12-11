@@ -7,7 +7,7 @@ lanes. It is partial evidence, not a benchmark result: the bead stays open.
 |---|---|---|---|---|
 | Windows (RTX 4070 SUPER 12 GiB) | partial, ambiguity panel only | OpenClaw 2026.12.3 direct | MiniCPM5 SFT, MiniCPM5 post-RL, Qwen3.5-9B | [evals/results/2026-12-07-windows-ambiguity.md](../../../evals/results/2026-12-07-windows-ambiguity.md) |
 | macOS (Apple M5 Pro, 64 GB unified) | partial, see below | OpenClaw 2026.12.5 full + minimal | MiniCPM5 SFT, Inkling 2 Mini | this file, section "macOS lane" |
-| Linux | not run | — | — | gap |
+| Linux (RTX 3060) | partial, Qwen control only | OpenClaw 2026.12.7 direct fixture tools | Qwen3.5-9B | [Linux Gateway pilot](linux-gateway-pilot.md): three verified synthetic cases; required MiniCPM5/Inkling lanes still pending |
 
 Not covered by any lane yet: Hermes, the scrub-and-tag CLI (acceptance items 1–2), real sessions. The macOS lane used
 synthetic tasks only, so there was nothing to scrub.
