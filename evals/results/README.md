@@ -4,7 +4,7 @@
 
 Raw per-episode traces and tool logs go in gitignored `evals/results/raw/`. Committed summaries in this folder record reproducible aggregate metrics per run.
 
-Partial field evidence (not the RTX 3060 benchmark): [Windows OpenClaw ambiguity check](2026-12-07-windows-ambiguity.md).
+Partial field evidence (not the RTX 3060 benchmark): [Windows OpenClaw ambiguity check](2026-12-07-windows-ambiguity.md); [macOS lane for hamono-g2a.2](../../docs/evidence/petty-v1/g2a.2.md).
 
 ## Planned baseline matrix (RTX 3060 12 GB target)
 
