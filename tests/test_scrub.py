@@ -66,6 +66,9 @@ class ScrubCLI(unittest.TestCase):
             timeout=10,
         )
 
+    def plan(self):
+        return self.cli("plan", "--input", self.source)
+
     def export(self, *flags):
         return self.cli(
             "export", "--input", self.source, "--output-dir", self.output, *flags
@@ -87,6 +90,18 @@ class ScrubCLI(unittest.TestCase):
         self.assertFalse(self.output.exists())
         self.assertEqual(list(self.root.iterdir()), [self.source])
 
+        preview = self.plan()
+        self.assertEqual((preview.returncode, preview.stderr), (0, ""))
+        counts = {
+            "records": 4,
+            "dropped_fields": 2,
+            "redacted_bodies": 3,
+            "redaction_count": 5,
+        }
+        self.assertEqual(json.loads(preview.stdout), counts)
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+        self.assertEqual(self.source.read_bytes(), before)
+
         self.approved()
         self.assertEqual(self.source.read_bytes(), before)
         self.assertEqual(
@@ -104,14 +119,7 @@ class ScrubCLI(unittest.TestCase):
             },
         )
         self.assertEqual(
-            json.loads(self.report.read_bytes()),
-            {
-                "consent": True,
-                "records": 4,
-                "dropped_fields": 2,
-                "redacted_bodies": 3,
-                "redaction_count": 5,
-            },
+            json.loads(self.report.read_bytes()), {"consent": True, **counts}
         )
 
         # Independent of verify: exact-literal and exact-shape checks. No CLI
@@ -132,7 +140,7 @@ class ScrubCLI(unittest.TestCase):
                 marker.encode() in artifact.read_bytes()
                 for artifact in (self.data, self.report)
             )
-            self.assertFalse(leaked, "seeded marker survived")
+            self.assertFalse(leaked or marker in preview.stdout, "seeded marker survived")
 
     def test_known_patterns_are_redacted_individually(self):
         inputs = (
@@ -182,6 +190,30 @@ class ScrubCLI(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("residual sensitive content", result.stderr)
         self.assertFalse(self.output.exists())
+
+    def test_plan_refuses_residual_without_echo_or_writes(self):
+        save_jsonl(self.source, [{"role": "tool", "content": RESIDUAL}])
+        before = self.source.read_bytes()
+        result = self.plan()
+        self.assertEqual((result.returncode, result.stdout), (1, ""))
+        self.assertEqual(
+            result.stderr.strip(), "scrub: residual sensitive content; nothing written"
+        )
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+        self.assertEqual(self.source.read_bytes(), before)
+
+    def test_plan_counts_noop_without_consent_or_files(self):
+        save_jsonl(self.source, [{"role": "assistant", "content": SAFE}])
+        before = self.source.read_bytes()
+        result = self.plan()
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        self.assertEqual(
+            json.loads(result.stdout),
+            {"records": 1, "dropped_fields": 0, "redacted_bodies": 0, "redaction_count": 0},
+        )
+        self.assertNotIn(SAFE, result.stdout)
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+        self.assertEqual(self.source.read_bytes(), before)
 
     def test_verify_refuses_unconsented_or_modified_reports(self):
         self.approved()
