@@ -228,6 +228,69 @@ class ScrubCLI(unittest.TestCase):
         self.assertEqual(self.export("--i-consent").returncode, 1)
         self.assertFalse(self.output.exists())
 
+    IDENTIFIERS = (
+        "10.23.45.67:443",
+        "192.0.2.42/24",
+        "[2001:db8::42]:443",
+        "::1",
+        "2001:db8::",
+        "fe80::ab%ethernet",
+        "2001:db8:1:2:3:4:5:6",
+        "::ffff:192.0.2.7",
+        "02:AA:bb:cc:dd:ee",
+        "02-AA-BB-CC-DD-EE",
+        "02aa.bbcc.ddee",
+        "node.example.ts.net",
+        "printer.local",
+        "test.lan",
+        "host.home.arpa",
+        "/mnt/demo/file",
+        "/media/demo/key",
+        "/Volumes/Fixture/file",
+        r"\\fixture\share\notes",
+        "~/private",
+        "C:/Users/Example/Documents",
+    )
+
+    def test_network_and_mount_export(self):
+        safe = "Version 3.12.1 at 10:20:30; read docs/guide.md for std::vector"
+        rows = [
+            {"role": "tool", "content": "endpoint: " + value + "\nprivate"}
+            for value in self.IDENTIFIERS
+        ]
+        rows.append({"role": "assistant", "content": safe})
+        save_jsonl(self.source, rows)
+        self.assertEqual(self.export().returncode, 2)
+        self.assertFalse(self.output.exists())
+        self.approved()
+        bodies = [
+            json.loads(line)["content"] for line in self.data.read_bytes().splitlines()
+        ]
+        self.assertEqual(bodies, ["[REDACTED]"] * len(self.IDENTIFIERS) + [safe])
+        result = self.verify()
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(
+            json.loads(result.stdout),
+            {
+                "consent": True,
+                "records": len(rows),
+                "secret_hits": 0,
+                "redaction_count": len(self.IDENTIFIERS),
+            },
+        )
+
+    def test_verify_rejects_each_planted_identifier(self):
+        self.approved()
+        original = self.data.read_bytes()
+        for value in self.IDENTIFIERS:
+            with self.subTest(value=value):
+                planted = json.dumps(value)[1:-1].encode()
+                self.data.write_bytes(original.replace(SAFE.encode(), planted))
+                result = self.verify()
+                self.assertEqual(result.returncode, 1)
+                self.assertGreater(json.loads(result.stdout)["secret_hits"], 0)
+                self.assertNotIn(value, result.stdout + result.stderr)
+
     def test_approved_export_does_not_overwrite(self):
         self.approved()
         before = (self.data.read_bytes(), self.report.read_bytes())
