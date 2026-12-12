@@ -4,7 +4,9 @@
 
 Reproducible workflows targeting **Colab L4 / A100** (training & pruning) + **Private HF Model/Dataset repos** (checkpoint streaming) → **RTX 3060 12 GB** (`llama-server` GGUF inference). The data-side companions are the [v1 dataset recipe](dataset.md) and the [curated dataset manifest](../docs/datasets.md); the training trigger is the [Petty Go/No-Go brief](../docs/petty-go-no-go-brief.md).
 
-## Planned workflow (strict order of operations)
+## Planned Petty v1 workflow (strict order of operations)
+
+Gyuto experiments follow [separate precision guidelines](../configs/README.md#conventions). The BF16 pruning and merge requirements below apply to Petty v1, not to Gyuto candidate selection.
 
 0. **Build the dataset ([`dataset.md`](dataset.md)):** scrub collaborator traces locally → ingest pinned public harness datasets (see the [manifest](../docs/datasets.md)) → generate verified dual-teacher rollouts → run deterministic filters → assemble the 1,500–1,800-episode mix → emit a manifest and calibration corpora. No training run starts before this acceptance checklist passes and the [Go/No-Go brief](../docs/petty-go-no-go-brief.md) records a GO.
 1. **Throwaway smoke test (~300–500 rows):**

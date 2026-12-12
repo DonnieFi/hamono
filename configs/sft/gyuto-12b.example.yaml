@@ -4,14 +4,16 @@
 
 run_name: hamono-gyuto-sft-v0
 student_tier: gyuto
-base_model: TBD # Candidates: thinkingmachines/Inkling-2-Mini, google/gemma-4-12b-it, openbmb/MiniCPM5-15B-A2.5B (unpruned)
+base_model: TBD # Candidates: thinkingmachines/Inkling-2-Mini-Base, thinkingmachines/Inkling-2-Mini, google/gemma-4-12b-it, openbmb/MiniCPM5-15B-A2.5B (unpruned)
 license_check: apache-2.0
 modality: text-plus-optional-vision
 freeze_vision_tower: true
 
+# Standard QLoRA example only. For Inkling Base, validate the mixed NVFP4/MXFP8
+# loader and adapter targets first (hamono-80v.1); do not blindly quantize again.
 method: qlora
 load_in_4bit: true
-bf16: true
+bf16: true # Training compute preference, not a source-weight requirement.
 
 lora:
   r: 16
@@ -39,6 +41,7 @@ training:
   seed: 42
 
 export:
-  merge_into_bf16_base: true # --no-load-in-4bit
+  merge_into_bf16_base: false # Adapter-first; opt in for a verified BF16 base.
+  # Optional GGUF targets, only after validating a compatible export route.
   imatrix_calibration: data/processed/imatrix_calibration.txt
   gguf_quants: [Q4_K_M, Q6_K, Q8_0]
