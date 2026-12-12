@@ -1,6 +1,18 @@
 # Acknowledgements
 
-Hamono is a community-open project. It stands on a lot of public work, generous field notes, and collaborators who are willing to test small models inside real agent harnesses instead of a clean demo. Thank you to everyone below.
+## How Fonzie shaped Hamono
+
+**Alfonso, thank you for helping me get Hamono started.** Reading [your account of building Fonzie](https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up) gave me a way to turn a question about small models into an experiment I could run. You showed the mistakes, what you changed in the training examples, and how you checked whether the next version actually helped.
+
+One place that shows up in Hamono is [Ko-bocho’s train ticket test](scripts/ko_journeys.py). A ticket lists NF7 and NF8. The assistant should ask which train the passenger means. When the passenger rules out NF8, the assistant should look up NF7. When all the passenger wants is a code repeated, the assistant should leave the timetable alone. Our model still gets that last decision wrong on one case. An overall score would be easy to celebrate and easy to misread.
+
+**Alfonso Fortunato** created [Fonzie0.2-4B](https://huggingface.co/devopsfortunato/Fonzie0.2-4B). His work shaped how we balance the decisions in a training set, check examples with code, track data licenses and compare models on paired requests. In [Fonzie’s own credits](https://huggingface.co/devopsfortunato/Fonzie0.2-4B#credits), Alfonso points back to **Javier (javierbits)** and the Javi0.2 and Javi0.3 experiments. Thank you, Javier, for sharing that process too.
+
+We ran [Fonzie’s published GGUF](https://huggingface.co/devopsfortunato/Fonzie0.2-4B-GGUF) as an independent comparison. Fonzie passed [all 36 tasks outside ambiguity](evals/results/ko-bocho-v6.md) on our travel and museum panel. No Fonzie weights, datasets or model outputs went into Ko-bocho’s training. The tests and conclusions here are Hamono’s own.
+
+## Ko-bocho v6
+
+OpenBMB’s [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B) supplied the model and tokenizer. We checked 24 synthetic calls against [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) and used 12 clarification questions from Thinking Machines Lab’s [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini). Thanks to the teams behind those models, Unsloth for the GGUF builds, and the llama.cpp and wllama maintainers for making local testing possible. The [training recipe](recipes/ko-candidate.md) describes the remaining 780 examples and the checks on the resulting model.
 
 ## Clawtributors and collaborators
 
@@ -31,7 +43,6 @@ Hamono is a community-open project. It stands on a lot of public work, generous 
 
 ## Field notes and prior art
 
-- **Alfonso Fortunato** — creator of [`Fonzie0.2-4B`](https://huggingface.co/devopsfortunato/Fonzie0.2-4B). His [write-up](https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up) supplied the decision mix, deterministic-filter discipline, license hygiene, and paired-confidence-interval evaluation pattern. Thank you, Alfonso.
 - **Javier ([@javierbits](https://javierbits.com))** — [`Javi0.4-4B`](https://huggingface.co/javierbits/Javi0.4-4B), the 90/10 context-distillation split, completion-only loss, BF16 merge discipline, and the surgical token-scaling caution.
 - **Ash Hart** — local sparse-MoE runtime and memory benchmarking notes at [ashhart.com](https://ashhart.com).
 

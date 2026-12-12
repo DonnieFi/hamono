@@ -2,6 +2,10 @@
 
 **Keep v6 for private tests.** In 48 new synthetic requests, Ko-bocho passed 43 and the same-size MiniCPM5 passed 30. The useful difference was asking which journey the user meant before requesting a lookup. When the user supplied an exact ID, every model made all 12 correct calls. Ko-bocho still requested a lookup when asked to repeat a code.
 
+## Why we included Fonzie
+
+[Alfonso Fortunato’s account of building Fonzie](https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up) helped get Hamono started. His work taught us to test when a model should look something up and to inspect the decisions behind a score. That matters here. Fonzie passed every request outside the 12 ambiguous journeys, including the four direct requests Ko-bocho missed. We used Fonzie for evaluation only. [Acknowledgements](../../ACKNOWLEDGEMENTS.md#how-fonzie-shaped-hamono)
+
 ## Comparison after model selection
 
 We wrote the [travel and museum tasks](../../scripts/ko_journeys.py) and the scoring plan before seeing these results. Only a candidate selected on the earlier development checks entered this comparison. We ran the four Q4_K_M files one at a time on the same Colab L4 using the same messages, simulated tool responses, server build and decoding settings. Each model used its own embedded template. The published MiniCPM5 file is the closest size control. It can differ from our own conversion independently of fine-tuning.

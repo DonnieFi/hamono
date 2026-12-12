@@ -1,5 +1,7 @@
 # Ko-bocho v0 and Fonzie0.2-4B, 2026-12-12
 
+Thank you to **Alfonso Fortunato**, creator of [Fonzie](https://huggingface.co/devopsfortunato/Fonzie0.2-4B). His [account of teaching a small model when to search](https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up) helped get Hamono started. We describe [what we learned from that work](../../ACKNOWLEDGEMENTS.md#how-fonzie-shaped-hamono) separately from these results on our own fixtures.
+
 The [v6 follow-up](ko-bocho-v6.md) compares the selected private candidate with two similarly sized controls and Fonzie on new requests.
 
 **Keep Ko-bocho private.** It followed the specified stopping rule more often and asked more clarifying questions. Fonzie passed more direct requests and supplied citations more consistently after a timeout under sampling. A private replay with mock tools is appropriate. The current evidence does not justify connecting either model to unrestricted writes.

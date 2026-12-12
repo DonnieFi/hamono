@@ -89,7 +89,7 @@ LANDED = [
     {
         "name": "Ko-bocho prototype",
         "line": "Private v6 scored 43/48 on synthetic tasks against 30/48 for MiniCPM5 at the same size. Direct answers still need work. Petty gates remain open.",
-        "ids": ["scl", "z22", "vzg", "wvn", "juc", "8ln"],
+        "ids": ["scl", "z22", "vzg", "wvn", "juc", "8ln", "n1l"],
     },
     {
         "name": "Repo & rules",

@@ -13,7 +13,7 @@ Hamono is a community-open post-training project to build a family of **low-VRAM
 
 Built by Clawtributors for real low-memory setups across **Linux, macOS, and Windows**, Hamono focuses on crisp tool restraint, API & MCP execution, cross-OS shell/file/network workflows (including **Tailscale and WireGuard**), proactive `SKILL.md` and memory lookup, and a grounded craftsperson voice that yields cleanly to each user's `SOUL.md`.
 
-Hamono follows a trail blazed by **Alfonso Fortunato**, creator of [Fonzie0.2-4B](https://huggingface.co/devopsfortunato/Fonzie0.2-4B). His [write-up on teaching a 4B model when to look things up](https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up) is the direct model for our dataset recipe, deterministic filters, license hygiene, and paired-confidence-interval evals. Thank you, Alfonso — this project would be guessing in the dark without that work.
+**Hamono got its start thanks to Alfonso Fortunato and [Fonzie](https://huggingface.co/devopsfortunato/Fonzie0.2-4B).** Alfonso [wrote about the experiments that failed as well as the ones that worked](https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up). That gave us a practical starting point. How do you teach a small assistant to recognize when it needs to look something up, when it can answer, and when it needs to ask first? [How Fonzie shaped Hamono](ACKNOWLEDGEMENTS.md#how-fonzie-shaped-hamono)
 
 ## Core vs. Skills boundary
 
@@ -79,7 +79,7 @@ If you edit docs, run `python3 scripts/check-doc-links.py` and `git diff --check
 
 ## Acknowledgements
 
-**Alfonso Fortunato** ([Fonzie0.2-4B](https://huggingface.co/devopsfortunato/Fonzie0.2-4B)) showed that a small model, trained inside real harnesses and checked with code rather than vibes, can learn when to look things up instead of guessing. Hamono's decision mix, data hygiene, and evaluation discipline are built on that lesson. Thank you.
+Thank you to **Alfonso Fortunato** for sharing Fonzie’s training decisions, tests and setbacks, and to **Javier (javierbits)** for the Javi experiments Alfonso credits. You can see that influence in [Ko-bocho’s paired tests](evals/results/ko-bocho-v6.md). A single change to what the user has told the assistant changes whether it should act.
 
 Thanks also to the Clawtributors, the OpenClaw and Hermes communities, OpenBMB and Thinking Machines Lab for open teacher weights, and the Unsloth, REAP, and llama.cpp maintainers. The full list is in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
 
