@@ -49,6 +49,14 @@ COLUMNS = [
 ]
 
 COLUMN_OF = {
+    "zuf": "evidence",
+    "xnu": "petty",
+    "gb0": "tiers",
+    "p91": "tiers",
+    "6yi": "petty",
+    "fso": "evidence",
+    "s0e": "petty",
+    "vl2": "tiers",
     "g2a.2": "evidence",
     "q7j": "evidence",
     "g2a.3": "data",
@@ -67,8 +75,16 @@ COLUMN_OF = {
 }
 
 FOOT_OF = {
+    "zuf": "No GPU · 12 synthetic prompt pairs",
+    "xnu": "Authorized tester · four local checks",
+    "p91": "No GPU · missing, stale and conflicting evidence",
+    "gb0": "16 GB desktop · public model · full offload",
+    "6yi": "Private GGUF · launcher and verification",
+    "fso": "Prompt comparisons · synthetic panels",
+    "s0e": "136 and 96 routed experts · 16 active",
+    "vl2": "12–14 GB files · L4 memory screen",
     "g2a": "9B -> 3B -> 12B+ · 7 v1 tasks · starts with g2a.2",
-    "g2a.2": "Ready · opt-in local scrubber · 3 Clawtributors",
+    "g2a.2": "Open · private field reports pending",
     "q7j": "50 cross-OS prompts · MiniCPM5 vs Qwen3.5-9B",
     "g2a.3": "Open-in-Colab notebook · runtime.unassign() · PR CI",
     "g2a.1": "~500 rows · compat_model_code · --no-load-in-4bit",
@@ -86,6 +102,11 @@ FOOT_OF = {
 }
 
 LANDED = [
+    {
+        "name": "Ko-bocho prototype",
+        "line": "Private v6 scored 43/48 on synthetic tasks against 30/48 for MiniCPM5 at the same size. Direct answers still need work. Petty gates remain open.",
+        "ids": ["scl", "z22", "vzg", "wvn", "juc", "8ln", "n1l"],
+    },
     {
         "name": "Repo & rules",
         "line": "Post-training layout (configs/, data/, evals/, lab/, pipelines/, recipes/), secret .gitignore, main force-push blocked.",
@@ -114,6 +135,16 @@ LANDED = [
 ]
 
 FEATURES = [
+    {
+        "name": "Help test Petty and Gyuto",
+        "line": "Start with zuf or p91 if you have no GPU. Try xnu with private access or gb0 on a 16 GB desktop. Share counts only.",
+        "ids": ["zuf", "p91", "xnu", "gb0"],
+    },
+    {
+        "name": "Model experiments",
+        "line": "Petty e136 keeps 16 active experts in each sparse block. The Gyuto comparison checks how much memory remains during generation.",
+        "ids": ["fso", "s0e", "6yi", "vl2"],
+    },
     {
         "name": "Evidence & baselines",
         "line": "Opt-in local scrubber + 3-collaborator trial, then 50-prompt cross-OS eval & 3060 baseline.",
@@ -172,7 +203,9 @@ def load_beads() -> list[dict]:
             if status == "deferred":
                 stand = item.get("notes") or "Deferred until v1 Petty finishes."
             elif status == "open" and not blockers and item.get("issue_type") != "epic":
-                stand = "Ready (next). No open blockers — this is the first task to execute."
+                stand = "Ready to claim. Choose a task that fits your setup."
+            elif status == "in_progress":
+                stand = "Claimed. Work is in progress."
             elif status == "open" and item.get("issue_type") == "epic":
                 stand = "Active v1 Epic (9B Petty -> 3B Ko-bocho -> 12B+ Gyuto). Starts with g2a.2."
             else:
@@ -475,7 +508,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <header>
   <div>
     <h1>Hamono <span>plan</span></h1>
-    <p class="lede">Beads in execution order: <strong>#1 Petty (9B, 12 GB) &rarr; #2 Ko-bocho (3B, &le;8 GB) &rarr; #3 Gyuto (12B+, 16&ndash;24 GB)</strong>. Green is landed. Amber is ready next. Quiet cards wait on blockers or sit deferred until Petty v1 proves out. Arrows run from blocker to the bead it frees. Click any bead to inspect it. Snapshot {snapshot}.</p>
+    <p class="lede">Pick an amber task to help test <strong>Petty, Ko-bocho or Gyuto</strong>. Open a card to see what you need and how to claim it. Arrows lead from a blocker to the task it frees. Snapshot {snapshot}.</p>
     <div class="legend">
       <span class="is-done">complete &middot; closed bead or landed foundation</span>
       <span class="is-next">next &middot; nothing blocks it</span>
@@ -578,11 +611,13 @@ for (const feat of DATA.features) {{
   const done = feat.ids.filter((s) => byShort[s]?.status === "closed").length;
   const next = feat.ids.filter((s) => byShort[s]?.status === "open" && NEXT.has(s)).length;
   const defer = feat.ids.filter((s) => byShort[s]?.status === "deferred").length;
-  const waiting = feat.ids.length - done - next - defer;
+  const active = feat.ids.filter((s) => byShort[s]?.status === "in_progress").length;
+  const waiting = feat.ids.length - done - next - defer - active;
   const card = el("article", "feature" + (done === feat.ids.length ? " is-done" : ""));
   const parts = [];
   if (done) parts.push(done + " done");
   if (next) parts.push(next + " next");
+  if (active) parts.push(active + " in progress");
   if (waiting) parts.push(waiting + " waiting");
   if (defer) parts.push(defer + " deferred");
   card.append(el("h2", "", feat.name), el("p", "", parts.join(" · ") + ". " + feat.line));
@@ -600,9 +635,11 @@ for (const col of COLUMNS) {{
     .sort((a, b) => rankMemo[a.short] - rankMemo[b.short] || a.priority - b.priority || a.short.localeCompare(b.short));
   const nextCount = members.filter((b) => NEXT.has(b.short)).length;
   const deferCount = members.filter((b) => b.status === "deferred").length;
-  const waitCount = members.length - nextCount - deferCount;
+  const activeCount = members.filter((b) => b.status === "in_progress").length;
+  const waitCount = members.length - nextCount - deferCount - activeCount;
   const tallies = [];
   if (nextCount) tallies.push(nextCount + " next");
+  if (activeCount) tallies.push(activeCount + " in progress");
   if (waitCount) tallies.push(waitCount + " waiting");
   if (deferCount) tallies.push(deferCount + " deferred");
   const head = document.createElement("header");
@@ -617,7 +654,7 @@ for (const col of COLUMNS) {{
     btn.style.borderLeftColor = ready ? "var(--amber)" : col.accent;
     const idRow = el("span", "id");
     idRow.append(el("span", "", b.short));
-    const flag = ready ? "next" : isDefer ? "deferred" : (b.priority > 1 ? "waiting · P" + b.priority : "waiting");
+    const flag = ready ? "next" : isDefer ? "deferred" : b.status === "in_progress" ? "in progress" : (b.priority > 1 ? "waiting · P" + b.priority : "waiting");
     idRow.append(el("span", "", flag));
     btn.append(idRow, el("span", "name", b.title));
     if (b.foot) btn.append(el("span", "foot", b.foot));
@@ -742,7 +779,7 @@ function show(short, scroll) {{
   close.addEventListener("click", clearFocus);
   dock.append(close, el("p", "eyebrow", b.id), el("h2", "", b.title));
   const meta = el("div", "meta");
-  const statusLabel = b.status === "closed" ? "complete" : b.status === "deferred" ? "deferred" : NEXT.has(short) ? "next" : "waiting";
+  const statusLabel = b.status === "closed" ? "complete" : b.status === "deferred" ? "deferred" : b.status === "in_progress" ? "in progress" : NEXT.has(short) ? "next" : "waiting";
   const statusClass = b.status === "closed" ? "is-done" : b.status === "deferred" ? "is-defer" : NEXT.has(short) ? "is-next" : "is-wait";
   meta.append(el("span", "pill " + statusClass, statusLabel), el("span", "pill", b.type), el("span", "pill", "P" + b.priority));
   for (const lbl of (b.labels || [])) meta.append(el("span", "pill is-wait", lbl));
@@ -754,7 +791,8 @@ function show(short, scroll) {{
   linkList(dock, "Waits on", b.blockers);
   linkList(dock, "Frees", dependents[short] || []);
   if (!b.blockers.length && b.type !== "epic" && b.status === "open") {{
-    dock.append(el("h3", "", "Waits on"), el("p", "", "Nothing. This one can start now."));
+    dock.append(el("h3", "", "Claim this task"), el("code", "", "bd update " + b.id + " --claim"),
+      el("p", "", "Check the latest board first. Include your claim with your branch or coordinate in the PR."));
   }}
   if (scroll) {{
     const node = document.querySelector('.bead[data-short="' + short + '"]');
@@ -815,7 +853,7 @@ def main() -> int:
     snapshot = datetime.now(timezone.utc).strftime("%d %b %Y")
     html = HTML_TEMPLATE.format(
         snapshot=snapshot,
-        data_json=json.dumps(data, ensure_ascii=False),
+        data_json=json.dumps(data, ensure_ascii=False).replace("<", r"\u003c"),
         columns_json=json.dumps(COLUMNS, ensure_ascii=False),
         column_of_json=json.dumps(COLUMN_OF, ensure_ascii=False),
         next_json=json.dumps(next_ids, ensure_ascii=False),
