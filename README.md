@@ -36,7 +36,7 @@ When no custom `SOUL.md` overrides it, Hamono defaults to a **calm, plainspoken,
 
 ## Status
 
-Hamono is in **Phase 0/1 (architecture locked, entering collaborator evidence & baseline phase)**. There are no trained weights, collected datasets, or published benchmarks yet.
+Hamono is in **Phase 0/1 (architecture locked, entering collaborator evidence & baseline phase)**. The separate [Ko-bocho v6 comparison](evals/results/ko-bocho-v6.md) found an improvement in asking before acting on ambiguous requests. The [v0 prototype](evals/results/ko-bocho-v0.md) and v6 use synthetic examples and remain private. The formal hardware baselines and release gates are still open.
 
 ## Repository layout
 
