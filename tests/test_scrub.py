@@ -1,6 +1,7 @@
 """Exercise the public CLI, not the scrubber's internal matchers."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -23,6 +24,68 @@ RESIDUAL = "AK" + "IA" + "SYNTHETICEXAMPLE"
 
 def save_jsonl(path, rows):
     path.write_bytes(b"".join((json.dumps(row) + "\n").encode() for row in rows))
+
+
+class DiscoveryCLI(unittest.TestCase):
+    def discover(self, path, since="2026-12-01"):
+        return subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                "-m",
+                "pipelines.scrub",
+                "discover",
+                "--harness",
+                "openclaw",
+                "--sessions-dir",
+                str(path),
+                "--since",
+                since,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
+    def test_only_direct_regular_candidates_at_or_after_midnight(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        cutoff = 1796083200 * 10**9
+        for name, delta in [
+            ("private.jsonl", 0),
+            ("later.jsonl", 1),
+            ("old.jsonl", -1),
+            (".hidden.jsonl", 1),
+            ("sessions.json", 1),
+            ("archive.jsonl.bak", 1),
+        ]:
+            path = root / name
+            path.write_bytes(b"not a transcript: \xff")
+            os.utime(path, ns=(cutoff, cutoff + delta))
+        nested = root / "nested.jsonl"
+        nested.mkdir()
+        (nested / "ignored.jsonl").touch()
+        (root / "alias.jsonl").symlink_to(root / "private.jsonl")
+        before = set(root.iterdir())
+        result = self.discover(root)
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        self.assertEqual(json.loads(result.stdout), {"candidate_files": 2})
+        self.assertEqual(before, set(root.iterdir()))
+
+    def test_bad_date_and_invalid_roots_fail_without_echo(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        alias = root / "private-link"
+        alias.symlink_to(root, target_is_directory=True)
+        for path, day in [
+            (root, "private-date"),
+            (alias, "2026-12-01"),
+            (root / "private-missing", "2026-12-01"),
+        ]:
+            result = self.discover(path, day)
+            self.assertEqual((result.returncode, result.stdout), (1, ""))
+            self.assertTrue(result.stderr.startswith("scrub: "))
+            self.assertNotIn("private", result.stderr)
+            self.assertNotIn(str(root), result.stderr)
 
 
 class ScrubCLI(unittest.TestCase):
