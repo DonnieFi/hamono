@@ -57,6 +57,9 @@ COLUMN_OF = {
     "cmr": "petty",
     "y0j": "petty",
     "80v": "tiers",
+    "80v.1": "tiers",
+    "80v.2": "tiers",
+    "80v.3": "tiers",
     "176": "later",
     "5tb": "later",
     "9fg": "later",
@@ -73,6 +76,9 @@ FOOT_OF = {
     "cmr": "REAP 160->96 experts (if Gate 1) · QLoRA r=16 · imatrix",
     "y0j": "3-run paired 95% CI · --top-k 1 · optional lm_head edit",
     "80v": "3B text-only (<think> off) -> 12B+ optional Vision",
+    "80v.1": "Mixed precision · adapter save/reload",
+    "80v.2": "Hamono SFT vs post-trained Inkling",
+    "80v.3": "16–24 GB serving · 10 GiB stretch goal",
     "176": "Deferred · revisit after Petty v1",
     "5tb": "Waits on lab runtime choice (176)",
     "9fg": "Waits on full lab runner (5tb)",
@@ -126,7 +132,7 @@ FEATURES = [
     {
         "name": "v2 blades & deferred",
         "line": "#2 Ko-bocho (3B low-autonomy), #3 Gyuto (12B+ optional Vision), full lab, and optional HF release.",
-        "ids": ["80v", "176", "5tb", "9fg", "fs2"],
+        "ids": ["80v", "80v.1", "80v.2", "80v.3", "176", "5tb", "9fg", "fs2"],
     },
 ]
 
@@ -183,7 +189,7 @@ def load_beads() -> list[dict]:
                 "blockers": blockers,
                 "labels": item.get("labels", []),
                 "description": item.get("description", ""),
-                "acceptance": item.get("acceptance", ""),
+                "acceptance": item.get("acceptance_criteria") or item.get("acceptance", ""),
                 "notes": item.get("notes", ""),
                 "stand": stand,
                 "foot": FOOT_OF.get(sid, ""),

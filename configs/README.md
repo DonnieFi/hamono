@@ -13,5 +13,6 @@ Declarative YAML configuration templates for pruning, post-training, and local s
 
 ## Conventions
 - Never put API keys, Hugging Face tokens, or local host paths in tracked configs (use environment variables or `*.local.yaml`, which is gitignored). Reference the local inference checkout as `vendor/llama.cpp/...`, not a maintainer-specific absolute path; see [`vendor/README.md`](../vendor/README.md).
-- Train on assistant completions/tool calls only (`train_on_responses_only: true`) and merge QLoRA adapters onto **full-precision BF16** weights (`--no-load-in-4bit`) before `imatrix` GGUF quantization.
+- Train on assistant completions/tool calls only (`train_on_responses_only: true`). The standard GGUF path merges QLoRA adapters onto BF16 weights (`--no-load-in-4bit`) before `imatrix` quantization. Petty v1 keeps this requirement.
+- **Gyuto experiments (hamono-80v.1–3):** Original BF16 weights are optional. Test native mixed precision, converted weights or adapter-only serving when supported. Record the precision history and compare quality, safety and memory against the unpruned control. Upcasting quantized weights does not restore the original precision.
 - Stream intermediate Colab checkpoints to a **Private HF Model repo** (`push_to_hub: true`, `save_steps: 50`) so session disconnects never lose runs.
