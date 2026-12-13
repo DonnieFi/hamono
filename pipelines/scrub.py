@@ -108,17 +108,20 @@ def checked_summary(data, report):
         != report["dropped_fields"] + report["redacted_bodies"]
     ):
         raise ScrubError("invalid or unconsented counts-only report")
+    return {"consent": True, **scan_sanitized(data, report)}
+
+
+def scan_sanitized(data, counts):
     rows = hits = markers = 0
     for row in records(data, exact=True):
         rows += 1
         markers += row["content"] == MARKER
         hits += sum(1 for _ in RESIDUAL_RULE.finditer(row["content"]))
-    if rows != report["records"] or markers < report["redacted_bodies"]:
+    if rows != counts["records"] or markers < counts["redacted_bodies"]:
         raise ScrubError("report counts do not match the export")
     return {
-        "consent": True,
         "records": rows,
-        "redaction_count": report["redaction_count"],
+        "redaction_count": counts["redaction_count"],
         "secret_hits": hits,
     }
 
@@ -155,22 +158,35 @@ def publish(directory, data, report):
         raise
 
 
-def export(source, directory, *, consent):
-    if consent is not True:
-        print("export requires --i-consent; nothing written", file=sys.stderr)
-        return 2
+def prepare(source):
     sanitized = bytearray()
-    report = dict.fromkeys(COUNTS, 0)
-    report["consent"] = consent
+    counts = dict.fromkeys(COUNTS, 0)
     for row in records(read_bounded(source), exact=False):
         content, count = redact(row["content"])
         sanitized.extend(encode({"role": row["role"], "content": content}))
         if len(sanitized) > MAX_BYTES:
             raise ScrubError("export exceeds the 2 MiB limit")
-        report["records"] += 1
-        report["redacted_bodies"] += count
-        report["dropped_fields"] += len(row.keys() - FIELDS)
-    report["redaction_count"] = report["redacted_bodies"] + report["dropped_fields"]
+        counts["records"] += 1
+        counts["redacted_bodies"] += count
+        counts["dropped_fields"] += len(row.keys() - FIELDS)
+    counts["redaction_count"] = counts["redacted_bodies"] + counts["dropped_fields"]
+    return sanitized, counts
+
+
+def plan(source):
+    sanitized, counts = prepare(source)
+    if scan_sanitized(sanitized, counts)["secret_hits"]:
+        raise ScrubError("residual sensitive content; nothing written")
+    print(json.dumps(counts, sort_keys=True))
+    return 0
+
+
+def export(source, directory, *, consent):
+    if consent is not True:
+        print("export requires --i-consent; nothing written", file=sys.stderr)
+        return 2
+    sanitized, counts = prepare(source)
+    report = {**counts, "consent": consent}
     if not report["redaction_count"]:
         raise ScrubError("input had no redactions; nothing written")
     if checked_summary(sanitized, report)["secret_hits"]:
@@ -182,6 +198,10 @@ def export(source, directory, *, consent):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="command", required=True)
+    planner = commands.add_parser(
+        "plan", help="preview redaction counts without writing", allow_abbrev=False
+    )
+    planner.add_argument("--input", required=True, type=Path)
     exporter = commands.add_parser(
         "export", help="write a new local scrubbed pair", allow_abbrev=False
     )
@@ -195,6 +215,8 @@ def main(argv=None):
     verifier.add_argument("--report", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.command == "plan":
+            return plan(args.input)
         if args.command == "export":
             return export(args.input, args.output_dir, consent=args.i_consent)
         summary = checked_summary(
@@ -205,7 +227,8 @@ def main(argv=None):
     except ScrubError as error:
         print(f"scrub: {error}", file=sys.stderr)
     except OSError:
-        print("scrub: local file error (output directory must be new)", file=sys.stderr)
+        detail = " (output directory must be new)" if args.command == "export" else ""
+        print(f"scrub: local file error{detail}", file=sys.stderr)
     except (ValueError, RecursionError):
         print("scrub: invalid UTF-8 JSON report", file=sys.stderr)
     return 1
