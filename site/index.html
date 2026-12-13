@@ -1,108 +1,109 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="no-referrer" name="referrer"/>
 <title>Hamono · Small models for homelab ops</title>
-<meta name="description" content="Try four recorded decisions from Ko-bocho and Petty, two small local backup assistants for OpenClaw. No login or model download required.">
-<link rel="stylesheet" href="style.css">
+<meta content="Try four recorded decisions from Ko-bocho and Petty, two small local backup assistants for OpenClaw. No login or model download required." name="description"/>
+<link href="style.css" rel="stylesheet"/>
 </head>
 <body>
-<header><img alt="Hamono — Small models for homelab ops" height="666" src="../assets/hamono-banner.jpg" width="2000"/></header>
+<header><img alt="Hamono — Small models for homelab ops" class="w-full h-auto rounded-xl" height="666" src="https://hamono-readme.static.hf.space/assets/hamono-banner.jpg" width="2000"/></header>
 <main>
 <section class="intro">
-<div><h1>Should it ask first?</h1>
-<p>You have two files called <code>atlas.txt</code> and <code>atlas-old.txt</code>. You ask for the room listed in “the one I mean.” Which file should your assistant open?</p></div>
-<div><a class="cta" href="review.html">Try four recorded examples →</a>
-<p>Pick a first step, then see how Petty and Ko-bocho handled four invented requests. No login, model download or live tools. Copy your choices to share them with the person who invited you.</p></div>
+<div><h1 class="mt-6 mb-2 text-xl font-bold leading-tight">Should it ask first?</h1>
+<p class="mb-3">You have two files called <code>atlas.txt</code> and <code>atlas-old.txt</code>. You ask for the room listed in “the one I mean.” Which file should your assistant open?</p></div>
+<div><a class="cta inline-block rounded-lg bg-gray-900 px-4 py-3 font-bold text-white underline dark:bg-gray-100 dark:text-gray-900" href="https://hamono-readme.static.hf.space/review.html">Try four recorded examples →</a>
+<p class="mb-3">Pick a first step, then see how Petty and Ko-bocho handled four invented requests. No login, model download or live tools. Copy your choices to share them with the person who invited you.</p></div>
 </section>
 <section>
-<h2 id="meet-the-models">Meet the models</h2>
-<p>Hamono is a community project building small, offline backup assistants for OpenClaw on Linux, macOS and Windows. The two test builds are private. Gyuto is still in design.</p>
-<table class="models">
+<h2 class="mt-6 mb-2 text-xl font-bold leading-tight" id="meet-the-models">Meet the models</h2>
+<p class="mb-3">Hamono is a community project building small, offline backup assistants for OpenClaw on Linux, macOS and Windows. The two test builds are private. Gyuto is still in design.</p>
+<div class="overflow-x-auto mb-4"><table class="models w-full text-left text-sm">
 <thead>
 <tr>
-<th scope="col">Model</th>
-<th scope="col">Current build</th>
-<th scope="col">Target GPU memory</th>
+<th class="text-left py-2 pr-3 border-b align-top" scope="col">Model</th>
+<th class="text-left py-2 pr-3 border-b align-top" scope="col">Current build</th>
+<th class="text-left py-2 pr-3 border-b align-top" scope="col">Target GPU memory</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<th scope="row"><strong>Ko-bocho v6</strong> 小包丁</th>
-<td>2.52B parameters · 1.56 GB file</td>
-<td>8 GB or less</td>
+<th class="text-left py-2 pr-3 border-b align-top" scope="row"><strong>Ko-bocho v6</strong> 小包丁</th>
+<td class="text-left py-2 pr-3 border-b align-top">2.52B parameters · 1.56 GB file</td>
+<td class="text-left py-2 pr-3 border-b align-top">8 GB or less</td>
 </tr>
 <tr>
-<th scope="row"><strong>Petty 99/24</strong> ペティ</th>
-<td>9.82B total · about 3.18B active · 5.97 GB file</td>
-<td>12 GB</td>
+<th class="text-left py-2 pr-3 border-b align-top" scope="row"><strong>Petty 99/24</strong> ペティ</th>
+<td class="text-left py-2 pr-3 border-b align-top">9.82B total · about 3.18B active · 5.97 GB file</td>
+<td class="text-left py-2 pr-3 border-b align-top">12 GB</td>
 </tr>
 <tr>
-<th scope="row"><strong>Gyuto</strong> 牛刀</th>
-<td>Planned for longer investigations across services</td>
-<td>16–24 GB</td>
+<th class="text-left py-2 pr-3 border-b align-top" scope="row"><strong>Gyuto</strong> 牛刀</th>
+<td class="text-left py-2 pr-3 border-b align-top">Planned for longer investigations across services</td>
+<td class="text-left py-2 pr-3 border-b align-top">16–24 GB</td>
 </tr>
 </tbody>
-</table>
-<p><strong>Ko-bocho</strong> handles a short check or asks for a missing detail. In <a href="https://github.com/DonnieFi/hamono/blob/main/evals/results/ko-bocho-v6.md">48 simulated travel and museum tasks</a>, it passed 43 and the same-size MiniCPM5 passed 30. It sometimes tries a lookup when the answer is already in the question.</p>
-<p><strong>Petty</strong> picks 24 of 99 experts in each mixture-of-experts layer. In a separate test with a 250-token reply limit, it passed 180 of 300 tool decisions. Its MiniCPM5 parent passed 167. Petty still proposed a read too early on all six ambiguous file requests in another check. Keep live actions behind approval.</p>
-<p>These are different tests. The scores do not rank the two models against each other. File size excludes the extra memory needed to run a conversation.</p>
+</table></div>
+<p class="mb-3"><strong>Ko-bocho</strong> handles a short check or asks for a missing detail. In <a class="font-medium underline" href="https://github.com/DonnieFi/hamono/blob/main/evals/results/ko-bocho-v6.md">48 simulated travel and museum tasks</a>, it passed 43 and the same-size MiniCPM5 passed 30. It sometimes tries a lookup when the answer is already in the question.</p>
+<p class="mb-3"><strong>Petty</strong> picks 24 of 99 experts in each mixture-of-experts layer. In a separate test with a 250-token reply limit, it passed 180 of 300 tool decisions. Its MiniCPM5 parent passed 167. Petty still proposed a read too early on all six ambiguous file requests in another check. Keep live actions behind approval.</p>
+<p class="mb-3">These are different tests. The scores do not rank the two models against each other. File size excludes the extra memory needed to run a conversation.</p>
 </section>
 <details>
-<summary>Choosing hardware</summary>
-<p>These estimates give you a starting point for 4-bit models. Start with one conversation and a short context. Check peak memory and response time before increasing the context window.</p>
-<table class="hardware">
+<summary class="my-4 text-lg font-bold cursor-pointer">Choosing hardware</summary>
+<p class="mb-3">These estimates give you a starting point for 4-bit models. Start with one conversation and a short context. Check peak memory and response time before increasing the context window.</p>
+<div class="overflow-x-auto mb-4"><table class="hardware w-full text-left text-sm">
 <thead>
 <tr>
-<th scope="col">Hardware</th>
-<th scope="col">Suggested starting point</th>
+<th class="text-left py-2 pr-3 border-b align-top" scope="col">Hardware</th>
+<th class="text-left py-2 pr-3 border-b align-top" scope="col">Suggested starting point</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<th scope="row">NVIDIA or AMD · 6–8 GB</th>
-<td>3–4B parameters, 8K context</td>
+<th class="text-left py-2 pr-3 border-b align-top" scope="row">NVIDIA or AMD · 6–8 GB</th>
+<td class="text-left py-2 pr-3 border-b align-top">3–4B parameters, 8K context</td>
 </tr>
 <tr>
-<th scope="row">NVIDIA or AMD · 10–12 GB</th>
-<td>9B, start at 8K and test 16K</td>
+<th class="text-left py-2 pr-3 border-b align-top" scope="row">NVIDIA or AMD · 10–12 GB</th>
+<td class="text-left py-2 pr-3 border-b align-top">9B, start at 8K and test 16K</td>
 </tr>
 <tr>
-<th scope="row">NVIDIA or AMD · 16 GB</th>
-<td>9B with more context, or try 15B at 8–16K</td>
+<th class="text-left py-2 pr-3 border-b align-top" scope="row">NVIDIA or AMD · 16 GB</th>
+<td class="text-left py-2 pr-3 border-b align-top">9B with more context, or try 15B at 8–16K</td>
 </tr>
 <tr>
-<th scope="row">NVIDIA or AMD · 24 GB+</th>
-<td>Try 15B with longer context or higher precision</td>
+<th class="text-left py-2 pr-3 border-b align-top" scope="row">NVIDIA or AMD · 24 GB+</th>
+<td class="text-left py-2 pr-3 border-b align-top">Try 15B with longer context or higher precision</td>
 </tr>
 <tr>
-<th scope="row">Apple Silicon · 16 GB</th>
-<td>9B at 8K. Watch memory pressure and swap.</td>
+<th class="text-left py-2 pr-3 border-b align-top" scope="row">Apple Silicon · 16 GB</th>
+<td class="text-left py-2 pr-3 border-b align-top">9B at 8K. Watch memory pressure and swap.</td>
 </tr>
 <tr>
-<th scope="row">Apple Silicon · 24–32 GB</th>
-<td>9B at 16K, or try 15B with a shorter context</td>
+<th class="text-left py-2 pr-3 border-b align-top" scope="row">Apple Silicon · 24–32 GB</th>
+<td class="text-left py-2 pr-3 border-b align-top">9B at 16K, or try 15B with a shorter context</td>
 </tr>
 <tr>
-<th scope="row">Apple Silicon · 64 GB+</th>
-<td>Test longer contexts or higher precision</td>
+<th class="text-left py-2 pr-3 border-b align-top" scope="row">Apple Silicon · 64 GB+</th>
+<td class="text-left py-2 pr-3 border-b align-top">Test longer contexts or higher precision</td>
 </tr>
 <tr>
-<th scope="row">CPU only · 16–32 GB RAM</th>
-<td>Start with 3–4B. Try 9B with a short context at 32 GB.</td>
+<th class="text-left py-2 pr-3 border-b align-top" scope="row">CPU only · 16–32 GB RAM</th>
+<td class="text-left py-2 pr-3 border-b align-top">Start with 3–4B. Try 9B with a short context at 32 GB.</td>
 </tr>
 </tbody>
-</table>
-<p><strong>How much memory does Petty need?</strong> All 9.82 billion parameters occupy space. Allow for the 5.97 GB file plus the context cache, runtime buffers and desktop. On a Mac, the GPU shares memory with the rest of the system.</p>
-<p><a href="https://github.com/DonnieFi/hamono/blob/main/docs/hardware-matrix.md">Full hardware matrix and measurement checklist →</a></p>
+</table></div>
+<p class="mb-3"><strong>How much memory does Petty need?</strong> All 9.82 billion parameters occupy space. Allow for the 5.97 GB file plus the context cache, runtime buffers and desktop. On a Mac, the GPU shares memory with the rest of the system.</p>
+<p class="mb-3"><a class="font-medium underline" href="https://github.com/DonnieFi/hamono/blob/main/docs/hardware-matrix.md">Full hardware matrix and measurement checklist →</a></p>
 </details>
 </main>
-<footer>
-<h2 id="how-hamono-got-started">How Hamono got started</h2>
-<p>Thank you to <strong>Alfonso Fortunato</strong> for <a href="https://huggingface.co/devopsfortunato/Fonzie0.2-4B">Fonzie</a>. Your <a href="https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up">account of teaching a small model when to look something up</a> shaped how we test asking, answering and acting. Thanks to <a href="https://huggingface.co/javierbits">Javier</a> for the Javi experiments, OpenBMB for MiniCPM5 and the Clawtributors for helping us choose everyday tasks.</p>
-<nav aria-label="Project"><p><a href="https://github.com/DonnieFi/hamono">GitHub</a> · <a href="https://github.com/DonnieFi/hamono/blob/main/ROADMAP.md">Roadmap</a> · <a href="https://github.com/DonnieFi/hamono/blob/main/docs/hardware-matrix.md">Hardware guide</a></p></nav>
+<footer class="mt-4">
+<h2 class="mt-6 mb-2 text-xl font-bold leading-tight" id="how-hamono-got-started">How Hamono got started</h2>
+<p class="mb-3">Thank you to <strong>Alfonso Fortunato</strong> for <a class="font-medium underline" href="https://huggingface.co/devopsfortunato/Fonzie0.2-4B">Fonzie</a>. Your <a class="font-medium underline" href="https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up">account of teaching a small model when to look something up</a> shaped how we test asking, answering and acting. Thanks to <a class="font-medium underline" href="https://huggingface.co/javierbits">Javier</a> for the Javi experiments, OpenBMB for MiniCPM5 and the Clawtributors for helping us choose everyday tasks.</p>
+<nav aria-label="Project"><p class="mb-3"><a class="font-medium underline" href="https://github.com/DonnieFi/hamono">GitHub</a> · <a class="font-medium underline" href="https://github.com/DonnieFi/hamono/blob/main/ROADMAP.md">Roadmap</a> · <a class="font-medium underline" href="https://github.com/DonnieFi/hamono/blob/main/docs/hardware-matrix.md">Hardware guide</a></p></nav>
 </footer>
 </body>
 </html>
