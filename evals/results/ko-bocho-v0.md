@@ -20,6 +20,8 @@ The [build and local test guide](../../recipes/ko-prototype.md) describes four s
 | ko-v0-full-Q4_K_M.gguf | 20 | 17 | 20 | 20 | 17 | 94 | 0 |
 | ko-v0-thin-Q4_K_M.gguf | 8 | 4 | 19 | 13 | 13 | 57 | 11 |
 
+This was a development check. Prompt and output token counts, time to first token, separate prefill and decode rates, and peak VRAM are unknown for this comparison.
+
 Each group has 20 cases. The last column counts cases with a call before clarification in the ambiguity group. Fewer is better.
 
 **Test the intact combined model first.** Adding the Inkling questions coincided with 14 more strict ambiguity passes and nine fewer premature calls. The second run also changed sample order and trained for 56 steps instead of 50. The [matched comparison](ko-bocho-matched.md) controls update count, example order and initialization. Simple templates were competitive with the elicited questions.

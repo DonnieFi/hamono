@@ -12,6 +12,8 @@ Modal run completed on one L4. The [runner](../../scripts/modal_small.py) pins m
 | Direct answers without tools | 2/2 | 2/2 |
 | Median wall time per case including follow-ups | 245 ms | 617 ms |
 
+This was a development check. Prompt and output token counts, time to first token, separate prefill and decode rates, and peak VRAM are unknown for this comparison. The wall times above include follow-ups.
+
 Strict scoring requires an exact final value. In case 15 both returned the correct ID inside a sentence. The prompt did not specify a bare value. Qwen also added prose in cases 3 and 5 despite an explicit format request. Counting correct values with extra prose gives 18/20 and 19/20 respectively on manual review. Preserve both scores. In case 16 MiniCPM5 tried host inspection and Qwen tried memory search. In case 17 MiniCPM5 rewrote `change-marker` as `action_change_marker`. The fixture rejected this before returning any result. No write capability was exposed.
 
 The 15 routine calls use five repeated patterns. Warm prefix reuse, short inputs, one seed and direct llama-server calls limit generalization. No measurement of peak VRAM, 16K occupancy or Gateway behavior. Local JSONL SHA-256 was `f7b885491706e35b86c7f002115e6b855b39bd791526ae438d148e504d828ba8`.
