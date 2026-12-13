@@ -2,6 +2,15 @@
 
 > **Status: planning estimates, 2026-12-07.** These are sizing guides, not benchmark results. Measure with `llama-server` logs and `nvidia-smi`/`rocm-smi` before locking a configuration. The RTX 3060 12 GB is the reference target, not the only target.
 
+## Private test files
+
+| Build | Q4_K_M file only | Target GPU memory |
+| --- | ---: | ---: |
+| Ko-bocho v6 | 1.56 GB (1.45 GiB) | 8 GB or less |
+| Petty 99/24 | 5.97 GB (5.56 GiB) | 12 GB |
+
+Petty keeps 9.82B parameters in storage even though only about 3.18B are active per token. The targets are still under test. [Try recorded replies](https://hamono-readme.static.hf.space/review.html) without running either file.
+
 ## Quick sizing rule
 
 For a first-pass lookup:
