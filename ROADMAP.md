@@ -2,7 +2,9 @@
 
 Every phase has an exit criterion. Gather real collaborator evidence and run unpruned baselines before spending any training credits. Training and any public release require explicit maintainer go-ahead.
 
-**Build order across student tiers:** **1st Petty (~9B, 12 GB)** → **2nd Ko-bocho (~3B, ≤8 GB)** → **3rd Gyuto (~12B+, 16–24 GB, optional Vision)**.
+**Current private tests** · [Ko-bocho v6](evals/results/ko-bocho-v6.md) has 2.52B parameters. Petty 99/24 has 9.82B stored and about 3.18B active. Gyuto remains in design. [Try four recorded examples](https://hamono-readme.static.hf.space/review.html) or [choose a contributor task](README.md#help-test-hamono).
+
+The phases below describe the formal evaluation and training plan. The private experiments leave its release gates open.
 
 ## Phase 0: Architecture & post-training scaffold (complete)
 - [x] Repo, `.gitignore` (blocking secrets, raw logs, datasets, and weights), and standard post-training layout (`configs/`, `data/`, `evals/`, `lab/`, `pipelines/`, `recipes/`)
@@ -10,8 +12,8 @@ Every phase has an exit criterion. Gather real collaborator evidence and run unp
 - [x] Lock mission, Core-vs-Skills boundary, OS-agnostic scope (Linux/macOS/Windows + Tailscale/WireGuard + API/MCP), voice, and scaled autonomy in [decisions.md](docs/decisions.md)
 - [x] Issue backlog & persistent decisions initialized in `beads`
 
-## Phase 1: Collaborator evidence gathering & local baselines (next)
-- Build an **opt-in local scrub-and-tag CLI** so ~3 Clawtributor collaborators (spanning Linux, macOS, and Windows low-VRAM setups) can test **MiniCPM5** and **Inkling 2 Mini** in real OpenClaw/Hermes usage and strip secrets/IPs/hostnames/`USER.md` *on their own machine* before sharing selected traces.
+## Phase 1: Collaborator evidence gathering & local baselines (in progress)
+- Finish the [partial offline scrubber](pipelines/README.md) so ~3 Clawtributor collaborators (spanning Linux, macOS, and Windows low-VRAM setups) can test **MiniCPM5** and **Inkling 2 Mini** in real OpenClaw/Hermes usage and strip secrets/IPs/hostnames/`USER.md` *on their own machine* before sharing selected traces.
 - Build the **50-prompt held-out cross-OS harness eval suite** ([`evals/`](evals/README.md)) covering Linux/macOS/Windows, API/MCP, Docker, Tailscale/WireGuard, `skills_read`/`memory_search`, error/`approval-pending` recovery, and false premises.
 - Benchmark unpruned `MiniCPM5-15B-A2.5B` (`Q4_K_M`, `-ctk q8_0 -ctv q8_0`) vs. `Qwen3.5-9B` on the RTX 3060 12 GB to decide QLoRA-only vs. REAP 40% expert pruning.
 - Record the failure taxonomy in the [Petty Go/No-Go brief](docs/petty-go-no-go-brief.md); do not start SFT or preference tuning until the serving fixes have been tried and the failures are behavioral.

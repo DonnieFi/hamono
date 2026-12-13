@@ -1,0 +1,67 @@
+/* The same palette as the offline Hamono recordings. */
+:root {
+  color-scheme: dark;
+  background: #0b2325;
+  color: #d6e2d8;
+  font: 1.05rem/1.55 system-ui, sans-serif;
+  --paper: #ffefd0;
+  --orange: #ff9755;
+  --rule: #41615c;
+  --serif: Georgia, "Times New Roman", serif;
+  scrollbar-color: var(--orange) #0b2325;
+}
+* { box-sizing: border-box; }
+::selection { color: #112923; background: #ffb581; }
+body { max-width: 63rem; margin: 0 auto; padding: clamp(1rem, 4vw, 2.5rem); }
+header img { width: 100%; height: auto; display: block; }
+section, details, footer { padding: clamp(1.4rem, 3.5vw, 2.3rem) 0; }
+section + section, details, footer { border-top: 1px solid var(--rule); }
+.intro { display: grid; grid-template-columns: 1fr 1fr; gap: 7%; }
+h1, h2, summary { font: normal 2rem/1.1 var(--serif); color: var(--paper); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.5rem, 4.5vw, 3.3rem); letter-spacing: -0.025em; }
+summary { font-size: 1.45rem; cursor: pointer; }
+summary::marker { color: var(--orange); }
+p { max-width: 71ch; margin: 1rem 0 0; }
+.intro p { margin-top: .8rem; }
+code { white-space: nowrap; }
+strong, th { color: var(--paper); }
+a { text-decoration-color: #a28464; text-underline-offset: .2em; color: var(--paper); }
+a:hover, summary:hover { color: var(--orange); }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 5px; }
+.cta {
+  display: inline-block;
+  background: var(--orange);
+  color: #0b2325;
+  text-decoration: none;
+  padding: .8rem 1.1rem;
+  font-weight: 720;
+  border-radius: 8px;
+}
+.cta:hover { background: var(--paper); color: #0b2325; }
+table { width: 100%; margin: 1.4rem 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--rule); padding: .7rem 1rem .7rem 0; text-align: left; vertical-align: top; }
+th { font-weight: 550; }
+thead th { color: var(--orange); font-size: .92rem; }
+tbody th { width: 26%; }
+.models td:last-child { width: 21%; }
+footer { font-size: .94rem; }
+footer h2 { font-size: 1.55rem; }
+@media (max-width: 720px) {
+  :root { font-size: 1rem; }
+  .intro { grid-template-columns: auto; gap: 1.15rem; }
+  th, td { padding-right: .5rem; }
+  tbody th { width: 36%; }
+  .models tr { display: block; border-bottom: 1px solid var(--rule); padding: .9rem 0; }
+  .models tbody th, .models tbody td, .models td:last-child {
+    display: block;
+    width: auto;
+    border: 0;
+    padding: 0;
+  }
+  .models thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .models tbody tr:first-child { padding-top: 0; }
+  .models tbody th { font-size: 1.13rem; }
+  .models td:last-child { color: #b9cfc6; font-size: .94rem; }
+  .models td:last-child::before { content: 'Target GPU memory · '; }
+  .hardware { font-size: .92rem; }
+}

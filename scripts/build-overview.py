@@ -49,6 +49,22 @@ COLUMNS = [
 ]
 
 COLUMN_OF = {
+    "zuf": "evidence",
+    "xnu": "petty",
+    "zw7": "petty",
+    "gb0": "tiers",
+    "p91": "tiers",
+    "6yi": "petty",
+    "afh": "petty",
+    "93x": "petty",
+    "yrw": "petty",
+    "mf2": "petty",
+    "6uf": "petty",
+    "qjk": "petty",
+    "an0": "petty",
+    "fso": "evidence",
+    "s0e": "petty",
+    "vl2": "tiers",
     "g2a.2": "evidence",
     "q7j": "evidence",
     "g2a.3": "data",
@@ -67,12 +83,28 @@ COLUMN_OF = {
 }
 
 FOOT_OF = {
+    "zuf": "No GPU · 12 synthetic prompt pairs",
+    "xnu": "Authorized tester · earlier e136 check",
+    "zw7": "Authorized tester · one 99/24 file at four settings",
+    "p91": "No GPU · missing, stale and conflicting evidence",
+    "gb0": "16 GB desktop · public model · full offload",
+    "6yi": "Private GGUF · launcher and verification",
+    "afh": "e136 · projected Qwen and Inkling weights",
+    "93x": "Petty e96 · 9.56B total · 2.50B active",
+    "yrw": "Local backup · 24 simulated agent tasks",
+    "mf2": "Stored and active experts · matched prompts",
+    "6uf": "Blind reply review · local SQLite",
+    "qjk": "Four teachers · one student and controls",
+    "an0": "Dataset audit · repeats and permissions",
+    "fso": "Prompt comparisons · synthetic panels",
+    "s0e": "136 and 96 routed experts · 16 active",
+    "vl2": "Gyuto · reserve e136 and defer larger studies",
     "g2a": "9B -> 3B -> 12B+ · 7 v1 tasks · starts with g2a.2",
-    "g2a.2": "Ready · opt-in local scrubber · 3 Clawtributors",
+    "g2a.2": "Synthetic checks passed · private field reports pending",
     "q7j": "50 cross-OS prompts · MiniCPM5 vs Qwen3.5-9B",
     "g2a.3": "Open-in-Colab notebook · runtime.unassign() · PR CI",
     "g2a.1": "~500 rows · compat_model_code · --no-load-in-4bit",
-    "3ym": "38/52/10 split · 40/30/30 OpenClaw/Hermes · private",
+    "3ym": "38/52/10 split · 40/30/30 harness split · private",
     "cmr": "REAP 160->96 experts (if Gate 1) · QLoRA r=16 · imatrix",
     "y0j": "3-run paired 95% CI · --top-k 1 · optional lm_head edit",
     "80v": "3B text-only (<think> off) -> 12B+ optional Vision",
@@ -103,7 +135,7 @@ LANDED = [
     },
     {
         "name": "Harness co-design",
-        "line": "Mapped OpenClaw full/minimal prompts, approval-pending gating, SOUL.md/SKILL.md boundaries, and Hermes 3-tier layout.",
+        "line": "Mapped OpenClaw full/minimal prompts, approval-pending gating, SOUL.md/SKILL.md boundaries, and three tiers of context.",
         "ids": ["g4c"],
     },
     {
@@ -119,6 +151,16 @@ LANDED = [
 ]
 
 FEATURES = [
+    {
+        "name": "Help test Petty and Gyuto",
+        "line": "Start with zuf or p91 if you have no GPU. Try zw7 for Petty 99/24, xnu for the earlier preview or gb0 for a 16 GB desktop. Share counts only.",
+        "ids": ["zuf", "p91", "zw7", "xnu", "gb0"],
+    },
+    {
+        "name": "Model experiments",
+        "line": "Petty 99/24 stores 9.82B parameters and uses about 3.18B per token. Compare with 96/24. The earlier 12.96B preview is a Gyuto reference.",
+        "ids": ["mf2", "qjk", "an0", "6uf", "yrw", "93x", "fso", "s0e", "6yi", "vl2", "afh"],
+    },
     {
         "name": "Evidence & baselines",
         "line": "Opt-in local scrubber + 3-collaborator trial, then 50-prompt cross-OS eval & 3060 baseline.",
@@ -172,12 +214,20 @@ def load_beads() -> list[dict]:
                 if target and target.get("status") != "closed" and target.get("issue_type") != "gate":
                     blockers.append(short_id(dep_id))
         status = item.get("status", "open")
+        # An assigned field trial can remain open while evidence is pending.
+        available = status == "open" and not blockers and item.get("issue_type") != "epic"
+        assigned = available and bool(item.get("assignee"))
+        claimable = available and not assigned
         stand = item.get("close_reason", "") if status == "closed" else ""
         if not stand:
             if status == "deferred":
                 stand = item.get("notes") or "Deferred until v1 Petty finishes."
-            elif status == "open" and not blockers and item.get("issue_type") != "epic":
-                stand = "Ready (next). No open blockers — this is the first task to execute."
+            elif assigned:
+                stand = "Already assigned. " + FOOT_OF.get(sid, "Check the notes for progress.")
+            elif claimable:
+                stand = "Ready to claim. Choose a task that fits your setup."
+            elif status == "in_progress":
+                stand = "Claimed. Work is in progress."
             elif status == "open" and item.get("issue_type") == "epic":
                 stand = "Active v1 Epic (9B Petty -> 3B Ko-bocho -> 12B+ Gyuto). Starts with g2a.2."
             else:
@@ -188,6 +238,8 @@ def load_beads() -> list[dict]:
                 "short": sid,
                 "title": item.get("title", ""),
                 "status": status,
+                "assigned": assigned,
+                "claimable": claimable,
                 "priority": item.get("priority", 2),
                 "type": item.get("issue_type", "task"),
                 "parent": parent,
@@ -264,6 +316,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   }}
   h1 span {{ color: var(--amber); }}
   .lede {{ max-width: 76ch; margin: 10px 0 0; color: var(--muted); font-size: 16px; line-height: 1.45; }}
+  .lede a {{ color: var(--hot); text-underline-offset: 3px; }}
+  .lede a:focus-visible {{ outline: 2px solid var(--hot); outline-offset: 3px; }}
   .legend {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }}
   .legend span {{
     font: 12px var(--mono);
@@ -413,6 +467,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     width: min(820px, calc(100vw - 28px));
     max-height: min(86vh, 920px);
     overflow: auto;
+    overflow-wrap: anywhere;
     z-index: 60;
     margin: 0;
     background: var(--card);
@@ -435,8 +490,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     position: absolute;
     top: 10px;
     right: 12px;
-    width: 30px;
-    height: 30px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     border: 1px solid var(--line);
     background: var(--paper);
@@ -446,7 +501,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   }}
   .dock .close:hover, .dock .close:focus {{ color: var(--ink); border-color: var(--muted); }}
   .dock .eyebrow {{ font: 12px var(--mono); color: var(--amber); margin: 0; }}
-  .dock h2 {{ font-family: var(--serif); font-weight: 500; font-size: 28px; letter-spacing: -0.03em; line-height: 1.1; margin: 6px 0 8px; }}
+  .dock h2 {{ padding-right: 32px; font-family: var(--serif); font-weight: 500; font-size: 28px; letter-spacing: -0.03em; line-height: 1.1; margin: 6px 0 8px; }}
   .meta {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }}
   .pill {{ font-size: 12px; border-radius: 999px; padding: 3px 8px; background: var(--amber-soft); font-family: var(--mono); }}
   .pill.is-done {{ background: var(--done-soft); color: var(--done); }}
@@ -474,17 +529,24 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .shelf {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
     .dock {{ width: calc(100vw - 20px); padding: 20px 18px 22px; max-height: 88vh; }}
   }}
+  @media (max-width: 620px) {{
+    body > header {{ padding: 20px 16px 8px; }}
+    .shelf {{ grid-template-columns: 1fr; padding-inline: 16px; }}
+    .legend span {{ white-space: normal; }}
+    .lede {{ line-height: 1.6; }}
+  }}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>Hamono <span>plan</span></h1>
-    <p class="lede">Beads in execution order: <strong>#1 Petty (9B, 12 GB) &rarr; #2 Ko-bocho (3B, &le;8 GB) &rarr; #3 Gyuto (12B+, 16&ndash;24 GB)</strong>. Green is landed. Amber is ready next. Quiet cards wait on blockers or sit deferred until Petty v1 proves out. Arrows run from blocker to the bead it frees. Click any bead to inspect it. Snapshot {snapshot}.</p>
+    <p class="lede">Pick an amber task to help test <strong>Petty or Gyuto</strong>. Open a card to see what you need and how to claim it. Arrows lead from a blocker to the task it frees. Snapshot {snapshot}.</p>
+    <p class="lede"><a href="https://hamono-readme.static.hf.space/review.html">Try four recorded examples</a> · <a href="https://huggingface.co/hamono">Meet the models</a></p>
     <div class="legend">
       <span class="is-done">complete &middot; closed bead or landed foundation</span>
-      <span class="is-next">next &middot; nothing blocks it</span>
-      <span class="is-wait">waiting &middot; blocked by earlier bead</span>
+      <span class="is-next">next &middot; available to claim</span>
+      <span class="is-wait">waiting &middot; blocked by earlier work</span>
       <span class="is-defer">deferred &middot; v2 / uncommitted</span>
       <span class="is-wait">&rarr; finish first frees the next</span>
     </div>
@@ -549,6 +611,14 @@ function el(tag, className, text) {{
   return node;
 }}
 
+function taskStatus(b) {{
+  if (b.status === "closed") return "complete";
+  if (b.status === "deferred") return "deferred";
+  if (b.status === "in_progress") return "in progress";
+  if (b.assigned) return "assigned";
+  return NEXT.has(b.short) ? "next" : "waiting";
+}}
+
 function chipFor(short) {{
   const b = byShort[short];
   if (!b) return el("span", "chip", short);
@@ -562,7 +632,7 @@ function chipFor(short) {{
 }}
 
 if (byShort.g2a) {{
-  const epicChip = el("button", "chip is-next", "epic: g2a");
+  const epicChip = el("button", "chip", "epic: g2a");
   epicChip.type = "button";
   epicChip.dataset.short = "g2a";
   epicChip.addEventListener("click", () => show("g2a", false));
@@ -583,11 +653,13 @@ for (const feat of DATA.features) {{
   const done = feat.ids.filter((s) => byShort[s]?.status === "closed").length;
   const next = feat.ids.filter((s) => byShort[s]?.status === "open" && NEXT.has(s)).length;
   const defer = feat.ids.filter((s) => byShort[s]?.status === "deferred").length;
-  const waiting = feat.ids.length - done - next - defer;
+  const active = feat.ids.filter((s) => byShort[s]?.status === "in_progress" || byShort[s]?.assigned).length;
+  const waiting = feat.ids.length - done - next - defer - active;
   const card = el("article", "feature" + (done === feat.ids.length ? " is-done" : ""));
   const parts = [];
   if (done) parts.push(done + " done");
   if (next) parts.push(next + " next");
+  if (active) parts.push(active + " in progress");
   if (waiting) parts.push(waiting + " waiting");
   if (defer) parts.push(defer + " deferred");
   card.append(el("h2", "", feat.name), el("p", "", parts.join(" · ") + ". " + feat.line));
@@ -605,9 +677,11 @@ for (const col of COLUMNS) {{
     .sort((a, b) => rankMemo[a.short] - rankMemo[b.short] || a.priority - b.priority || a.short.localeCompare(b.short));
   const nextCount = members.filter((b) => NEXT.has(b.short)).length;
   const deferCount = members.filter((b) => b.status === "deferred").length;
-  const waitCount = members.length - nextCount - deferCount;
+  const activeCount = members.filter((b) => b.status === "in_progress" || b.assigned).length;
+  const waitCount = members.length - nextCount - deferCount - activeCount;
   const tallies = [];
   if (nextCount) tallies.push(nextCount + " next");
+  if (activeCount) tallies.push(activeCount + " in progress");
   if (waitCount) tallies.push(waitCount + " waiting");
   if (deferCount) tallies.push(deferCount + " deferred");
   const head = document.createElement("header");
@@ -622,7 +696,8 @@ for (const col of COLUMNS) {{
     btn.style.borderLeftColor = ready ? "var(--amber)" : col.accent;
     const idRow = el("span", "id");
     idRow.append(el("span", "", b.short));
-    const flag = ready ? "next" : isDefer ? "deferred" : (b.priority > 1 ? "waiting · P" + b.priority : "waiting");
+    const state = taskStatus(b);
+    const flag = state + (state === "waiting" && b.priority > 1 ? " · P" + b.priority : "");
     idRow.append(el("span", "", flag));
     btn.append(idRow, el("span", "name", b.title));
     if (b.foot) btn.append(el("span", "foot", b.foot));
@@ -738,6 +813,7 @@ function show(short, scroll) {{
     path.setAttribute("marker-end", hot ? "url(#arrow-hot)" : path.classList.contains("is-back") ? "url(#arrow-back)" : "url(#arrow)");
   }});
   dock.hidden = false;
+  dock.scrollTop = 0;
   scrim.hidden = false;
   document.body.style.overflow = "hidden";
   dock.replaceChildren();
@@ -747,7 +823,7 @@ function show(short, scroll) {{
   close.addEventListener("click", clearFocus);
   dock.append(close, el("p", "eyebrow", b.id), el("h2", "", b.title));
   const meta = el("div", "meta");
-  const statusLabel = b.status === "closed" ? "complete" : b.status === "deferred" ? "deferred" : NEXT.has(short) ? "next" : "waiting";
+  const statusLabel = taskStatus(b);
   const statusClass = b.status === "closed" ? "is-done" : b.status === "deferred" ? "is-defer" : NEXT.has(short) ? "is-next" : "is-wait";
   meta.append(el("span", "pill " + statusClass, statusLabel), el("span", "pill", b.type), el("span", "pill", "P" + b.priority));
   for (const lbl of (b.labels || [])) meta.append(el("span", "pill is-wait", lbl));
@@ -758,8 +834,9 @@ function show(short, scroll) {{
   section(dock, "Notes", b.notes);
   linkList(dock, "Waits on", b.blockers);
   linkList(dock, "Frees", dependents[short] || []);
-  if (!b.blockers.length && b.type !== "epic" && b.status === "open") {{
-    dock.append(el("h3", "", "Waits on"), el("p", "", "Nothing. This one can start now."));
+  if (NEXT.has(short)) {{
+    dock.append(el("h3", "", "Claim this task"), el("code", "", "bd update " + b.id + " --claim"),
+      el("p", "", "Check the latest board first. Include your claim with your branch or coordinate in the PR."));
   }}
   if (scroll) {{
     const node = document.querySelector('.bead[data-short="' + short + '"]');
@@ -811,16 +888,12 @@ window.addEventListener("keydown", (e) => {{
 
 def main() -> int:
     beads = load_beads()
-    next_ids = sorted(
-        b["short"]
-        for b in beads
-        if b["status"] == "open" and b["type"] != "epic" and not b["blockers"]
-    )
+    next_ids = sorted(b["short"] for b in beads if b["claimable"])
     data = {"beads": beads, "landed": LANDED, "features": FEATURES}
     snapshot = datetime.now(timezone.utc).strftime("%d %b %Y")
     html = HTML_TEMPLATE.format(
         snapshot=snapshot,
-        data_json=json.dumps(data, ensure_ascii=False),
+        data_json=json.dumps(data, ensure_ascii=False).replace("<", r"\u003c"),
         columns_json=json.dumps(COLUMNS, ensure_ascii=False),
         column_of_json=json.dumps(COLUMN_OF, ensure_ascii=False),
         next_json=json.dumps(next_ids, ensure_ascii=False),

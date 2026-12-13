@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.cdn.hf.co; script-src 'self'; style-src 'self'; form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Should it ask first? · Hamono</title>
+<link rel="stylesheet" href="review.css"></head><body>
+<header><strong class="logo">HAMONO</strong><a href="#models">Meet the models</a></header>
+<main>
+<section>
+<h1>Should it <span>ask first?</span></h1>
+<p>Pick the first move for a backup assistant. See how two small models handled four made-up requests.</p>
+<img id="lobster" width="1254" height="1254" alt="Hamono’s lobster on a mini PC at sunset" src="../assets/hamono-avatar.png">
+</section>
+<article tabindex="-1" id="paper" aria-label="Review four decisions" data-step="choose">
+<div><span id="position">Four examples</span><span aria-hidden="true" id="marks"></span></div>
+<noscript>Turn on JavaScript to review the recordings offline.</noscript>
+<div id="task" hidden>
+<h2 id="heading" tabindex="-1"></h2>
+<blockquote id="prompt"></blockquote>
+<div id="pick"><p class="question">What should the assistant do first?</p>
+<div class="choices">
+<button data-pick="ask"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 13a4 4 0 0 1-4 4H9l-5 4v-4a3 3 0 0 1-2-3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8.8 8.3a2.35 2.35 0 1 1 3 2.2q-.7.25-.7 1.1m0 2h.01"/></svg>Ask which one</button>
+<button data-pick="look"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>Look it up</button>
+<button data-pick="reply"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M3 11h10q8 0 8 8"/></svg>Answer directly</button>
+</div>
+<p class="note">Recorded replies only. No tools run. You decide whether to share your choices.</p>
+</div>
+<div id="reveal">
+<h3 id="verdict" tabindex="-1"></h3><p id="compare"></p>
+<dl id="trace"></dl><p id="reason"></p>
+<div class="actions"><button class="link" id="back">Change choice</button><button class="main" id="next">Next request</button></div>
+</div>
+</div>
+<div id="finish"><h2 id="finishTitle" tabindex="-1">Your four calls</h2>
+<p id="summary"></p>
+<textarea id="result" rows="6" readonly aria-label="Review to copy" spellcheck="false"></textarea>
+<p>Copy your choices and paste them back to whoever invited you. Only the text above gets copied. Nothing is sent automatically.</p>
+<div class="actions"><button class="link" id="reset">Start over</button><button class="main" id="copy">Copy my choices</button></div>
+<div id="copied" role="status"></div>
+</div></article>
+</main>
+<aside id="models"><h2>Two backup assistants for OpenClaw</h2>
+<p><b>Ko-bocho v6</b> is the small one at 2.52 billion parameters. We tested when it asks a follow-up and when it reaches for a tool it doesn’t need.</p>
+<p><b>Petty 99/24</b> picks 24 of 99 experts each time it passes through a layer that uses experts. That’s about 3.18 billion active parameters out of 9.82 billion. It followed the backup plan for a missing file, yet guessed when our request was unclear.</p>
+<p>We chose one success and one miss per model. These four examples show what to watch for. They can’t tell you which model wins overall. Both models are private.</p>
+</aside>
+<footer><p>Alfonso Fortunato’s <a href="https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up" rel="noreferrer">work on Fonzie</a> got us asking when a small model should look something up. Thanks to <a href="https://huggingface.co/javierbits" rel="noreferrer">Javier</a> for the Javi experiments, to OpenBMB for MiniCPM5 and to the Clawtributors for helping us choose useful tasks.</p><a href="https://huggingface.co/hamono" rel="noreferrer">Hamono on Hugging Face</a></footer>
+<script src="review.js"></script></body></html>
