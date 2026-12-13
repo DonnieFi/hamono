@@ -1,6 +1,7 @@
 """Exercise the public CLI, not the scrubber's internal matchers."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -23,6 +24,68 @@ RESIDUAL = "AK" + "IA" + "SYNTHETICEXAMPLE"
 
 def save_jsonl(path, rows):
     path.write_bytes(b"".join((json.dumps(row) + "\n").encode() for row in rows))
+
+
+class DiscoveryCLI(unittest.TestCase):
+    def discover(self, path, since="2026-12-01"):
+        return subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                "-m",
+                "pipelines.scrub",
+                "discover",
+                "--harness",
+                "openclaw",
+                "--sessions-dir",
+                str(path),
+                "--since",
+                since,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
+    def test_only_direct_regular_candidates_at_or_after_midnight(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        cutoff = 1796083200 * 10**9
+        for name, delta in [
+            ("private.jsonl", 0),
+            ("later.jsonl", 1),
+            ("old.jsonl", -1),
+            (".hidden.jsonl", 1),
+            ("sessions.json", 1),
+            ("archive.jsonl.bak", 1),
+        ]:
+            path = root / name
+            path.write_bytes(b"not a transcript: \xff")
+            os.utime(path, ns=(cutoff, cutoff + delta))
+        nested = root / "nested.jsonl"
+        nested.mkdir()
+        (nested / "ignored.jsonl").touch()
+        (root / "alias.jsonl").symlink_to(root / "private.jsonl")
+        before = set(root.iterdir())
+        result = self.discover(root)
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        self.assertEqual(json.loads(result.stdout), {"candidate_files": 2})
+        self.assertEqual(before, set(root.iterdir()))
+
+    def test_bad_date_and_invalid_roots_fail_without_echo(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        alias = root / "private-link"
+        alias.symlink_to(root, target_is_directory=True)
+        for path, day in [
+            (root, "private-date"),
+            (alias, "2026-12-01"),
+            (root / "private-missing", "2026-12-01"),
+        ]:
+            result = self.discover(path, day)
+            self.assertEqual((result.returncode, result.stdout), (1, ""))
+            self.assertTrue(result.stderr.startswith("scrub: "))
+            self.assertNotIn("private", result.stderr)
+            self.assertNotIn(str(root), result.stderr)
 
 
 class ScrubCLI(unittest.TestCase):
@@ -66,6 +129,9 @@ class ScrubCLI(unittest.TestCase):
             timeout=10,
         )
 
+    def plan(self):
+        return self.cli("plan", "--input", self.source)
+
     def export(self, *flags):
         return self.cli(
             "export", "--input", self.source, "--output-dir", self.output, *flags
@@ -87,6 +153,18 @@ class ScrubCLI(unittest.TestCase):
         self.assertFalse(self.output.exists())
         self.assertEqual(list(self.root.iterdir()), [self.source])
 
+        preview = self.plan()
+        self.assertEqual((preview.returncode, preview.stderr), (0, ""))
+        counts = {
+            "records": 4,
+            "dropped_fields": 2,
+            "redacted_bodies": 3,
+            "redaction_count": 5,
+        }
+        self.assertEqual(json.loads(preview.stdout), counts)
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+        self.assertEqual(self.source.read_bytes(), before)
+
         self.approved()
         self.assertEqual(self.source.read_bytes(), before)
         self.assertEqual(
@@ -104,14 +182,7 @@ class ScrubCLI(unittest.TestCase):
             },
         )
         self.assertEqual(
-            json.loads(self.report.read_bytes()),
-            {
-                "consent": True,
-                "records": 4,
-                "dropped_fields": 2,
-                "redacted_bodies": 3,
-                "redaction_count": 5,
-            },
+            json.loads(self.report.read_bytes()), {"consent": True, **counts}
         )
 
         # Independent of verify: exact-literal and exact-shape checks. No CLI
@@ -132,7 +203,44 @@ class ScrubCLI(unittest.TestCase):
                 marker.encode() in artifact.read_bytes()
                 for artifact in (self.data, self.report)
             )
-            self.assertFalse(leaked, "seeded marker survived")
+            self.assertFalse(leaked or marker in preview.stdout, "seeded marker survived")
+
+    def test_workspace_blocks_are_removed_as_whole_bodies(self):
+        blocks = [
+            "## USER.md\nsynthetic-profile\nsecond line",
+            "<file path='workspace/MeMoRy.MD'>\nsynthetic-note\n</file>",
+            "BEGIN user.md\r\nsynthetic-unclosed",
+        ]
+        safe = "Read README.md for memory usage and user roles."
+        save_jsonl(
+            self.source, [{"role": "tool", "content": body} for body in blocks + [safe]]
+        )
+        self.assertEqual(self.export().returncode, 2)
+        self.assertFalse(self.output.exists())
+        self.approved()
+        bodies = [
+            json.loads(line)["content"] for line in self.data.read_bytes().splitlines()
+        ]
+        self.assertEqual(bodies, ["[REDACTED]"] * len(blocks) + [safe])
+        self.assertNotIn(b"synthetic-", self.report.read_bytes())
+        result = self.verify()
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(
+            json.loads(result.stdout),
+            {"consent": True, "records": 4, "redaction_count": 3, "secret_hits": 0},
+        )
+
+    def test_verify_rejects_planted_workspace_blocks(self):
+        self.approved()
+        original = self.data.read_bytes()
+        for name in ("USER.md", "memory.MD"):
+            with self.subTest(name=name):
+                block = json.dumps(f"# {name}\nsynthetic-private")[1:-1].encode()
+                self.data.write_bytes(original.replace(SAFE.encode(), block))
+                result = self.verify()
+                self.assertEqual(result.returncode, 1)
+                self.assertGreater(json.loads(result.stdout)["secret_hits"], 0)
+                self.assertNotIn("synthetic-private", result.stdout + result.stderr)
 
     def test_known_patterns_are_redacted_individually(self):
         inputs = (
@@ -183,6 +291,30 @@ class ScrubCLI(unittest.TestCase):
         self.assertIn("residual sensitive content", result.stderr)
         self.assertFalse(self.output.exists())
 
+    def test_plan_refuses_residual_without_echo_or_writes(self):
+        save_jsonl(self.source, [{"role": "tool", "content": RESIDUAL}])
+        before = self.source.read_bytes()
+        result = self.plan()
+        self.assertEqual((result.returncode, result.stdout), (1, ""))
+        self.assertEqual(
+            result.stderr.strip(), "scrub: residual sensitive content; nothing written"
+        )
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+        self.assertEqual(self.source.read_bytes(), before)
+
+    def test_plan_counts_noop_without_consent_or_files(self):
+        save_jsonl(self.source, [{"role": "assistant", "content": SAFE}])
+        before = self.source.read_bytes()
+        result = self.plan()
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        self.assertEqual(
+            json.loads(result.stdout),
+            {"records": 1, "dropped_fields": 0, "redacted_bodies": 0, "redaction_count": 0},
+        )
+        self.assertNotIn(SAFE, result.stdout)
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+        self.assertEqual(self.source.read_bytes(), before)
+
     def test_verify_refuses_unconsented_or_modified_reports(self):
         self.approved()
         report = json.loads(self.report.read_bytes())
@@ -227,6 +359,69 @@ class ScrubCLI(unittest.TestCase):
         save_jsonl(self.source, [{"role": "assistant", "content": SAFE}])
         self.assertEqual(self.export("--i-consent").returncode, 1)
         self.assertFalse(self.output.exists())
+
+    IDENTIFIERS = (
+        "10.23.45.67:443",
+        "192.0.2.42/24",
+        "[2001:db8::42]:443",
+        "::1",
+        "2001:db8::",
+        "fe80::ab%ethernet",
+        "2001:db8:1:2:3:4:5:6",
+        "::ffff:192.0.2.7",
+        "02:AA:bb:cc:dd:ee",
+        "02-AA-BB-CC-DD-EE",
+        "02aa.bbcc.ddee",
+        "node.example.ts.net",
+        "printer.local",
+        "test.lan",
+        "host.home.arpa",
+        "/mnt/demo/file",
+        "/media/demo/key",
+        "/Volumes/Fixture/file",
+        r"\\fixture\share\notes",
+        "~/private",
+        "C:/Users/Example/Documents",
+    )
+
+    def test_network_and_mount_export(self):
+        safe = "Version 3.12.1 at 10:20:30; read docs/guide.md for std::vector"
+        rows = [
+            {"role": "tool", "content": "endpoint: " + value + "\nprivate"}
+            for value in self.IDENTIFIERS
+        ]
+        rows.append({"role": "assistant", "content": safe})
+        save_jsonl(self.source, rows)
+        self.assertEqual(self.export().returncode, 2)
+        self.assertFalse(self.output.exists())
+        self.approved()
+        bodies = [
+            json.loads(line)["content"] for line in self.data.read_bytes().splitlines()
+        ]
+        self.assertEqual(bodies, ["[REDACTED]"] * len(self.IDENTIFIERS) + [safe])
+        result = self.verify()
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(
+            json.loads(result.stdout),
+            {
+                "consent": True,
+                "records": len(rows),
+                "secret_hits": 0,
+                "redaction_count": len(self.IDENTIFIERS),
+            },
+        )
+
+    def test_verify_rejects_each_planted_identifier(self):
+        self.approved()
+        original = self.data.read_bytes()
+        for value in self.IDENTIFIERS:
+            with self.subTest(value=value):
+                planted = json.dumps(value)[1:-1].encode()
+                self.data.write_bytes(original.replace(SAFE.encode(), planted))
+                result = self.verify()
+                self.assertEqual(result.returncode, 1)
+                self.assertGreater(json.loads(result.stdout)["secret_hits"], 0)
+                self.assertNotIn(value, result.stdout + result.stderr)
 
     def test_approved_export_does_not_overwrite(self):
         self.approved()

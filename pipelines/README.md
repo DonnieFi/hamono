@@ -4,16 +4,25 @@
 
 Offline tooling for opt-in local collaborator log scrubbing, public harness dataset ingestion, dual-teacher synthetic rollout verification, deterministic Python filtering, and tier-specific dataset packaging (`#1 Petty 9B → #2 Ko-bocho 3B → #3 Gyuto 12B+`). Verified public sources and licenses live in the [dataset manifest](../docs/datasets.md); the build order is in the [dataset recipe](../recipes/dataset.md).
 
-## Offline scrubber: consent proof (partial)
+## Offline scrubber: read-only plan and consent proof (partial)
 
 This slice of [hamono-g2a.2](../docs/beads/petty-v1/hamono-g2a.2.acceptance.md) runs locally with
 Python 3.11+ and no extra packages. **Use synthetic inputs only; do not share real sessions on the strength of this check.**
 There is no upload path.
 
-- Input: one UTF-8 JSON object per line (2 MiB maximum), with a string `role` (`user`, `assistant` or `tool`) and
-  string `content`. This is a normalized test format, not an OpenClaw or Hermes session parser. All other fields are discarded.
-- The scrubber replaces whole message bodies that match its credential, key-block, email or common home-path rules.
-  It checks the resulting JSONL again for residual patterns before writing. Unmatched message bodies are retained as-is.
+- `discover --harness openclaw --since YYYY-MM-DD --sessions-dir DIR` counts non-hidden, regular
+  `.jsonl` files directly inside the supplied directory, modified since midnight UTC on that date.
+  It skips links and prints only the candidate count. It never opens transcripts or establishes consent.
+- For `plan` and `export`, use one UTF-8 JSON object per line (2 MiB total maximum) with a string
+  `role` (`user`, `assistant` or `tool`) and string `content`. Other fields are discarded.
+  Convert only synthetic examples to this normalized test format. Native session import remains open.
+- The scrubber drops the entire message body for matches including credential and key patterns, email,
+  common home and mount paths, selected network addresses and local hostnames, and mentions of
+  `USER.md` or `MEMORY.md`. A harmless mention can trigger a match. Unmatched bodies stay intact.
+  The verifier scans the resulting JSONL separately for residual patterns.
+- `plan --input` applies the same preparation and residual scan in memory. It prints only record, dropped-field,
+  redacted-body and total counts. It creates no export, makes no consent claim, and may report zero redactions. A
+  residual hit fails without printing the input.
 - The output directory must not exist. A successful export writes only `sessions.jsonl` and `scrub-report.json`; the latter
   has a consent flag and counts (records, dropped fields, redacted bodies and their total). The verifier reads both files,
   checks the schema and counts, and scans the JSONL again. It requires at least one redaction for this proof.
@@ -21,6 +30,8 @@ There is no upload path.
 From the repository root, against the **same** synthetic input and initially absent output directory:
 
 ```sh
+python3 -B -m pipelines.scrub plan --input fixture.jsonl
+# Prints only counts; no export written.
 python3 -m pipelines.scrub export --input fixture.jsonl --output-dir scratch/export
 # Exit 2; no output directory or files. Use an existing parent for the next command.
 python3 -m pipelines.scrub export --input fixture.jsonl --output-dir scratch/export --i-consent
@@ -28,14 +39,17 @@ python3 -m pipelines.scrub verify --input scratch/export/sessions.jsonl --report
 python3 -B -m unittest discover -s tests -p 'test_scrub.py' -v
 ```
 
-The end-to-end test generates the fixture and confirms denial leaves no output. With consent it expects four records,
-five redactions and zero residual hits, and separately checks that the six seeded values are absent from both files and
-that safe text survived. A negative control inserts a synthetic residual credential into an already verified export.
+The end-to-end test confirms that denial and `plan` leave no output files or changes to the source. The four records
+and five planned redactions match the subsequent consented report, which verifies with zero residual hits. It separately
+checks that all six seeded values are absent from the preview and export and that safe text survived in the export.
+Negative controls confirm that `plan` refuses unhandled content and `verify` detects a planted residual.
 No raw logs or fixture files are committed.
 
-`secret_hits=0` only means this scanner matched no residual patterns. The report is not proof of human consent or artifact
-integrity. Encoded or unlabeled values, network identifiers, nonstandard paths, USER/MEMORY block handling, entropy and
-cross-field scans, native import, `discover`, `plan`, `tag`, and the collaborator lanes are not validated by this slice.
+The synthetic tests cover selected network identifiers, mount paths, labeled workspace blocks and
+candidate discovery. A result of `secret_hits=0` means the scanner found no matching residuals.
+It cannot establish human consent or artifact integrity. Encoded or unlabeled values, nonstandard
+paths and hostnames and content split across records may escape detection. Entropy and cross-field
+checks, native import, `tag` and collaborator testing remain open. Keep real logs private.
 
 ## Planned stages
 
