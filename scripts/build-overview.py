@@ -85,7 +85,7 @@ COLUMN_OF = {
 FOOT_OF = {
     "zuf": "No GPU · 12 synthetic prompt pairs",
     "xnu": "Authorized tester · earlier e136 check",
-    "zw7": "Authorized tester · one 96/24 file at four settings",
+    "zw7": "Authorized tester · one 99/24 file at four settings",
     "p91": "No GPU · missing, stale and conflicting evidence",
     "gb0": "16 GB desktop · public model · full offload",
     "6yi": "Private GGUF · launcher and verification",
@@ -153,12 +153,12 @@ LANDED = [
 FEATURES = [
     {
         "name": "Help test Petty and Gyuto",
-        "line": "Start with zuf or p91 if you have no GPU. Try zw7 for Petty 96/24, xnu for the earlier preview or gb0 for a 16 GB desktop. Share counts only.",
+        "line": "Start with zuf or p91 if you have no GPU. Try zw7 for Petty 99/24, xnu for the earlier preview or gb0 for a 16 GB desktop. Share counts only.",
         "ids": ["zuf", "p91", "zw7", "xnu", "gb0"],
     },
     {
         "name": "Model experiments",
-        "line": "Petty starts at 9.56B with 96 experts per sparse layer. We varied how many it uses at once. The 12.96B preview stays with Gyuto.",
+        "line": "Petty 99/24 is the private test build. The 9.56B file with 96 experts is the smaller reference. The earlier 12.96B preview stays with Gyuto.",
         "ids": ["mf2", "qjk", "an0", "6uf", "yrw", "93x", "fso", "s0e", "6yi", "vl2", "afh"],
     },
     {
