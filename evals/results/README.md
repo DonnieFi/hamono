@@ -4,7 +4,7 @@
 
 Raw per-episode traces and tool logs go in gitignored `evals/results/raw/`. Committed summaries in this folder record reproducible aggregate metrics per run.
 
-Partial field evidence (not the RTX 3060 benchmark): [Windows OpenClaw ambiguity check](2026-12-07-windows-ambiguity.md); [macOS lane for hamono-g2a.2](../../docs/evidence/petty-v1/g2a.2.md).
+Partial field evidence (not the RTX 3060 benchmark): [Windows OpenClaw ambiguity check](2026-12-07-windows-ambiguity.md); [macOS lane for hamono-g2a.2](../../docs/evidence/petty-v1/g2a.2.md); [macOS check of the public Hamono GGUFs](2026-12-15-macos-hamono-releases.md).
 
 The separate Ko-bocho experiments cover the [initial screen](ko-bocho-modal-screen.md), [v0 development replay](ko-bocho-v0.md), [paired Fonzie comparison](ko-bocho-fonzie.md), [controlled Inkling study](ko-bocho-matched.md) and [v6 small-model comparison](ko-bocho-v6.md). Use the [private replay guide](../../recipes/ko-field.md) for independent tests with simulated tools.
 
