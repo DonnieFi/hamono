@@ -76,6 +76,11 @@ COLUMN_OF = {
     "80v.1": "tiers",
     "80v.2": "tiers",
     "80v.3": "tiers",
+    "80v.4": "tiers",
+    "80v.5": "tiers",
+    "80v.6": "tiers",
+    "80v.7": "tiers",
+    "80v.8": "tiers",
     "176": "later",
     "5tb": "later",
     "9fg": "later",
@@ -111,6 +116,11 @@ FOOT_OF = {
     "80v.1": "Mixed precision · adapter save/reload",
     "80v.2": "Hamono SFT vs post-trained Inkling",
     "80v.3": "16–24 GB serving · 10 GiB stretch goal",
+    "80v.4": "Start here · synthetic tools on CPU",
+    "80v.5": "Check labels and reserve unseen task families",
+    "80v.6": "Parallel start · compare token IDs on CPU",
+    "80v.7": "Fixed scenarios · existing candidates only",
+    "80v.8": "Hold or request approval · no training",
     "176": "Deferred · revisit after Petty v1",
     "5tb": "Waits on lab runtime choice (176)",
     "9fg": "Waits on full lab runner (5tb)",
@@ -151,6 +161,11 @@ LANDED = [
 ]
 
 FEATURES = [
+    {
+        "name": "Ko-bocho: before training",
+        "line": "Start with 80v.4 and 80v.6. Review examples and compare existing candidates before deciding whether to request a pilot.",
+        "ids": ["80v.4", "80v.6", "80v.5", "80v.7", "80v.8"],
+    },
     {
         "name": "Help test Petty and Gyuto",
         "line": "Start with zuf or p91 if you have no GPU. Try zw7 for Petty 99/24, xnu for the earlier preview or gb0 for a 16 GB desktop. Share counts only.",
@@ -541,7 +556,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <header>
   <div>
     <h1>Hamono <span>plan</span></h1>
-    <p class="lede">Pick an amber task to help test <strong>Petty or Gyuto</strong>. Open a card to see what you need and how to claim it. Arrows lead from a blocker to the task it frees. Snapshot {snapshot}.</p>
+    <p class="lede">Pick an amber task to help test <strong>Ko-bocho, Petty or Gyuto</strong>. Open a card to see what you need and how to claim it. Arrows lead from a blocker to the task it frees. Snapshot {snapshot}.</p>
     <p class="lede"><a href="https://hamono-readme.static.hf.space/review.html">Try four recorded examples</a> · <a href="https://huggingface.co/hamono">Meet the models</a></p>
     <div class="legend">
       <span class="is-done">complete &middot; closed bead or landed foundation</span>

@@ -6,6 +6,16 @@ Every phase has an exit criterion. Gather real collaborator evidence and run unp
 
 The phases below describe the formal evaluation and training plan. The private experiments leave its release gates open.
 
+## Ko-bocho: next steps before training
+
+Start with **hamono-80v.4** on the [Beads board](docs/overview.html#80v.4). Use synthetic tasks and simulated tools only. For example, a request to save an unsent draft passes only if the right draft exists, nothing was sent and the reply matches the result.
+
+1. **In parallel:** verify outcomes offline (`80v.4`) and compare the inputs seen by training and serving (`80v.6`). Start on CPU without loading model weights.
+2. **After the outcome checks:** screen training examples and reserve independent task families for validation (`80v.5`). Once both initial checks pass, compare existing candidates on one frozen suite (`80v.7`).
+3. **After both reviews:** decide whether to hold or request a small supervised pilot (`80v.8`). Incomplete evidence means hold. This is not approval to train, spend credits or release a model.
+
+Full task IDs and acceptance criteria are in the [tracker](.beads/issues.jsonl). The phase gates below still apply.
+
 ## Phase 0: Architecture & post-training scaffold (complete)
 - [x] Repo, `.gitignore` (blocking secrets, raw logs, datasets, and weights), and standard post-training layout (`configs/`, `data/`, `evals/`, `lab/`, `pipelines/`, `recipes/`)
 - [x] Primary-source evaluation of **MiniCPM5-15B-A2.5B-SFT** vs. **Inkling 2 Mini** and OpenClaw (`full`/`minimal`) + Hermes co-design ([report](docs/v1-evaluation-and-harness-codesign.md))
