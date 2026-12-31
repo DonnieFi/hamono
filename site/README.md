@@ -19,23 +19,21 @@ Pick a first step, then see how Petty and Ko-bocho handled four invented request
 
 ## Meet the models
 
-Hamono is a community project building small, offline backup assistants for OpenClaw on Linux, macOS and Windows. The two test builds are private. Gyuto is still in design.
+Hamono is a community project building small, offline backup assistants for OpenClaw on Linux, macOS and Windows. These are research previews. Use fictional requests and keep live tools disconnected.
 
 | Model | Current build | Target GPU memory |
 | --- | --- | --- |
-| **Ko-bocho v6** 小包丁 | 2.52B parameters · 1.56 GB file | 8 GB or less |
-| **Petty 99/24** ペティ | 9.82B total · about 3.18B active · 5.97 GB file | 12 GB |
-| **Gyuto** 牛刀 | Planned for longer investigations across services | 16–24 GB |
+| **[Ko-bocho 7.1](https://huggingface.co/hamono/Hamono-Ko-bocho-7.1-GGUF)** 小包丁 | Public · 4B Q4 (2.55 GiB) or Lite 2.5B Q5 (1.68 GiB) | 4–6 GB · CPU or browser for Lite |
+| **Petty 124/20** ペティ | Under construction · private | 8–12 GB |
+| **Gyuto** 牛刀 | 21B-A4B · [Request access](https://huggingface.co/hamono/Hamono-Gyuto-21B-A4B-104-9-GGUF) | 16–24 GB |
 
-**Ko-bocho** handles a short check or asks for a missing detail. In [48 simulated travel and museum tasks](https://github.com/DonnieFi/hamono/blob/main/evals/results/ko-bocho-v6.md), it passed 43 and the same-size MiniCPM5 passed 30. It sometimes tries a lookup when the answer is already in the question.
+[Try Ko-bocho 7.1 in your browser](https://hamono-hamono.static.hf.space/ko-bocho.html) with a local Lite file. Try cancelling a fictional request. Does the model stop?
 
-**Petty** picks 24 of 99 experts in each mixture-of-experts layer. In a separate test with a 250-token reply limit, it passed 180 of 300 tool decisions. Its MiniCPM5 parent passed 167. Petty still proposed a read too early on all six ambiguous file requests in another check. Keep live actions behind approval.
-
-These are different tests. The scores do not rank the two models against each other. File size excludes the extra memory needed to run a conversation.
+The recorded examples above show earlier builds. [Share a small 7.1 test case](https://github.com/DonnieFi/hamono/issues/new) with your runtime and model file name, not private chats or logs.
 
 ## How Hamono got started
 
-Thank you to **Alfonso Fortunato** for [Fonzie](https://huggingface.co/devopsfortunato/Fonzie0.2-4B). Your [account of teaching a small model when to look something up](https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up) shaped how we test asking, answering and acting. Thanks to [Javier](https://huggingface.co/javierbits) for the Javi experiments, OpenBMB for MiniCPM5 and the Clawtributors for helping us choose everyday tasks.
+Thank you to **Alfonso Fortunato** for [Fonzie](https://huggingface.co/Haki0x/Fonzie0.2-4B). Your [account of teaching a small model when to look something up](https://alfonsofortunato.com/writing/fonzie-teaching-a-4b-model-when-to-look-things-up) shaped how we test asking, answering and acting. Thanks to [Javier](https://huggingface.co/javierbits) for the Javi experiments, OpenBMB for MiniCPM5 and the Clawtributors for helping us choose everyday tasks.
 
 [GitHub](https://github.com/DonnieFi/hamono) · [Roadmap](https://github.com/DonnieFi/hamono/blob/main/ROADMAP.md) · [Hardware guide](https://github.com/DonnieFi/hamono/blob/main/docs/hardware-matrix.md)
 
@@ -54,6 +52,6 @@ These estimates give you a starting point for 4-bit models. Start with one conve
 | Apple Silicon · 64 GB+ | Test longer contexts or higher precision |
 | CPU only · 16–32 GB RAM | Start with 3–4B. Try 9B with a short context at 32 GB. |
 
-**How much memory does Petty need?** All 9.82 billion parameters occupy space. Allow for the 5.97 GB file plus the context cache, runtime buffers and desktop. On a Mac, the GPU shares memory with the rest of the system.
+File size is not total memory use. Allow room for the model, context cache, runtime buffers and desktop. On a Mac, the GPU shares memory with the rest of the system.
 
 [Full hardware matrix and measurement checklist →](https://github.com/DonnieFi/hamono/blob/main/docs/hardware-matrix.md)
